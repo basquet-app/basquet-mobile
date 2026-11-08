@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, PanResponder, View, type LayoutChangeEvent } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
@@ -33,42 +33,28 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
   const x = useSharedValue(0);
   const max = Math.max(0, width - KNOB - PAD * 2);
   const t = disabled ? OFF : TONES[tone];
-  // The responder is created once, so it reads the latest values from here.
-  const live = useRef({ max, active: false, onConfirm });
-  useEffect(() => {
-    live.current = { max, active: !disabled && !loading && max > 0, onConfirm };
-  });
+  const active = !disabled && !loading && max > 0;
+  const startX = useSharedValue(0);
 
   // Slide back once the action finishes or the amount changes.
   useEffect(() => {
-    if (!loading) x.value = withSpring(0);
+    if (!loading) x.set(withSpring(0));
   }, [loading, label, x]);
 
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => live.current.active,
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: () => impact(),
-        onPanResponderMove: (_, g) => {
-          x.value = Math.min(Math.max(g.dx, 0), live.current.max);
-        },
-        onPanResponderRelease: () => {
-          const { max: end, onConfirm: confirm } = live.current;
-          if (x.value >= end * THRESHOLD) {
-            x.value = withTiming(end, { duration: 120 });
-            success();
-            confirm();
-          } else {
-            x.value = withSpring(0);
-          }
-        },
-        onPanResponderTerminate: () => {
-          x.value = withSpring(0);
-        },
-      }),
-    [x],
-  );
+  const grant = (e: GestureResponderEvent) => {
+    startX.set(e.nativeEvent.pageX);
+    impact();
+  };
+  const move = (e: GestureResponderEvent) => x.set(Math.min(Math.max(e.nativeEvent.pageX - startX.get(), 0), max));
+  const release = () => {
+    if (x.get() >= max * THRESHOLD) {
+      x.set(withTiming(max, { duration: 120 }));
+      success();
+      onConfirm();
+    } else {
+      x.set(withSpring(0));
+    }
+  };
 
   // Animated values can't be class names, so the knob position and label fade are animated styles.
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
@@ -87,7 +73,14 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
       <Animated.View style={fade} pointerEvents="none" className="absolute inset-0 items-center justify-center pl-12">
         <Text className={cn("text-lead font-semibold", t.text)}>{label}</Text>
       </Animated.View>
-      <Animated.View {...responder.panHandlers} style={knob} className={cn("size-12 items-center justify-center rounded-full", t.knob)}>
+      <Animated.View
+        onStartShouldSetResponder={() => active}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={grant}
+        onResponderMove={move}
+        onResponderRelease={release}
+        onResponderTerminate={() => x.set(withSpring(0))}
+        style={knob} className={cn("size-12 items-center justify-center rounded-full", t.knob)}>
         {loading ? <ActivityIndicator color={t.spinner} /> : <Icon name="chevron-right" size={22} strokeWidth={2} className={t.arrow} />}
       </Animated.View>
     </View>
