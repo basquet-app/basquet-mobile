@@ -3,8 +3,7 @@ import { Pressable, View } from "react-native";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
-import { AppBar } from "@/components/navigation/AppBar";
-import { BackButton } from "@/components/navigation/BackButton";
+import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { NotificationItem } from "@/components/notifications/NotificationItem";
 import { StatusIcon } from "@/components/ui/StatusIcon";
 import { Text } from "@/components/ui/Text";
@@ -21,7 +20,7 @@ export default function NotificationsScreen() {
   const [filter, setFilter] = useState("All");
   const visible = filter === "Unread" ? items.filter((n) => n.unread) : items;
   return (
-    <Screen header={<AppBar left={<BackButton />} title="Notifications" />} bottom="none" className="gap-5">
+    <Screen header={<MainAppBar title="Notifications" />} className="gap-5">
       <View className="flex-row items-center justify-between px-4">
         <SegmentedControl options={["All", "Unread"]} value={filter} onChange={setFilter} />
         <Pressable disabled={!unreadCount} onPress={markAllRead} hitSlop={8}>
