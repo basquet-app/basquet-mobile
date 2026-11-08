@@ -12,7 +12,7 @@ const STATS = [
 ];
 
 // Figma profile header: big avatar, name, X handle badge, a line about you, then three stats.
-export function ProfileHead({ me, rank }: { me: Person; rank?: number }) {
+export function ProfileHead({ me }: { me: Person }) {
   return (
     <View className="gap-5">
       <View className="items-center gap-2.5">
@@ -22,7 +22,7 @@ export function ProfileHead({ me, rank }: { me: Person; rank?: number }) {
           <BrandIcon name="x" size={13} />
           <Text className="text-small font-semibold">@{me.handle}</Text>
         </View>
-        <Text className="text-small text-ink-2">3 baskets{rank ? ` · #${rank} on the leaderboard` : ""} · Joined Nov 2026</Text>
+        <Text className="text-small text-ink-2">3 baskets · Joined Nov 2026</Text>
       </View>
       <Glass className="flex-row p-5">
         {STATS.map(([k, v], i) => (

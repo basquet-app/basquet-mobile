@@ -9,8 +9,8 @@ import { getCurrentUser } from "@/services/session";
 
 const TABS = ["Everyone", "Following"] as const;
 
-// Same as the web phone leaderboard: pill switch, the top of the table, then the spots around you.
-export default function LeaderboardScreen() {
+// Parked for later (not routed): the web phone leaderboard: pill switch, the top of the table, then the spots around you.
+export function LeaderboardScreen() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Everyone");
   const me = getCurrentUser().handle;
   const top = listLeaders();
