@@ -1,9 +1,9 @@
-import { ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
 import { BasketCard } from "@/components/market/BasketCard";
-import { BasketRow } from "@/components/market/BasketRow";
+import { TrendingBaskets } from "@/components/market/TrendingBaskets";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
 import { ActionRow } from "@/components/wallet/ActionRow";
@@ -38,13 +38,7 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </Section>
-      <Section title="Trending" action={{ label: "See all", onPress: () => router.push("/baskets") }}>
-        <View>
-          {trending.map((b) => (
-            <BasketRow key={b.id} basket={b} size={24} detail={`${b.holders.toLocaleString("en-US")} holders`} />
-          ))}
-        </View>
-      </Section>
+      <TrendingBaskets baskets={trending} />
     </Screen>
   );
 }
