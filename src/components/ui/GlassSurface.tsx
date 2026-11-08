@@ -1,28 +1,29 @@
-import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
+import { Host, Rectangle } from "@expo/ui/swift-ui";
+import { glassEffect, foregroundStyle } from "@expo/ui/swift-ui/modifiers";
+import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { View } from "react-native";
 import { withUniwind } from "uniwind";
 import { cn } from "@/lib/cn";
 
-const StyledGlass = withUniwind(GlassView);
+const StyledHost = withUniwind(Host);
 const LIQUID = isLiquidGlassAvailable();
 
 type GlassSurfaceProps = {
   className?: string;
-  /** "clear" for small controls over busy content, "regular" for bars. */
+  /** "clear" for small controls, "regular" for bars. */
   variant?: "clear" | "regular";
-  interactive?: boolean;
-  /** Solid colour tint, e.g. the lime active tab. */
+  /** Circles for icon buttons, capsules for pills and bars. */
+  shape?: "circle" | "capsule";
+  /** Colour tint over the glass, e.g. lime for the active tab. */
   tint?: string;
 };
 
-// iOS 26 Liquid Glass fill for a control (place it first, absolutely filling its parent); older iOS gets the design-system glass fill.
-export function GlassSurface({ className, variant = "clear", interactive, tint }: GlassSurfaceProps) {
-  // The design-system fill always sits underneath: Liquid Glass alone is invisible over the flat black canvas.
-  const base = cn("absolute inset-0 rounded-full border border-glass-line", variant === "regular" ? "bg-glass-strong" : "bg-glass-2", className);
-  if (!LIQUID) return <View pointerEvents="none" className={base} />;
+// SwiftUI Liquid Glass (Expo UI glassEffect) filling its parent; place it first. Older iOS gets the design-system glass fill.
+export function GlassSurface({ className, variant = "regular", shape = "capsule", tint }: GlassSurfaceProps) {
+  if (!LIQUID) return <View pointerEvents="none" className={cn("absolute inset-0 rounded-full border border-glass-line bg-glass-2", className)} />;
   return (
-    <View pointerEvents="none" className={base}>
-      <StyledGlass glassEffectStyle={variant} isInteractive={interactive} tintColor={tint} colorScheme="dark" className="absolute inset-0 rounded-full" />
-    </View>
+    <StyledHost pointerEvents="none" colorScheme="dark" className={cn("absolute inset-0", className)}>
+      <Rectangle modifiers={[foregroundStyle("#00000000"), glassEffect({ glass: { variant, tint }, shape })]} />
+    </StyledHost>
   );
 }

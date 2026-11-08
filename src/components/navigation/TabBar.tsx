@@ -14,7 +14,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   return (
     <View pointerEvents="box-none" className="absolute inset-x-0 bottom-safe-or-4 items-center">
       <View className="flex-row gap-1.5 rounded-full p-2">
-        <GlassSurface variant="regular" />
+        <GlassSurface />
           {state.routes.map((route, i) => {
             const tab = TABS[route.name];
             const active = state.index === i;
@@ -31,7 +31,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                 }}
                 className={cn("size-12 items-center justify-center rounded-full active:scale-97", active && "bg-lime")}
               >
-                {active ? null : <GlassSurface interactive />}
+                {active ? null : <GlassSurface variant="clear" shape="circle" />}
                 <Icon name={tab.icon} size={22} className={active ? "text-on-lime" : "text-ink-2"} />
                 {route.name === "notifications" && unread && !active ? (
                   <View pointerEvents="none" className="absolute -top-0.5 -right-0.5 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-lime px-1">

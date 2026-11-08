@@ -58,7 +58,7 @@ export function Button({ children, onPress, variant = "primary", size = "md", ic
       }}
       className={cn("flex-row items-center justify-center rounded-full active:scale-97", v.box, s.box, !children && s.square, off && variant !== "primary" && "opacity-45", className)}
     >
-      {variant === "tertiary" ? <GlassSurface interactive /> : null}
+      {variant === "tertiary" ? <GlassSurface variant="clear" shape={children ? "capsule" : "circle"} /> : null}
       {loading ? (
         <ActivityIndicator color={COLORS.ink2} />
       ) : (
