@@ -25,7 +25,7 @@ export function RecurringBuys({ items }: { items: RecurringBuy[] }) {
             key={plan.id}
             icon="repeat"
             title={`${formatUsdShort(plan.amount)} ${plan.cadence}`}
-            detail={`${name} · ${off ? "Paused" : `Next buy ${plan.nextBuy.replace(/^\w+, /, "")}`}`}
+            detail={`${name} · ${off ? "Paused" : `Next ${plan.nextBuy.replace(/^\w+, /, "")}`}`}
             href={`/basket/${plan.basketId}`}
             end={
               <Button size="sm" variant={off ? "primary" : "tertiary"} icon={off ? "play" : "pause"} onPress={toggle}>

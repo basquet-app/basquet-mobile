@@ -8,7 +8,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { AmountInput } from "@/components/forms/AmountInput";
 import { PaymentMethodList } from "@/components/forms/PaymentMethodList";
-import { BrandIcon } from "@/components/ui/BrandIcon";
+import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Button } from "@/components/ui/Button";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
@@ -57,15 +57,7 @@ export default function DepositSheet() {
       header={<AppBar left={<BackButton />} title="Add funds" />}
       footer={
         <Dock>
-          <Button
-            size="lg"
-            loading={step === "paying"}
-            disabled={value < MIN_DEPOSIT}
-            onPress={pay}
-            leading={methodId === "apple-pay" ? <BrandIcon name="apple" size={18} className="text-on-lime" /> : undefined}
-          >
-            {`Add ${formatUsdShort(value)} ${method.cta}`}
-          </Button>
+          <SwipeButton loading={step === "paying"} disabled={value < MIN_DEPOSIT} onConfirm={pay} label={`Swipe to add ${formatUsdShort(value)}`} />
         </Dock>
       }
     >

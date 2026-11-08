@@ -5,6 +5,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 import { ToastProvider } from "@/components/toasts/ToastProvider";
@@ -35,14 +36,20 @@ export default function RootLayout() {
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
+    <GestureHandlerRootView className="flex-1">
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
       <ToastProvider>
       <Stack screenOptions={STACK}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="search" options={SHEET} />
+        {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
+        {["buy/[id]", "gift", "deposit"].map((name) => (
+          <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
+        ))}
       </Stack>
       </ToastProvider>
     </SafeAreaListener>
+    </GestureHandlerRootView>
   );
 }

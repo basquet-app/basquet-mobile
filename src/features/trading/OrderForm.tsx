@@ -7,8 +7,7 @@ import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
-import { BrandIcon } from "@/components/ui/BrandIcon";
-import { Button } from "@/components/ui/Button";
+import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { FREQUENCIES, frequencyCta } from "@/constants/frequencies";
 import type { PaymentMethod, PaymentMethodId } from "@/constants/payment-methods";
@@ -33,15 +32,7 @@ export function OrderForm({ basket, order, side, balance }: OrderFormProps) {
       header={<AppBar left={<BackButton />} title={`${side} ${basket.name}`} />}
       footer={
         <Dock>
-          <Button
-            size="lg"
-            variant={sell ? "danger" : "primary"}
-            disabled={order.invalid}
-            onPress={order.submit}
-            leading={source === "apple-pay" && !sell ? <BrandIcon name="apple" size={18} className="text-on-lime" /> : undefined}
-          >
-            {cta}
-          </Button>
+          <SwipeButton tone={sell ? "danger" : "primary"} disabled={order.invalid} onConfirm={order.submit} label={`Swipe to ${cta.charAt(0).toLowerCase()}${cta.slice(1)}`} />
         </Dock>
       }
     >

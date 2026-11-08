@@ -7,7 +7,7 @@ import { Screen } from "@/components/layout/Screen";
 import { GiftCard } from "@/components/market/GiftCard";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
-import { Button } from "@/components/ui/Button";
+import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Chip } from "@/components/ui/Chip";
 import { Text } from "@/components/ui/Text";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
@@ -41,9 +41,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       header={<AppBar left={<BackButton />} title="Send a gift" />}
       footer={
         <Dock>
-          <Button size="lg" icon="gift" disabled={to.trim().length < 3} loading={sending} onPress={send}>
-            {`Send ${formatUsdShort(amount)} gift`}
-          </Button>
+          <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
         </Dock>
       }
     >
