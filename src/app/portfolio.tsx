@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Money } from "@/components/ui/Money";
 import { Text } from "@/components/ui/Text";
-import { DeltaPill } from "@/components/wallet/DeltaPill";
+import { BalanceChange } from "@/components/wallet/BalanceChange";
 import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
 import { getExposure, getPortfolio, getPositions } from "@/services/portfolio";
@@ -41,7 +41,7 @@ export default function PortfolioScreen() {
       <View className="gap-2 px-4">
         <Text className="text-small text-ink-2">Total value</Text>
         <Money value={portfolio.value} size="display-xl" />
-        <DeltaPill pct={portfolio.changePct} amount={portfolio.change} period="This year" />
+        <BalanceChange value={portfolio.changePct} amount={portfolio.change} />
       </View>
       <Glass className="mx-4 p-5">
         <AllocationBar items={split} />

@@ -4,12 +4,12 @@ import { EyeIcon } from "@/components/ui/EyeIcon";
 import { Money } from "@/components/ui/Money";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
-import { DeltaPill } from "./DeltaPill";
+import { BalanceChange } from "./BalanceChange";
 
-type PortfolioHeaderProps = { label?: string; value: number; change: number; changePct: number; period: string };
+type PortfolioHeaderProps = { label?: string; value: number; change: number; changePct: number };
 
-// The top of Home and Portfolio: total with dimmed cents, an eye to hide it, and the change as a pill.
-export function PortfolioHeader({ label = "Total balance", value, change, changePct, period }: PortfolioHeaderProps) {
+// The top of Home and Portfolio: total with dimmed cents, an eye to hide it, and the change as on the web (trend icon and percent, dollar change muted).
+export function PortfolioHeader({ label = "Total balance", value, change, changePct }: PortfolioHeaderProps) {
   const [hidden, setHidden] = useState(false);
   return (
     <View className="gap-2 px-4">
@@ -27,7 +27,7 @@ export function PortfolioHeader({ label = "Total balance", value, change, change
         </Pressable>
       </View>
       {hidden ? <Text className="text-display-xl font-semibold">$******</Text> : <Money value={value} size="display-xl" />}
-      <DeltaPill pct={changePct} amount={change} period={period} />
+      <BalanceChange value={changePct} amount={change} />
     </View>
   );
 }

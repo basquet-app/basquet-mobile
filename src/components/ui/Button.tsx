@@ -4,6 +4,7 @@ import type { IconName } from "@/constants/icons";
 import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
 import { impact } from "@/lib/haptics";
+import { GlassSurface } from "./GlassSurface";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
@@ -11,7 +12,8 @@ import { Text } from "./Text";
 const VARIANTS = {
   primary: { box: "bg-lime active:bg-lime-pressed", text: "text-on-lime" },
   secondary: { box: "bg-paper active:opacity-80", text: "text-on-paper" },
-  tertiary: { box: "bg-glass-2 border border-glass-line active:bg-glass-3", text: "text-ink" },
+  // Liquid Glass on iOS 26 (GlassSurface draws the fill), the design-system glass elsewhere.
+  tertiary: { box: "active:opacity-80", text: "text-ink" },
   ghost: { box: "bg-transparent active:bg-glass-3", text: "text-ink" },
   // Quiet red text button, e.g. Delete account.
   ghostDanger: { box: "bg-transparent active:bg-glass-3", text: "text-down" },
@@ -56,6 +58,7 @@ export function Button({ children, onPress, variant = "primary", size = "md", ic
       }}
       className={cn("flex-row items-center justify-center rounded-full active:scale-97", v.box, s.box, !children && s.square, off && variant !== "primary" && "opacity-45", className)}
     >
+      {variant === "tertiary" ? <GlassSurface interactive /> : null}
       {loading ? (
         <ActivityIndicator color={COLORS.ink2} />
       ) : (

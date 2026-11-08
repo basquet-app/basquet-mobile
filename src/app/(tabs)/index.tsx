@@ -21,7 +21,7 @@ export default function HomeScreen() {
   const trending = listTrendingBaskets(3, positions.map((p) => p.basketId));
   return (
     <Screen header={<MainAppBar />} backdrop>
-      <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} period="This year" />
+      <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
       <BalanceChart series={getPortfolioSeries()} />
       <ActionRow
         items={[
