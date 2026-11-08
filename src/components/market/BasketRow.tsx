@@ -32,7 +32,7 @@ export function BasketRow({ basket, detail, trailing, spark, size = 28, onPress,
         if (onPress) onPress();
         else router.push(`/basket/${basket.id}`);
       }}
-      className={cn("flex-row items-center gap-3 px-5 py-3 active:bg-glass", className)}
+      className={cn("flex-row items-center gap-3 px-4 py-3 active:bg-glass", className)}
     >
       <Spheres items={basket.allocation.slice(0, 3)} size={size} />
       <View className="min-w-0 flex-1 gap-0.5">

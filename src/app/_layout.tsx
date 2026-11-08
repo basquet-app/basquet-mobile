@@ -7,6 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
+import { ToastProvider } from "@/components/toasts/ToastProvider";
 import { SHEET, STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
 
@@ -36,6 +37,7 @@ export default function RootLayout() {
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
+      <ToastProvider>
       <Stack screenOptions={STACK}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="search" options={SHEET} />
@@ -44,6 +46,7 @@ export default function RootLayout() {
         <Stack.Screen name="deposit" options={{ ...SHEET, sheetAllowedDetents: [0.62] }} />
         <Stack.Screen name="build" options={SHEET} />
       </Stack>
+      </ToastProvider>
     </SafeAreaListener>
   );
 }

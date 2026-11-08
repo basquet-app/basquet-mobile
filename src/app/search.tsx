@@ -11,15 +11,15 @@ export default function SearchSheet() {
   const hits = query ? searchCatalog(query) : trendingHits();
   return (
     <View className="flex-1 gap-4 pt-6">
-      <View className="px-5">
+      <View className="px-4">
         <SearchField value={query} onChange={setQuery} placeholder="Search baskets and stocks" autoFocus />
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="pb-12">
-        <Text className="px-5 pb-2 text-small font-semibold text-ink-3">{query ? "Results" : "Trending"}</Text>
+        <Text className="px-4 pb-2 text-small font-semibold text-ink-3">{query ? "Results" : "Trending"}</Text>
         {hits.map((h) => (
           <SearchHitRow key={h.id} hit={h} />
         ))}
-        {query && !hits.length ? <Text className="px-5 py-10 text-center text-ink-2">Nothing matches “{query}”.</Text> : null}
+        {query && !hits.length ? <Text className="px-4 py-10 text-center text-ink-2">Nothing matches “{query}”.</Text> : null}
       </ScrollView>
     </View>
   );

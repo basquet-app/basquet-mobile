@@ -3,32 +3,40 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 
-type SegmentedControlProps<T extends string> = {
-  options: readonly T[];
-  value: T;
-  onChange: (value: T) => void;
-  /** Colour of the selected segment; red is for selling. */
-  tone?: "ink" | "down";
+export type SegmentOption = string | { value: string; label: string; tone?: "down" };
+
+type SegmentedControlProps = {
+  options: readonly SegmentOption[];
+  value: string;
+  onChange: (value: string) => void;
+  /** Full-width track (pills); otherwise a loose inline row, as for time ranges. */
+  block?: boolean;
+  /** White instead of lime for the selected option. */
+  neutral?: boolean;
   className?: string;
 };
 
-export function SegmentedControl<T extends string>({ options, value, onChange, tone = "ink", className }: SegmentedControlProps<T>) {
+// The web SegmentedControl: lime selection by default, white when neutral, red for a "down" option.
+export function SegmentedControl({ options, value, onChange, block, neutral, className }: SegmentedControlProps) {
+  const opts = options.map((o) => (typeof o === "string" ? { value: o, label: o, tone: undefined } : o));
   return (
-    <View className={cn("flex-row rounded-full bg-glass-2 p-1", className)}>
-      {options.map((o) => {
-        const on = o === value;
+    <View className={cn(block ? "flex-row gap-1 rounded-full border border-glass-line bg-glass-2 p-1" : "flex-row flex-wrap gap-0.5", className)}>
+      {opts.map((o) => {
+        const on = o.value === value;
+        const fill = o.tone === "down" ? "bg-down" : neutral ? "bg-paper" : "bg-lime";
+        const onText = o.tone === "down" ? "text-on-lime" : neutral ? "text-on-paper" : "text-on-lime";
         return (
           <Pressable
-            key={o}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
             onPress={() => {
               if (!on) tap();
-              onChange(o);
+              onChange(o.value);
             }}
-            className={cn("h-9 flex-1 items-center justify-center rounded-full", on && (tone === "down" ? "bg-down" : "bg-paper"))}
+            className={cn("h-9 items-center justify-center rounded-full px-3.5 active:scale-97", block && "flex-1", on && fill)}
           >
-            <Text className={cn("text-control font-semibold", on ? "text-on-paper" : "text-ink-2")}>{o}</Text>
+            <Text className={cn("text-small", on ? cn("font-semibold", onText) : "font-medium text-ink-2")}>{o.label}</Text>
           </Pressable>
         );
       })}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import type { IconName } from "@/constants/icons";
 import { COLORS } from "@/constants/theme";
@@ -28,6 +29,8 @@ type ButtonProps = {
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
   icon?: IconName;
+  /** Custom leading mark, e.g. the Apple or X logo. */
+  leading?: ReactNode;
   /** Required for icon-only buttons. */
   label?: string;
   disabled?: boolean;
@@ -35,7 +38,7 @@ type ButtonProps = {
   className?: string;
 };
 
-export function Button({ children, onPress, variant = "primary", size = "md", icon, label, disabled, loading, className }: ButtonProps) {
+export function Button({ children, onPress, variant = "primary", size = "md", icon, leading, label, disabled, loading, className }: ButtonProps) {
   const off = disabled || loading;
   // Disabled primary turns neutral grey instead of a faded lime, like the web.
   const v = off && variant === "primary" ? { box: "bg-glass-2", text: "text-ink-3" } : VARIANTS[variant];
@@ -55,6 +58,7 @@ export function Button({ children, onPress, variant = "primary", size = "md", ic
         <ActivityIndicator color={COLORS.ink2} />
       ) : (
         <View className="flex-row items-center gap-2">
+          {leading}
           {icon ? <Icon name={icon} size={s.icon} className={v.text} /> : null}
           {children ? <Text className={cn("font-semibold", s.text, v.text)}>{children}</Text> : null}
         </View>

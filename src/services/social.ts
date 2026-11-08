@@ -58,3 +58,9 @@ export function listAroundMe(handle: string): Leader[] {
 export function listFollowingLeaders(handle: string): Leader[] {
   return LEADERS.filter((l) => l.handle === handle || FOLLOWING.includes(l.handle)).map(withBasket);
 }
+
+// A few people who hold the basket, for the empty basket feed; picked deterministically per basket.
+export function listHolders(basketId: string, count = 4) {
+  const start = basketId.length % LEADERS.length;
+  return [...LEADERS.slice(start), ...LEADERS.slice(0, start)].slice(0, count).map(({ name, handle }) => ({ name, handle }));
+}

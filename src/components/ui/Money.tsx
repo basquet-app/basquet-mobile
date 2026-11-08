@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { splitMoney } from "@/lib/format";
 import { Text } from "./Text";
 
-const SIZES = { amount: "text-amount", "display-xl": "text-display-xl", page: "text-page", heading: "text-heading", title: "text-title" };
+const SIZES = { amount: "text-amount", "display-xl": "text-display-xl", display: "text-display", page: "text-page", heading: "text-heading", title: "text-title" };
 
 // Big balance with the cents dimmed.
 export function Money({ value, size = "amount", className }: { value: number; size?: keyof typeof SIZES; className?: string }) {

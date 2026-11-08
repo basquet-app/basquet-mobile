@@ -8,7 +8,8 @@ import type { AskPlan } from "@/data/ask";
 import { formatUsdShort } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { getBasket } from "@/services/catalog";
-import { DetailRows } from "./DetailRows";
+import { DetailRows } from "@/components/dialogs/DetailRows";
+import { GasFree } from "@/components/ui/GasFree";
 
 // A recurring buy Ask drafted because you asked; confirm it with a native alert, then pause or resume.
 export function PlanCard({ plan }: { plan: AskPlan }) {
@@ -40,7 +41,7 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
       </View>
       {state === "draft" ? (
         <>
-          <DetailRows rows={[["First buy", plan.firstBuy], ["Pays from", "Basquet balance"], ["Network fee", "Free"]]} />
+          <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "First buy", value: plan.firstBuy }, { label: "Pays from", value: "Basquet balance" }, { label: "Network fee", value: <GasFree /> }]} />
           <Button size="sm" onPress={review} className="self-start">
             Review plan
           </Button>

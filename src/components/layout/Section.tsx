@@ -15,11 +15,11 @@ export function Section({ title, action, children, className }: SectionProps) {
   return (
     <View className={cn("gap-3", className)}>
       {title ? (
-        <View className="flex-row items-center justify-between px-5">
-          <Text className="text-section font-semibold">{title}</Text>
+        <View className="flex-row items-baseline justify-between gap-3 px-4">
+          <Text className="text-title font-semibold">{title}</Text>
           {action ? (
             <Pressable onPress={action.onPress} hitSlop={10}>
-              <Text className="text-control font-semibold text-lime">{action.label}</Text>
+              <Text className="text-control font-medium text-ink-2">{action.label}</Text>
             </Pressable>
           ) : null}
         </View>

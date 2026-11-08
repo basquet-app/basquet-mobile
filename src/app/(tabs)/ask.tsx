@@ -23,7 +23,7 @@ export default function AskScreen() {
       <MainAppBar title="Ask" action={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
       <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-56" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
         {empty ? (
-          <View className="items-center gap-4 px-5 pt-20">
+          <View className="items-center gap-4 px-4 pt-20">
             <AskMark />
             <Text className="text-title font-semibold">What do you want to know?</Text>
             <Text className="text-center text-ink-2">Ask about any basket, stock or your portfolio.</Text>

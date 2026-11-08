@@ -14,7 +14,7 @@ export function SearchHitRow({ hit }: { hit: SearchHit }) {
         tap();
         router.push(hit.href as Href);
       }}
-      className="flex-row items-center gap-3 px-5 py-3 active:bg-glass"
+      className="flex-row items-center gap-3 px-4 py-3 active:bg-glass"
     >
       <Spheres items={hit.items} size={28} />
       <View className="min-w-0 flex-1 gap-0.5">
