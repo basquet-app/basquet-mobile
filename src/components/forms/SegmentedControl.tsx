@@ -39,7 +39,7 @@ export function SegmentedControl({ options, value, onChange, block, neutral, ico
               if (!on) tap();
               onChange(o.value);
             }}
-            className={cn("h-9 items-center justify-center rounded-full px-3.5 active:scale-97", block && "flex-1", iconOnly && "w-10 px-0", on && fill)}
+            className={cn("h-9 items-center justify-center rounded-full px-3.5 active:scale-97", block && !iconOnly && "flex-1", iconOnly && "w-10 px-0", on && fill)}
           >
             {o.icon && iconOnly ? (
               <Icon name={o.icon} size={16} className={on ? onText : "text-ink-2"} />

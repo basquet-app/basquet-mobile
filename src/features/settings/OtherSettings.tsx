@@ -57,7 +57,7 @@ export function SecuritySettings() {
         title="Delete account"
         detail="Sell everything, withdraw, then remove your profile"
         end={
-          <Button variant="ghost" size="sm" onPress={() => toast({ kind: "ok", title: "We emailed you a link to confirm" })}>
+          <Button variant="ghostDanger" size="sm" onPress={() => toast({ kind: "ok", title: "We emailed you a link to confirm" })}>
             Delete
           </Button>
         }

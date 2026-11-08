@@ -115,3 +115,8 @@
 @utility border-outline {
   border-width: 1.5px;
 }
+
+/* Text inputs: body size without a line-height, which squashes iOS placeholders. */
+@utility text-input {
+  font-size: 15px;
+}

@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
@@ -17,7 +17,7 @@ export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudg
     onNudge(ticker, delta);
   };
   return (
-    <ScrollView contentContainerClassName="pb-8">
+    <View>
       {items.map((it) => (
         <View key={it.label} className="flex-row items-center gap-3 py-2">
           <StockIcon ticker={it.label} color={it.color} size={36} />
@@ -38,6 +38,6 @@ export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudg
           </View>
         </View>
       ))}
-    </ScrollView>
+    </View>
   );
 }

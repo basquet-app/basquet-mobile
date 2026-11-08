@@ -6,6 +6,7 @@ import { BasketRow } from "@/components/market/BasketRow";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { Button } from "@/components/ui/Button";
+import { Delta } from "@/components/ui/Delta";
 import { Kicker } from "@/components/ui/Kicker";
 import { Text } from "@/components/ui/Text";
 import { GiftHistory } from "@/features/gifts/GiftHistory";
@@ -43,9 +44,12 @@ export default function GiftsScreen() {
               basket={b}
               detail={`${b.holders.toLocaleString("en-US")} holders`}
               trailing={
-                <Button size="sm" variant="tertiary" onPress={() => router.push({ pathname: "/gift", params: { basketId: b.id } })}>
-                  Gift
-                </Button>
+                <View className="flex-row items-center gap-3">
+                  <Delta value={b.returnPct} size="sm" />
+                  <Button size="sm" variant="tertiary" onPress={() => router.push({ pathname: "/gift", params: { basketId: b.id } })}>
+                    Gift
+                  </Button>
+                </View>
               }
             />
           ))}

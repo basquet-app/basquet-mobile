@@ -13,5 +13,7 @@ export const SHEET: NativeStackNavigationOptions = {
   sheetGrabberVisible: true,
   sheetCornerRadius: 28,
   sheetAllowedDetents: [0.92],
+  // Stops the sheet taking over the first scroll view inside it (it pulled lists over the header).
+  sheetExpandsWhenScrolledToEdge: false,
   contentStyle: { backgroundColor: COLORS.surface },
 };

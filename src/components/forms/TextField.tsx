@@ -17,7 +17,7 @@ export function TextField({ label, hint, error, className, ...input }: TextField
     <View className={cn("min-w-0 gap-1.5", className)}>
       {label ? <Text className="text-small font-medium text-ink-2">{label}</Text> : null}
       <View className={cn("h-12 justify-center rounded-sm border bg-glass-2 px-4", error ? "border-down" : "border-glass-line")}>
-        <TextInput placeholderTextColor={COLORS.ink3} selectionColor={COLORS.lime} className="font-sans text-body text-ink" {...input} />
+        <TextInput placeholderTextColor={COLORS.ink3} selectionColor={COLORS.lime} className="font-sans text-input font-normal text-ink" {...input} />
       </View>
       {message ? <Text className={cn("text-caption", error ? "text-down" : "text-ink-2")}>{message}</Text> : null}
     </View>

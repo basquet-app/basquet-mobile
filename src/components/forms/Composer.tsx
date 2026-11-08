@@ -31,7 +31,7 @@ export function Composer({ placeholder, onSubmit, busy }: ComposerProps) {
         placeholderTextColor={COLORS.ink3}
         selectionColor={COLORS.lime}
         returnKeyType="send"
-        className="min-w-0 flex-1 font-sans text-body text-ink"
+        className="min-w-0 flex-1 font-sans text-input font-normal text-ink"
       />
       <Pressable accessibilityLabel="Send" disabled={!canSend} onPress={submit} className={cn("size-10 items-center justify-center rounded-full bg-lime", !canSend && "opacity-45")}>
         <Icon name="arrow-up" size={20} className="text-on-lime" />

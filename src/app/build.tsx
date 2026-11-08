@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Spheres } from "@/components/market/Spheres";
 import { useToast } from "@/components/toasts/toast-context";
@@ -38,17 +38,18 @@ export default function BuildSheet() {
   }
 
   return (
-    <View className="flex-1 gap-5 px-6 pt-8 pb-safe-offset-4">
-      <View>
-        <Kicker>{`Step ${step + 1} of ${STEPS.length}`}</Kicker>
-        <Text className="mt-1.5 text-title font-semibold">{STEPS[step]}</Text>
-      </View>
-      <View className="flex-1">
+    // One scroll view for the whole sheet (form sheets size their first scroll view to the sheet), footer pinned over it.
+    <View className="flex-1">
+      <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerClassName="gap-5 px-6 pt-8 pb-40">
+        <View>
+          <Kicker>{`Step ${step + 1} of ${STEPS.length}`}</Kicker>
+          <Text className="mt-1.5 text-title font-semibold">{STEPS[step]}</Text>
+        </View>
         {step === 0 ? <PickStep pool={seed.pool} picked={picked} full={picked.length >= MAX_STOCKS} onToggle={toggle} /> : null}
         {step === 1 ? <WeightStep items={draft.items} onNudge={(t, d) => setDraft({ ...draft, items: nudgeWeight(draft.items, t, d) })} /> : null}
         {step === 2 ? <DetailsStep draft={draft} onChange={setDraft} /> : null}
-      </View>
-      <View className="flex-row items-center justify-between gap-3">
+      </ScrollView>
+      <View className="absolute inset-x-0 bottom-0 flex-row items-center justify-between gap-3 border-t border-line bg-surface px-6 pt-4 pb-safe-offset-4">
         {step === 0 ? (
           <View className="min-w-0 flex-row items-center gap-2.5">
             {picked.length ? <Spheres items={draft.items.slice(0, 5)} size={24} /> : null}

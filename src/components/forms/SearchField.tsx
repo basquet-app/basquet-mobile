@@ -23,7 +23,7 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: SearchF
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
-        className="min-w-0 flex-1 font-sans text-body text-ink"
+        className="min-w-0 flex-1 font-sans text-input font-normal text-ink"
       />
     </View>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SearchField } from "@/components/forms/SearchField";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Icon } from "@/components/ui/Icon";
@@ -10,15 +10,15 @@ import type { Stock } from "@/types/stock";
 
 type PickStepProps = { pool: Stock[]; picked: string[]; full: boolean; onToggle: (stock: Stock) => void };
 
-// Search plus one checklist of stocks; picks keep their place so rows don't jump.
+// Search plus one checklist of stocks; picks keep their place so rows don't jump. The sheet scrolls it.
 export function PickStep({ pool, picked, full, onToggle }: PickStepProps) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const shown = q ? pool.filter((s) => s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) : pool;
   return (
-    <View className="flex-1 gap-2">
+    <View className="gap-2">
       <SearchField value={query} onChange={setQuery} placeholder="Search stocks" />
-      <ScrollView keyboardShouldPersistTaps="handled" className="-mx-2" contentContainerClassName="pb-8">
+      <View className="-mx-2">
         {shown.map((s) => {
           const on = picked.includes(s.ticker);
           return (
@@ -47,7 +47,7 @@ export function PickStep({ pool, picked, full, onToggle }: PickStepProps) {
           );
         })}
         {shown.length ? null : <Text className="py-12 text-center text-small text-ink-3">No stocks match “{query}”</Text>}
-      </ScrollView>
+      </View>
     </View>
   );
 }

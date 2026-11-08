@@ -43,7 +43,7 @@ export default function RootLayout() {
         <Stack.Screen name="search" options={SHEET} />
         <Stack.Screen name="buy/[id]" options={SHEET} />
         <Stack.Screen name="gift" options={SHEET} />
-        <Stack.Screen name="deposit" options={{ ...SHEET, sheetAllowedDetents: [0.62] }} />
+        <Stack.Screen name="deposit" options={SHEET} />
         <Stack.Screen name="build" options={SHEET} />
       </Stack>
       </ToastProvider>

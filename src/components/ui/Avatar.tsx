@@ -9,7 +9,7 @@ const SIZES = {
   xs: { box: "size-5", text: "text-tiny" },
   sm: { box: "size-6", text: "text-tiny" },
   md: { box: "size-9", text: "text-control" },
-  lg: { box: "size-11", text: "text-lead" },
+  lg: { box: "size-10", text: "text-lead" },
   xl: { box: "size-16", text: "text-section" },
 };
 

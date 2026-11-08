@@ -13,6 +13,8 @@ const VARIANTS = {
   secondary: { box: "bg-paper active:opacity-80", text: "text-on-paper" },
   tertiary: { box: "bg-glass-2 border border-glass-line active:bg-glass-3", text: "text-ink" },
   ghost: { box: "bg-transparent active:bg-glass-3", text: "text-ink" },
+  // Quiet red text button, e.g. Delete account.
+  ghostDanger: { box: "bg-transparent active:bg-glass-3", text: "text-down" },
   danger: { box: "bg-down active:opacity-80", text: "text-on-lime" },
   contrast: { box: "bg-on-lime active:opacity-80", text: "text-lime" },
 };
