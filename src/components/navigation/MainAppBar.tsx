@@ -15,13 +15,13 @@ type MainAppBarProps = {
   action?: ReactNode;
 };
 
-// Tab page header: page name (or the logo on Home), search, notifications and the avatar for the Menu.
+// Tab page header (Figma): large page name (or the logo on Home), then search, notifications and the avatar for the Menu.
 export function MainAppBar({ title, action }: MainAppBarProps) {
   const router = useRouter();
   const unread = useNotifications().unreadCount;
   return (
     <AppBar
-      left={title ? <Text className="text-title font-semibold">{title}</Text> : <Logo />}
+      left={title ? <Text className="text-page font-semibold">{title}</Text> : <Logo />}
       right={
         <View className="flex-row items-center gap-2">
           {action}
