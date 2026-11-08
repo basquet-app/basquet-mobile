@@ -1,69 +1,76 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { Spheres } from "@/components/market/Spheres";
+import { AllocationBar } from "@/components/charts/AllocationBar";
+import { TextField } from "@/components/forms/TextField";
+import { Dock } from "@/components/layout/Dock";
+import { Glass } from "@/components/layout/Glass";
+import { GlassList } from "@/components/layout/GlassList";
+import { GlassRow } from "@/components/layout/GlassRow";
+import { Screen } from "@/components/layout/Screen";
+import { AppBar } from "@/components/navigation/AppBar";
+import { BackButton } from "@/components/navigation/BackButton";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
-import { Kicker } from "@/components/ui/Kicker";
+import { Switch } from "@/components/ui/Switch";
 import { Text } from "@/components/ui/Text";
-import { DetailsStep } from "@/features/builder/DetailsStep";
-import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft } from "@/features/builder/draft";
+import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, weightPct } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
 import { WeightStep } from "@/features/builder/WeightStep";
 import { simulateRequest } from "@/lib/simulate";
 import { getBuilderSeed } from "@/services/catalog";
 import type { Stock } from "@/types/stock";
 
-const STEPS = ["Pick stocks", "Set weights", "Name it"];
-
-// The web three-step builder as a sheet: pick, weigh, name.
-export default function BuildSheet() {
+// Figma New basket: name, how it splits, each stock with its weight, add more, public or not; Create is docked.
+export default function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
   const seed = getBuilderSeed();
-  const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState({ name: "AI Picks & Shovels", description: "The chips, clouds and power behind every model.", isPublic: true, items: seed.items });
+  const [name, setName] = useState("AI Picks & Shovels");
+  const [items, setItems] = useState(seed.items);
+  const [isPublic, setPublic] = useState(true);
+  const [picking, setPicking] = useState(false);
   const [creating, setCreating] = useState(false);
-  const picked = draft.items.map((i) => i.label);
-  const last = step === STEPS.length - 1;
-  const blocked = (step === 0 && picked.length < 2) || (last && !draft.name.trim());
+  const picked = items.map((i) => i.label);
+  const split = items.map((it) => ({ ...it, weight: weightPct(items, it) }));
 
-  const toggle = (stock: Stock) => setDraft({ ...draft, items: picked.includes(stock.ticker) ? removeFromDraft(draft.items, stock.ticker) : addToDraft(draft.items, stock) });
-  async function next() {
-    if (!last) return setStep(step + 1);
+  const toggle = (stock: Stock) => setItems(picked.includes(stock.ticker) ? removeFromDraft(items, stock.ticker) : addToDraft(items, stock));
+  async function create() {
     setCreating(true);
     await simulateRequest();
-    toast({ kind: "ok", title: `${draft.name} is live`, description: draft.isPublic ? "Anyone can find and copy it." : "Only you can see it." });
+    toast({ kind: "ok", title: `${name} is live`, description: isPublic ? "Anyone can find and copy it." : "Only you can see it." });
     router.back();
   }
 
   return (
-    // One scroll view for the whole sheet (form sheets size their first scroll view to the sheet), footer pinned over it.
-    <View className="flex-1">
-      <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerClassName="gap-5 px-6 pt-8 pb-40">
-        <View>
-          <Kicker>{`Step ${step + 1} of ${STEPS.length}`}</Kicker>
-          <Text className="mt-1.5 text-title font-semibold">{STEPS[step]}</Text>
-        </View>
-        {step === 0 ? <PickStep pool={seed.pool} picked={picked} full={picked.length >= MAX_STOCKS} onToggle={toggle} /> : null}
-        {step === 1 ? <WeightStep items={draft.items} onNudge={(t, d) => setDraft({ ...draft, items: nudgeWeight(draft.items, t, d) })} /> : null}
-        {step === 2 ? <DetailsStep draft={draft} onChange={setDraft} /> : null}
-      </ScrollView>
-      <View className="absolute inset-x-0 bottom-0 flex-row items-center justify-between gap-3 border-t border-line bg-surface px-6 pt-4 pb-safe-offset-4">
-        {step === 0 ? (
-          <View className="min-w-0 flex-row items-center gap-2.5">
-            {picked.length ? <Spheres items={draft.items.slice(0, 5)} size={24} /> : null}
-            <Text className="text-small text-ink-2">{picked.length < 2 ? "Pick at least 2" : `${picked.length} selected`}</Text>
-          </View>
-        ) : (
-          <Button variant="ghost" icon="chevron-left" onPress={() => setStep(step - 1)}>
-            Back
+    <Screen
+      header={<AppBar left={<BackButton />} title="New basket" />}
+      footer={
+        <Dock>
+          <Button size="lg" disabled={items.length < 2 || !name.trim()} loading={creating} onPress={create}>
+            Create basket
           </Button>
-        )}
-        <Button disabled={blocked} loading={creating} onPress={next}>
-          {last ? "Create basket" : "Next"}
+        </Dock>
+      }
+    >
+      <View className="gap-4 px-4">
+        <TextField label="Name" value={name} onChangeText={setName} />
+        <Glass className="gap-4 p-5">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-section font-semibold">{items.length} stocks</Text>
+            <Text className="text-small text-ink-2">100% allocated</Text>
+          </View>
+          <AllocationBar items={split} legend={false} />
+        </Glass>
+        <WeightStep items={items} onNudge={(t, d) => setItems(nudgeWeight(items, t, d))} />
+        <Button variant="tertiary" icon={picking ? "check" : "plus"} onPress={() => setPicking(!picking)}>
+          {picking ? "Done adding" : "Add a stock"}
         </Button>
+        {picking ? <PickStep pool={seed.pool} picked={picked} full={items.length >= MAX_STOCKS} onToggle={toggle} /> : null}
+        <GlassList>
+          <GlassRow icon="globe" title="Public" detail="Anyone can see and copy it" end={<Switch label="Public basket" checked={isPublic} onChange={setPublic} />} />
+        </GlassList>
       </View>
-    </View>
+    </Screen>
   );
 }

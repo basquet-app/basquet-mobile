@@ -1,28 +1,20 @@
-import { View } from "react-native";
+import { GlassList } from "@/components/layout/GlassList";
+import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { IconChip } from "@/components/ui/IconChip";
-import { Text } from "@/components/ui/Text";
 import { getPortfolio } from "@/services/portfolio";
 
 // Everything that moved your money, opened from the Menu.
 export default function ActivityScreen() {
   return (
-    <Screen header={<AppBar left={<BackButton />} title="Activity" />} bottom="none" className="gap-0">
-      {getPortfolio().activity.map((item) => (
-        <View key={item.id} className="flex-row items-center gap-3 px-4 py-3">
-          <IconChip icon={item.icon} />
-          <View className="min-w-0 flex-1">
-            <Text numberOfLines={1} className="font-semibold">
-              {item.title}
-            </Text>
-            <Text numberOfLines={1} className="text-small text-ink-2">
-              {item.detail}
-            </Text>
-          </View>
-        </View>
-      ))}
+    <Screen header={<AppBar left={<BackButton />} title="Activity" />} bottom="none" className="px-4">
+      <GlassList radius="lg">
+        {getPortfolio().activity.map((item) => (
+          <GlassRow key={item.id} icon={<IconChip icon={item.icon} />} title={item.title} detail={item.detail} />
+        ))}
+      </GlassList>
     </Screen>
   );
 }

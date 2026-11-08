@@ -17,10 +17,11 @@ type StatusViewProps = {
   actions: ReactNode;
 };
 
-// The web StatusDialog as sheet content: icon, title, line, details, extras, stacked actions.
+// Result screen (sent, added, processing): icon, title, line, details, extras, stacked actions.
 export function StatusView({ kind, icon, visual, title, description, details, children, actions }: StatusViewProps) {
   return (
-    <SheetBody>
+    <View className="flex-1 bg-canvas pt-safe">
+    <SheetBody className="pt-12">
       {visual ?? <StatusIcon kind={kind} icon={icon} />}
       <Text className="text-center text-status font-semibold">{title}</Text>
       <Text className="max-w-85 text-center text-ink-2">{description}</Text>
@@ -28,5 +29,6 @@ export function StatusView({ kind, icon, visual, title, description, details, ch
       {children}
       <View className="mt-2.5 w-full gap-2.5">{actions}</View>
     </SheetBody>
+    </View>
   );
 }

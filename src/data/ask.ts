@@ -54,3 +54,6 @@ export function dummyReply(question: string): AskMessage {
     paragraphs: [`Good question. Here’s a short take on “${question}”: this is placeholder data until Ask is connected to the real model.`],
   };
 }
+
+// Quick follow-ups under the latest answer (Figma Ask).
+export const ASK_FOLLOW_UPS = ["Compare with Big Tech Seven", "What’s inside?", "Set up $10 weekly"];

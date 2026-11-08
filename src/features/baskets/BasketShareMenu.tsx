@@ -14,5 +14,5 @@ export function BasketShareMenu({ basket }: { basket: Basket }) {
       if (i === 1) toast({ kind: "ok", title: `Copied ${basket.name}`, description: "Edit it in Build a basket." });
       if (i === 2) router.push({ pathname: "/gift", params: { basketId: basket.id } });
     });
-  return <Button variant="ghost" icon="more" label="Share, copy or gift basket" onPress={open} className="-mr-3.5" />;
+  return <Button variant="tertiary" icon="more" label="Share, copy or gift basket" onPress={open} className="size-11" />;
 }

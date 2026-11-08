@@ -1,48 +1,68 @@
 import { View } from "react-native";
+import { useRouter } from "expo-router";
+import { AllocationBar } from "@/components/charts/AllocationBar";
+import { Glass } from "@/components/layout/Glass";
+import { GlassList } from "@/components/layout/GlassList";
+import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
-import { Section } from "@/components/layout/Section";
-import { BasketRow } from "@/components/market/BasketRow";
+import { Spheres } from "@/components/market/Spheres";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
+import { useToast } from "@/components/toasts/toast-context";
+import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Money } from "@/components/ui/Money";
 import { Text } from "@/components/ui/Text";
-import { BalanceChange } from "@/components/wallet/BalanceChange";
+import { DeltaPill } from "@/components/wallet/DeltaPill";
 import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
-import { formatUsd } from "@/lib/format";
 import { getExposure, getPortfolio, getPositions } from "@/services/portfolio";
 
-// The web phone Portfolio: total value, your baskets, recurring buys and exposure by stock.
+// Figma Portfolio (opened from the Menu on the web): total, how it splits across baskets, each basket, recurring buys; plus the web's by-stock view.
 export default function PortfolioScreen() {
+  const router = useRouter();
+  const toast = useToast();
   const portfolio = getPortfolio();
   const positions = getPositions();
   const stockCount = new Set(positions.flatMap((p) => p.basket.allocation.map((a) => a.label))).size;
+  const split = positions.map((p, i) => ({ label: p.basket.name, weight: p.weight, color: (i + 1) as 1 | 2 | 3 }));
   return (
-    <Screen header={<AppBar left={<BackButton />} title="Portfolio" />} bottom="none" className="gap-6">
+    <Screen
+      backdrop
+      bottom="none"
+      header={
+        <AppBar
+          left={<BackButton />}
+          title="Portfolio"
+          right={<Button variant="tertiary" icon="sliders" label="Rebalance" className="size-11" onPress={() => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." })} />}
+        />
+      }
+    >
       <View className="gap-2 px-4">
         <Text className="text-small text-ink-2">Total value</Text>
         <Money value={portfolio.value} size="display-xl" />
-        <BalanceChange value={portfolio.changePct} amount={portfolio.change} />
+        <DeltaPill pct={portfolio.changePct} amount={portfolio.change} period="This year" />
       </View>
-      <Section title="Baskets">
-        <View>
-          {positions.map((p) => (
-            <BasketRow
-              key={p.basketId}
-              basket={p.basket}
-              size={32}
-              detail={`${p.basket.allocation.length} stocks · ${p.weight}%`}
-              trailing={
-                <View className="items-end">
-                  <Text className="font-semibold">{formatUsd(p.value)}</Text>
-                  <Delta value={p.returnPct} size="sm" />
-                </View>
-              }
-            />
-          ))}
-        </View>
-      </Section>
+      <Glass className="mx-4 p-5">
+        <AllocationBar items={split} />
+      </Glass>
+      <GlassList radius="lg" className="mx-4">
+        {positions.map((p) => (
+          <GlassRow
+            key={p.basketId}
+            icon={<Spheres items={p.basket.allocation.slice(0, 2)} size={28} />}
+            title={p.basket.name}
+            detail={`${p.basket.allocation.length} stocks`}
+            onPress={() => router.push(`/basket/${p.basketId}`)}
+            end={
+              <View className="items-end">
+                <Money value={p.value} size="lead" />
+                <Delta value={p.returnPct} size="sm" />
+              </View>
+            }
+          />
+        ))}
+      </GlassList>
       <RecurringBuys items={portfolio.recurring} />
       <ExposurePanel items={getExposure()} stockCount={stockCount} />
     </Screen>

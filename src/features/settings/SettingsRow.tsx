@@ -18,7 +18,7 @@ type SettingsRowProps = {
   danger?: boolean;
 };
 
-// The web SettingsRow: tinted icon, title and detail, an optional control, and a chevron when it opens a page.
+// A settings row in a glass list: tinted icon, title and detail, an optional control, and a chevron when it opens a page.
 export function SettingsRow({ icon, title, detail, end, href, onPress, danger }: SettingsRowProps) {
   const router = useRouter();
   const [bg, fg] = danger ? ["bg-down-soft", "text-down"] : (ICON_TONES[icon] ?? NEUTRAL_TONE);
@@ -31,7 +31,7 @@ export function SettingsRow({ icon, title, detail, end, href, onPress, danger }:
         if (href) router.push(href);
         onPress?.();
       }}
-      className="flex-row items-center gap-4 py-4 active:opacity-70"
+      className="min-h-15 flex-row items-center gap-3 px-4 py-3 active:bg-glass-2"
     >
       <View className={cn("size-10 items-center justify-center rounded-full", bg)}>
         <Icon name={icon} size={20} className={fg} />

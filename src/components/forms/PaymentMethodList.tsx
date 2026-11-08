@@ -15,7 +15,7 @@ type PaymentMethodListProps = {
 
 export function PaymentMethodList({ methods = PAYMENT_METHODS, value, onChange }: PaymentMethodListProps) {
   return (
-    <View className="w-full overflow-hidden rounded-md border border-glass-line bg-glass-2">
+    <View className="w-full overflow-hidden rounded-md border border-glass-line bg-glass">
       {methods.map((m, i) => (
         <Pressable
           key={m.id}

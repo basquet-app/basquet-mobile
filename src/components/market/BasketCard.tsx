@@ -37,7 +37,7 @@ export function BasketCard({ basket, tone = "default", className }: BasketCardPr
           <Spheres items={top} size={32} />
           {extra > 0 ? <Text className={cn("ml-2 text-caption font-semibold", t.muted)}>+{extra}</Text> : null}
         </View>
-        {basket.tags?.[0] ? <Tag tone={tone === "default" ? "accent" : "neutral"}>{basket.tags[0].label}</Tag> : null}
+        {basket.tags?.[0] ? <Tag tone={tone === "accent" ? "neutral" : "accent"}>{basket.tags[0].label}</Tag> : null}
       </View>
       <View className="gap-1">
         <Text numberOfLines={1} className={cn("text-title font-semibold", t.ink)}>

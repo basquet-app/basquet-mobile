@@ -11,7 +11,7 @@ import type { Basket } from "@/types/basket";
 export function BasketFeed({ basket }: { basket: Basket }) {
   const mine = useMyPosts().filter((p) => p.subject.id === basket.id);
   const posts = [...mine, ...listPostsFor(basket.id)];
-  if (posts.length) return <View>{posts.map((p) => <PostCard key={p.id} post={p} />)}</View>;
+  if (posts.length) return <View className="gap-3">{posts.map((p) => <PostCard key={p.id} post={p} />)}</View>;
   return (
     <View className="items-center gap-3 py-10">
       <View className="size-14 items-center justify-center rounded-full border border-glass-line bg-glass-2">

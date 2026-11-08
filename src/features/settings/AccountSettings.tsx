@@ -24,7 +24,7 @@ export function AccountSettings() {
   return (
     <View className="gap-12">
       <SettingsSection title="Account" hideHead>
-        <View className="gap-6">
+        <View className="gap-6 p-4">
           <View className="flex-row items-center gap-4">
             <View>
               <Avatar name={me.name} size="xl" />

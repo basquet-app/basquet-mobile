@@ -11,6 +11,7 @@ const SIZES = {
   md: { box: "size-9", text: "text-control" },
   lg: { box: "size-10", text: "text-lead" },
   xl: { box: "size-16", text: "text-section" },
+  "2xl": { box: "size-19", text: "text-title" },
 };
 
 type AvatarProps = {

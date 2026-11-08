@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Text } from "@/components/ui/Text";
 import { ASK_NOTE } from "@/constants/copy";
-import { ASK_SUGGESTIONS } from "@/data/ask";
+import { ASK_FOLLOW_UPS, ASK_SUGGESTIONS } from "@/data/ask";
 import { AskAnswer } from "@/features/ask/AskAnswer";
 import { AskBubble } from "@/features/ask/AskBubble";
 import { AskMark } from "@/features/ask/AskMark";
@@ -20,7 +20,7 @@ export default function AskScreen() {
   const empty = chat.messages.length === 0;
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-canvas">
-      <MainAppBar title="Ask" action={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
+      <MainAppBar title="Ask" mark={<AskMark />} action={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
       <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-56" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
         {empty ? (
           <View className="items-center gap-4 px-4 pt-20">
@@ -44,6 +44,15 @@ export default function AskScreen() {
             </AskBubble>
           ))
         )}
+        {!empty && !chat.thinking ? (
+          <View className="flex-row flex-wrap gap-2 px-4 pl-15">
+            {ASK_FOLLOW_UPS.map((q) => (
+              <Chip key={q} onPress={() => chat.send(q)} className="h-9 px-3.5">
+                {q}
+              </Chip>
+            ))}
+          </View>
+        ) : null}
         {chat.thinking ? (
           <AskBubble role="assistant">
             <Text className="text-ink-2">Thinking…</Text>

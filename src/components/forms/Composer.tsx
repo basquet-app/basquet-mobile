@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
 import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
 import { impact } from "@/lib/haptics";
@@ -11,7 +12,7 @@ type ComposerProps = {
   busy?: boolean;
 };
 
-// Glass pill input with the round lime send button, as on the web.
+// Glass pill input with the round lime send button (Figma Ask composer).
 export function Composer({ placeholder, onSubmit, busy }: ComposerProps) {
   const [text, setText] = useState("");
   const canSend = Boolean(text.trim()) && !busy;
@@ -23,16 +24,23 @@ export function Composer({ placeholder, onSubmit, busy }: ComposerProps) {
   };
   return (
     <View className="flex-row items-center gap-3 rounded-full border border-glass-line bg-glass py-2 pr-2 pl-5">
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        onSubmitEditing={submit}
-        placeholder={placeholder}
-        placeholderTextColor={COLORS.ink3}
-        selectionColor={COLORS.lime}
-        returnKeyType="send"
-        className="min-w-0 flex-1 font-sans text-input font-normal text-ink"
-      />
+      <View className="min-w-0 flex-1 justify-center">
+        {/* Drawn ourselves: the native placeholder vanished after the field had been used and cleared. */}
+        {text ? null : (
+          <Text numberOfLines={1} className="absolute inset-x-0 text-ink-3">
+            {placeholder}
+          </Text>
+        )}
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={submit}
+          accessibilityLabel={placeholder}
+          selectionColor={COLORS.lime}
+          returnKeyType="send"
+          className="font-sans text-input font-normal text-ink"
+        />
+      </View>
       <Pressable accessibilityLabel="Send" disabled={!canSend} onPress={submit} className={cn("size-10 items-center justify-center rounded-full bg-lime", !canSend && "opacity-45")}>
         <Icon name="arrow-up" size={20} className="text-on-lime" />
       </Pressable>

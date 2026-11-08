@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { Glass } from "@/components/layout/Glass";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
@@ -8,20 +9,22 @@ import { PostMenu } from "./PostMenu";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
 
-// The web ThesisPost on phones: author and time, the note, what they did, reactions.
+// Figma post card: author, handle and time, what they did, their note, reactions, and the members' views line.
 export function PostCard({ post }: { post: Post }) {
+  const handle = atHandle(post.author.handle);
   return (
-    <View className="gap-3 py-5">
-      <View>
-        <View className="flex-row items-center gap-2.5">
-          <Avatar name={post.author.name} size="md" />
-          <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline gap-x-1.5">
-            <Text className="font-semibold">{post.author.name}</Text>
-            <Text className="text-small text-ink-3">{post.time}</Text>
-          </View>
-          <PostMenu handle={atHandle(post.author.handle)} />
+    <Glass className="gap-3 p-4">
+      <View className="flex-row items-center gap-2.5">
+        <Avatar name={post.author.name} size="md" />
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="font-semibold">
+            {post.author.name}
+          </Text>
+          <Text numberOfLines={1} className="text-small text-ink-3">
+            {handle} · {post.time}
+          </Text>
         </View>
-        {post.body ? <Text className="mt-2 text-lead">{post.body}</Text> : null}
+        <PostMenu handle={handle} />
       </View>
       {post.preview ? (
         <PostSubject action={post.action} subject={post.subject} preview={post.preview} />
@@ -33,7 +36,9 @@ export function PostCard({ post }: { post: Post }) {
           </Text>
         </View>
       )}
+      {post.body ? <Text className="text-lead">{post.body}</Text> : null}
       <Reactions initial={post.reactions} />
-    </View>
+      <Text className="text-caption text-ink-3">Not financial advice. Posts are members’ own views.</Text>
+    </Glass>
   );
 }

@@ -17,7 +17,7 @@ export function GiftBasketRow({ basket, selected, onSelect }: { basket: Basket; 
         tap();
         onSelect();
       }}
-      className="flex-row items-center gap-3 rounded-md px-2 py-2.5 active:bg-glass"
+      className="flex-row items-center gap-3 px-4 py-3 active:bg-glass-2"
     >
       <Spheres items={basket.allocation.slice(0, 3)} size={28} />
       <Text numberOfLines={1} className="min-w-0 flex-1 text-control font-semibold">
