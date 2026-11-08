@@ -32,7 +32,7 @@ export default function BasketsScreen() {
       <View className="gap-4 px-4">
         {rows.map((b, i) => (
           <Fragment key={b.id}>
-            <BasketCard basket={b} tone={i === 0 ? "inverse" : "default"} />
+            <BasketCard basket={b} tone={i === 0 ? "inverse" : "default"} description />
             {i === 0 ? build : null}
           </Fragment>
         ))}

@@ -15,10 +15,10 @@ const TONES = {
   inverse: { box: "bg-paper", ink: "text-on-paper", muted: "text-on-paper opacity-70", spark: "dark" as const },
 };
 
-type BasketCardProps = { basket: Basket; tone?: keyof typeof TONES; className?: string };
+type BasketCardProps = { basket: Basket; tone?: keyof typeof TONES; className?: string; /** Show the one-line idea under the name (the Baskets page). */ description?: boolean };
 
 // Basket card kept to the essentials: logos and tag, name, trend, and the return with its period.
-export function BasketCard({ basket, tone = "default", className }: BasketCardProps) {
+export function BasketCard({ basket, tone = "default", className, description }: BasketCardProps) {
   const router = useRouter();
   const t = TONES[tone];
   const top = basket.allocation.slice(0, 4);
@@ -38,9 +38,16 @@ export function BasketCard({ basket, tone = "default", className }: BasketCardPr
         </View>
         {basket.tags?.[0] ? <Tag tone={tone === "accent" ? "neutral" : "accent"}>{basket.tags[0].label}</Tag> : null}
       </View>
-      <Text numberOfLines={1} className={cn("text-title font-semibold", t.ink)}>
-        {basket.name}
-      </Text>
+      <View className="gap-1">
+        <Text numberOfLines={1} className={cn("text-title font-semibold", t.ink)}>
+          {basket.name}
+        </Text>
+        {description ? (
+          <Text numberOfLines={2} className={cn("text-control", t.muted)}>
+            {basket.description}
+          </Text>
+        ) : null}
+      </View>
       <Sparkline values={basket.spark} tone={t.spark} className="h-10 w-full" />
       <View className="flex-row items-baseline gap-2">
         <Text className={cn("text-section font-semibold", tone === "default" ? (basket.returnPct < 0 ? "text-down" : "text-up") : t.ink)}>

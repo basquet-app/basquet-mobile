@@ -2,13 +2,16 @@ import { useState } from "react";
 import { View } from "react-native";
 import { LineChart } from "@/components/charts/LineChart";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
+import { changePct, formatUsd } from "@/lib/format";
+import { rangeLabels } from "@/lib/range-dates";
 
-// The balance over time under the header (added on the web after the Figma pass), with its ranges.
+// The balance over time under the header, as on the web: value tag at the end, dates below, ranges under that.
 export function BalanceChart({ series }: { series: Record<string, number[]> }) {
   const [range, setRange] = useState("1Y");
+  const values = series[range] ?? [];
   return (
-    <View className="gap-3">
-      <LineChart values={series[range] ?? []} className="h-40" />
+    <View className="gap-4">
+      <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={rangeLabels(range, values.length)} formatValue={formatUsd} down={changePct(values) < 0} />
       <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} className="px-4" />
     </View>
   );

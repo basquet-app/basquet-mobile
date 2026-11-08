@@ -1,6 +1,4 @@
-import { Fragment } from "react";
 import { Pressable, View } from "react-native";
-import { Glass } from "@/components/layout/Glass";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
@@ -9,14 +7,13 @@ import { tap } from "@/lib/haptics";
 
 type Action = { icon: IconName; label: string; onPress: () => void };
 
-// Quick actions under the balance: a glass panel of round Liquid Glass icons split by hairlines.
+// Quick actions under the balance: four round Liquid Glass icons with one-word labels, no panel.
 export function ActionRow({ items }: { items: Action[] }) {
   return (
-    <Glass className="mx-4 flex-row px-1 py-4">
-      {items.map((a, i) => (
-        <Fragment key={a.label}>
-          {i > 0 ? <View className="my-3 w-px bg-line" /> : null}
+    <View className="flex-row px-4">
+      {items.map((a) => (
           <Pressable
+            key={a.label}
             accessibilityRole="button"
             onPress={() => {
               tap();
@@ -30,8 +27,7 @@ export function ActionRow({ items }: { items: Action[] }) {
             </View>
             <Text className="text-caption font-medium text-ink-2">{a.label}</Text>
           </Pressable>
-        </Fragment>
       ))}
-    </Glass>
+    </View>
   );
 }
