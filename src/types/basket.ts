@@ -1,0 +1,28 @@
+import type { Person } from "./person";
+import type { AllocationItem } from "./stock";
+
+export type Period = "1M" | "6M" | "1Y" | "ALL";
+
+export type TagTone = "neutral" | "accent" | "up" | "down";
+
+export type BasketTag = {
+  label: string;
+  tone?: TagTone;
+};
+
+export type Basket = {
+  id: string;
+  name: string;
+  description: string;
+  curator: Person;
+  allocation: AllocationItem[];
+  returnPct: number;
+  period: Period;
+  tags?: BasketTag[];
+  spark: number[];
+  holders: number;
+  minAmount: number;
+  featured?: boolean;
+  /** How hard the basket moves day to day, for side-by-side comparisons. */
+  swing?: "Low" | "Medium" | "High";
+};

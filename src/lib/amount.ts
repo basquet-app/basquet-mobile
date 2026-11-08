@@ -1,0 +1,29 @@
+import { formatUsd } from "./format";
+
+export function sanitizeAmount(raw: string) {
+  return raw
+    .replace(/[^0-9.]/g, "")
+    .replace(/(\..*)\./g, "$1")
+    .replace(/^(\d*\.\d{0,2}).*$/, "$1");
+}
+
+type AmountCheck = {
+  value: string;
+  balance?: number;
+  min?: number;
+  note?: string;
+  /** Selling checks against what you hold, not your cash balance. */
+  side?: "Buy" | "Sell";
+};
+
+export function amountHint({ value, balance, min = 1, note, side = "Buy" }: AmountCheck) {
+  const n = parseFloat(value) || 0;
+  if (balance != null && n > balance) {
+    const text = side === "Sell" ? `You hold ${formatUsd(balance)} of this basket. Lower the amount.` : `That’s more than your ${formatUsd(balance)} balance. Lower the amount or add funds.`;
+    return { text, error: true };
+  }
+  if (value !== "" && n < min) return { text: `The minimum is ${formatUsd(min)}.`, error: true };
+  if (note) return { text: note, error: false };
+  if (balance != null) return { text: `${formatUsd(balance)} available`, error: false };
+  return null;
+}

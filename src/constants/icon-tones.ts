@@ -1,0 +1,27 @@
+import type { IconName } from "@/constants/icons";
+
+// Tinted chip colours per kind of event: [chip background, icon colour].
+export const ICON_TONES: Partial<Record<IconName, [string, string]>> = {
+  plus: ["bg-up-soft", "text-up"],
+  repeat: ["bg-up-soft", "text-up"],
+  "trend-up": ["bg-up-soft", "text-up"],
+  gift: ["bg-violet-soft", "text-violet"],
+  "arrow-down-left": ["bg-sky-soft", "text-sky"],
+  users: ["bg-sky-soft", "text-sky"],
+  copy: ["bg-sky-soft", "text-sky"],
+  swap: ["bg-amber-soft", "text-amber"],
+  trophy: ["bg-gold-soft", "text-gold"],
+  wallet: ["bg-up-soft", "text-lime"],
+  card: ["bg-violet-soft", "text-violet"],
+  lock: ["bg-amber-soft", "text-amber"],
+  shield: ["bg-up-soft", "text-up"],
+  mail: ["bg-sky-soft", "text-sky"],
+  sliders: ["bg-violet-soft", "text-violet"],
+  zap: ["bg-up-soft", "text-lime"],
+  pie: ["bg-up-soft", "text-lime"],
+  bell: ["bg-gold-soft", "text-gold"],
+  help: ["bg-sky-soft", "text-sky"],
+  "log-out": ["bg-down-soft", "text-down"],
+};
+
+export const NEUTRAL_TONE: [string, string] = ["bg-glass-2", "text-ink"];

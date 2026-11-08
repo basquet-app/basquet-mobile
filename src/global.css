@@ -1,9 +1,91 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import "tailwindcss";
+@import "uniwind";
+
+/* Same dark lime tokens as basquet-web (src/styles/tokens.css); the app is dark only. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-canvas: #0b0c09;
+  --color-surface: #151613;
+  --color-surface-2: #1d1e1a;
+  --color-surface-3: #272822;
+  --color-glass: rgba(255, 255, 255, 0.06);
+  --color-glass-2: rgba(255, 255, 255, 0.08);
+  --color-glass-3: rgba(255, 255, 255, 0.13);
+  --color-line: rgba(255, 255, 255, 0.07);
+  --color-ink: #f4f5f0;
+  --color-ink-2: #a6a99e;
+  --color-ink-3: #7c7f75;
+  --color-lime: #d4f36b;
+  --color-lime-pressed: #c2e05a;
+  --color-on-lime: #0b0c09;
+  --color-paper: #f4f5f0;
+  --color-on-paper: #0b0c09;
+  --color-up: #d4f36b;
+  --color-up-soft: rgba(212, 243, 107, 0.12);
+  --color-down: #ff7a6b;
+  --color-down-soft: rgba(255, 122, 107, 0.13);
+  --color-violet: #b9a6ff;
+  --color-violet-soft: rgba(185, 166, 255, 0.15);
+  --color-sky: #8fd0ff;
+  --color-sky-soft: rgba(143, 208, 255, 0.15);
+  --color-amber: #ffc978;
+  --color-amber-soft: rgba(255, 201, 120, 0.15);
+  --color-gold: #e2b33f;
+  --color-gold-soft: rgba(226, 179, 63, 0.15);
+  --color-silver: #c3c8d0;
+  --color-bronze: #c98250;
+  --color-chart-muted: #3f413a;
+  --color-stock-1: #d4f36b;
+  --color-stock-2: #f4f5f0;
+  --color-stock-3: #a8b38a;
+  --color-stock-4: #8f9b55;
+  --color-stock-5: #d9c89e;
+  --color-stock-6: #8a8d84;
+  --color-stock-other: #3f413a;
+  --color-on-stock: #0b0c09;
+
+  --font-sans: Inter;
+
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+
+  /* Letter spacing in px: React Native has no em. */
+  --text-amount: 52px;
+  --text-amount--line-height: 58px;
+  --text-amount--letter-spacing: -2px;
+  --text-page: 34px;
+  --text-page--line-height: 40px;
+  --text-page--letter-spacing: -1.2px;
+  --text-heading: 28px;
+  --text-heading--line-height: 34px;
+  --text-heading--letter-spacing: -0.8px;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-title--letter-spacing: -0.4px;
+  --text-section: 18px;
+  --text-section--line-height: 24px;
+  --text-section--letter-spacing: -0.2px;
+  --text-lead: 16px;
+  --text-lead--line-height: 24px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-control: 14px;
+  --text-control--line-height: 20px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-tiny: 10px;
+  --text-tiny--line-height: 12px;
+}
+
+@utility tracking-label {
+  letter-spacing: 1px;
+}
+
+@utility tracking-ticker {
+  letter-spacing: 0.3px;
 }

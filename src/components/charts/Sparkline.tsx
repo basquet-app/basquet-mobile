@@ -1,0 +1,21 @@
+import { useState } from "react";
+import { View, type LayoutChangeEvent } from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { COLORS } from "@/constants/theme";
+import { scalePoints, smoothPath } from "@/lib/chart";
+
+// Small trend line that fills its box; lime when up, red when down.
+export function Sparkline({ values, className = "h-10 w-20" }: { values: number[]; className?: string }) {
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const up = values[values.length - 1] >= values[0];
+  const onLayout = (e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+  return (
+    <View className={className} onLayout={onLayout}>
+      {size.w ? (
+        <Svg width={size.w} height={size.h}>
+          <Path d={smoothPath(scalePoints(values, size.w, size.h, 3))} stroke={up ? COLORS.lime : COLORS.down} strokeWidth={1.75} fill="none" strokeLinecap="round" />
+        </Svg>
+      ) : null}
+    </View>
+  );
+}

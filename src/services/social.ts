@@ -1,0 +1,60 @@
+import { FOLLOWING, LEADERBOARD_STATS, LEADERS, POSTS } from "@/data/social";
+import { STOCKS } from "@/data/stocks";
+import { basketPreview } from "@/lib/post-preview";
+import { stockColor } from "@/lib/stock-color";
+import { getBasket, getBasketByName } from "@/services/catalog";
+import type { Leader, Post, PostSubject, SubjectPreview } from "@/types/social";
+
+function previewFor(subject: PostSubject): SubjectPreview | undefined {
+  if (subject.type === "basket") {
+    const basket = getBasket(subject.id);
+    return basket ? basketPreview(basket) : undefined;
+  }
+  const stock = STOCKS[subject.id];
+  if (!stock) return undefined;
+  return {
+    caption: `Stock · ${stock.ticker}`,
+    returnPct: stock.change,
+    period: "Today",
+    items: [{ label: stock.ticker, weight: 1, color: stockColor(stock.ticker) }],
+  };
+}
+
+export function listPosts(): Post[] {
+  return POSTS.map((post) => ({ ...post, preview: previewFor(post.subject) }));
+}
+
+export function listPostsFor(basketId: string): Post[] {
+  return listPosts().filter((post) => post.subject.type === "basket" && post.subject.id === basketId);
+}
+
+// Attach the leader's basket (id + top holdings) so views can link and show logos.
+function withBasket(leader: Leader): Leader {
+  const basket = getBasketByName(leader.basketName);
+  return basket ? { ...leader, basketId: basket.id, items: basket.allocation.slice(0, 3), holders: basket.holders } : leader;
+}
+
+export function listLeaders(): Leader[] {
+  return LEADERS.filter((l) => l.rank <= 6).map(withBasket);
+}
+
+export function getLeaderboardStats() {
+  return LEADERBOARD_STATS;
+}
+
+export function getMyRank(handle: string): Leader | undefined {
+  const mine = LEADERS.find((l) => l.handle === handle);
+  return mine ? withBasket(mine) : undefined;
+}
+
+// The current user plus whoever sits one place above and below them.
+export function listAroundMe(handle: string): Leader[] {
+  const mine = LEADERS.find((l) => l.handle === handle);
+  if (!mine) return [];
+  return LEADERS.filter((l) => Math.abs(l.rank - mine.rank) <= 1).map(withBasket);
+}
+
+// People the current user follows, and the user themself, in rank order.
+export function listFollowingLeaders(handle: string): Leader[] {
+  return LEADERS.filter((l) => l.handle === handle || FOLLOWING.includes(l.handle)).map(withBasket);
+}
