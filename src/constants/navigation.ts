@@ -1,26 +1,17 @@
 import type { NativeStackNavigationOptions } from "expo-router";
-import { COLORS, FONT } from "./theme";
+import { COLORS } from "./theme";
 
-// Shared native header look: transparent over the canvas, Inter titles, icon-only back button.
-export const HEADER: NativeStackNavigationOptions = {
-  headerTransparent: true,
-  headerTintColor: COLORS.ink,
-  headerTitleStyle: { fontFamily: FONT, fontWeight: "600", color: COLORS.ink },
-  headerLargeTitleStyle: { fontFamily: FONT, fontWeight: "700", color: COLORS.ink },
-  headerShadowVisible: false,
-  headerLargeTitleShadowVisible: false,
-  headerBackButtonDisplayMode: "minimal",
+// Screens draw the web AppBar themselves; the native stack only handles push, swipe-back and sheets.
+export const STACK: NativeStackNavigationOptions = {
+  headerShown: false,
   contentStyle: { backgroundColor: COLORS.canvas },
 };
 
-export const LARGE_HEADER: NativeStackNavigationOptions = { ...HEADER, headerLargeTitleEnabled: true };
-
-// Bottom sheet for flows like Buy and Gift.
+// Bottom sheet for flows like Buy and Gift, in the web modal's surface colour.
 export const SHEET: NativeStackNavigationOptions = {
   presentation: "formSheet",
-  headerShown: false,
   sheetGrabberVisible: true,
-  sheetCornerRadius: 32,
+  sheetCornerRadius: 28,
   sheetAllowedDetents: [0.92],
   contentStyle: { backgroundColor: COLORS.surface },
 };

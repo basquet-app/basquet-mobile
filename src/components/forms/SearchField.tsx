@@ -1,0 +1,30 @@
+import { TextInput, View } from "react-native";
+import { Icon } from "@/components/ui/Icon";
+import { COLORS } from "@/constants/theme";
+
+type SearchFieldProps = {
+  value: string;
+  onChange: (text: string) => void;
+  placeholder: string;
+  autoFocus?: boolean;
+};
+
+// Rounded search input with the web search icon.
+export function SearchField({ value, onChange, placeholder, autoFocus }: SearchFieldProps) {
+  return (
+    <View className="h-12 flex-row items-center gap-3 rounded-full border border-glass-line bg-glass-2 px-4">
+      <Icon name="search" size={18} className="text-ink-3" />
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={COLORS.ink3}
+        selectionColor={COLORS.lime}
+        autoFocus={autoFocus}
+        autoCorrect={false}
+        returnKeyType="search"
+        className="min-w-0 flex-1 font-sans text-body text-ink"
+      />
+    </View>
+  );
+}

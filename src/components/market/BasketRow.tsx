@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
+import type { StockIconSize } from "./StockIcon";
 
 type BasketRowProps = {
   basket: Basket;
@@ -16,12 +17,13 @@ type BasketRowProps = {
   /** Right column; defaults to the return. */
   trailing?: ReactNode;
   spark?: boolean;
+  size?: StockIconSize;
   onPress?: () => void;
   className?: string;
 };
 
 // One basket as a tappable row: logos, name, trend and return. Opens the basket unless told otherwise.
-export function BasketRow({ basket, detail, trailing, spark, onPress, className }: BasketRowProps) {
+export function BasketRow({ basket, detail, trailing, spark, size = 28, onPress, className }: BasketRowProps) {
   const router = useRouter();
   return (
     <Pressable
@@ -32,7 +34,7 @@ export function BasketRow({ basket, detail, trailing, spark, onPress, className 
       }}
       className={cn("flex-row items-center gap-3 px-5 py-3 active:bg-glass", className)}
     >
-      <Spheres items={basket.allocation.slice(0, 3)} size={28} />
+      <Spheres items={basket.allocation.slice(0, 3)} size={size} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text numberOfLines={1} className="font-semibold">
           {basket.name}

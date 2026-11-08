@@ -12,11 +12,14 @@
   --color-glass: rgba(255, 255, 255, 0.06);
   --color-glass-2: rgba(255, 255, 255, 0.08);
   --color-glass-3: rgba(255, 255, 255, 0.13);
+  --color-glass-strong: rgba(29, 30, 26, 0.82);
+  --color-glass-line: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.07);
   --color-ink: #f4f5f0;
   --color-ink-2: #a6a99e;
   --color-ink-3: #7c7f75;
   --color-lime: #d4f36b;
+  --color-lime-strong: #e0f88c;
   --color-lime-pressed: #c2e05a;
   --color-on-lime: #0b0c09;
   --color-paper: #f4f5f0;
@@ -56,6 +59,9 @@
   --text-amount: 52px;
   --text-amount--line-height: 58px;
   --text-amount--letter-spacing: -2px;
+  --text-display-xl: 44px;
+  --text-display-xl--line-height: 48px;
+  --text-display-xl--letter-spacing: -1.5px;
   --text-page: 34px;
   --text-page--line-height: 40px;
   --text-page--letter-spacing: -1.2px;
@@ -78,6 +84,9 @@
   --text-small--line-height: 18px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
+  --text-logo-md: 22px;
+  --text-logo-md--line-height: 24px;
+  --text-logo-md--letter-spacing: -1px;
   --text-tiny: 10px;
   --text-tiny--line-height: 12px;
 }
@@ -88,4 +97,8 @@
 
 @utility tracking-ticker {
   letter-spacing: 0.3px;
+}
+
+@utility max-w-bubble {
+  max-width: 85%;
 }

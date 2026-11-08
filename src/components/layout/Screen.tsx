@@ -1,23 +1,25 @@
 import type { ReactNode } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { cn } from "@/lib/cn";
 
 type ScreenProps = {
+  /** The pinned top bar (MainAppBar or AppBar). */
+  header: ReactNode;
   children: ReactNode;
   className?: string;
-  /** Leave room for a docked bar at the bottom. */
-  docked?: boolean;
+  /** Leaves room for the floating tab bar or a docked action bar. */
+  bottom?: "tabs" | "dock" | "none";
 };
 
-// Scrolls under the native large title and tab bar; automatic insets keep content clear of both.
-export function Screen({ children, className, docked }: ScreenProps) {
+const BOTTOM = { tabs: "pb-32", dock: "pb-40", none: "pb-12" };
+
+export function Screen({ header, children, className, bottom = "tabs" }: ScreenProps) {
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      className="flex-1 bg-canvas"
-      contentContainerClassName={cn("gap-8 pt-2", docked ? "pb-36" : "pb-12", className)}
-    >
-      {children}
-    </ScrollView>
+    <View className="flex-1 bg-canvas">
+      {header}
+      <ScrollView className="flex-1" contentContainerClassName={cn("gap-8 pt-2", BOTTOM[bottom], className)} keyboardDismissMode="on-drag">
+        {children}
+      </ScrollView>
+    </View>
   );
 }

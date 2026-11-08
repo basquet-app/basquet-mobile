@@ -5,12 +5,14 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { HEADER, LARGE_HEADER, SHEET } from "@/constants/navigation";
+import { SafeAreaListener } from "react-native-safe-area-context";
+import { Uniwind } from "uniwind";
+import { SHEET, STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
 
-// One Inter family so fontWeight picks the face, like on the web.
+// One Inter family so fontWeight picks the face, like the web.
 const INTER = [
   {
     fontFamily: FONT,
@@ -31,22 +33,17 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <>
+    // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
+    <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
-      <Stack screenOptions={HEADER}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="basket/[id]" options={{ title: "" }} />
-        <Stack.Screen name="menu" options={{ ...LARGE_HEADER, title: "Menu" }} />
-        <Stack.Screen name="portfolio" options={{ ...LARGE_HEADER, title: "Portfolio" }} />
-        <Stack.Screen name="activity" options={{ ...LARGE_HEADER, title: "Activity" }} />
-        <Stack.Screen name="gifts" options={{ ...LARGE_HEADER, title: "Gifts" }} />
-        <Stack.Screen name="notifications" options={{ ...LARGE_HEADER, title: "Notifications" }} />
-        <Stack.Screen name="settings/[section]" options={LARGE_HEADER} />
+      <Stack screenOptions={STACK}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="search" options={SHEET} />
         <Stack.Screen name="buy/[id]" options={SHEET} />
         <Stack.Screen name="gift" options={SHEET} />
-        <Stack.Screen name="deposit" options={{ ...SHEET, sheetAllowedDetents: [0.6] }} />
+        <Stack.Screen name="deposit" options={{ ...SHEET, sheetAllowedDetents: [0.62] }} />
         <Stack.Screen name="build" options={SHEET} />
       </Stack>
-    </>
+    </SafeAreaListener>
   );
 }

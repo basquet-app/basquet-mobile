@@ -28,7 +28,7 @@ export function PerformanceChart({ label, series, defaultRange, action }: Perfor
     <View className="gap-5">
       <View className="gap-1.5 px-5">
         <Text className="text-control font-medium text-ink-2">{label}</Text>
-        <Money value={values[at] ?? 0} />
+        <Money value={values[at] ?? 0} size="display-xl" />
         <Delta value={changePct(values.slice(0, at + 1))} period={period} />
       </View>
       <LineChart values={values} onScrub={setIndex} className="h-52" />
