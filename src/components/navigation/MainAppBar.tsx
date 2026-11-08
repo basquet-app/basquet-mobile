@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { listNotifications } from "@/services/notifications";
+import { useNotifications } from "@/services/notifications";
 import { getCurrentUser } from "@/services/session";
 import { AppBar } from "./AppBar";
 
@@ -18,7 +18,7 @@ type MainAppBarProps = {
 // Tab page header: page name (or the logo on Home), search, notifications and the avatar for the Menu.
 export function MainAppBar({ title, action }: MainAppBarProps) {
   const router = useRouter();
-  const unread = listNotifications().filter((n) => n.unread).length;
+  const unread = useNotifications().unreadCount;
   return (
     <AppBar
       left={title ? <Text className="text-title font-semibold">{title}</Text> : <Logo />}

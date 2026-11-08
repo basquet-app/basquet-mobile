@@ -14,3 +14,14 @@ export const COLORS = {
 } as const;
 
 export const FONT = "Inter";
+
+// Stock palette for SVG strokes; same order as the stock-* tokens.
+export const STOCK_HEX = {
+  1: "#d4f36b",
+  2: "#f4f5f0",
+  3: "#a8b38a",
+  4: "#8f9b55",
+  5: "#d9c89e",
+  6: "#8a8d84",
+  other: "#3f413a",
+} as const;

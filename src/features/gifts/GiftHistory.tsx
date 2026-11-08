@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { Pressable, View } from "react-native";
+import { useToast } from "@/components/toasts/toast-context";
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import { cn } from "@/lib/cn";
+import { atHandle } from "@/lib/identity";
+import type { ReceivedGift, SentGift } from "@/types/gift";
+import { GiftRow } from "./GiftRow";
+
+const TABS = ["received", "sent"] as const;
+
+// Received and sent gifts under text tabs; opens on Received when something is waiting to be claimed.
+export function GiftHistory({ sent, received }: { sent: SentGift[]; received: ReceivedGift[] }) {
+  const toast = useToast();
+  const [tab, setTab] = useState<(typeof TABS)[number]>(received.some((g) => g.status === "ready") ? "received" : "sent");
+  const [claimed, setClaimed] = useState<string[]>([]);
+  return (
+    <View className="gap-2 px-4">
+      <View className="flex-row items-center justify-between">
+        <Text className="text-title font-semibold">Gift history</Text>
+        <View className="flex-row gap-4">
+          {TABS.map((t) => (
+            <Pressable key={t} onPress={() => setTab(t)} hitSlop={8}>
+              <Text className={cn("text-control capitalize", tab === t ? "font-semibold" : "font-medium text-ink-3")}>{t}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      {tab === "received"
+        ? received.map((g) => (
+            <GiftRow
+              key={g.id}
+              person={g.from}
+              headline={`${g.from.name.split(" ")[0]} sent you`}
+              basketName={g.basketName}
+              items={g.items}
+              when={g.when}
+              amount={g.amount}
+              value={g.value}
+              action={
+                g.status === "ready" && !claimed.includes(g.id) ? (
+                  <Button
+                    size="sm"
+                    onPress={() => {
+                      setClaimed([...claimed, g.id]);
+                      toast({ kind: "ok", title: "Gift claimed", description: `${g.basketName} is in your portfolio.` });
+                    }}
+                  >
+                    Claim
+                  </Button>
+                ) : undefined
+              }
+            />
+          ))
+        : sent.map((g) => (
+            <GiftRow
+              key={g.id}
+              person={g.to}
+              headline={`You sent ${g.to.name.split(" ")[0]}`}
+              basketName={g.basketName}
+              items={g.items}
+              when={g.when}
+              amount={g.amount}
+              value={g.value}
+              pendingNote={g.status === "pending" ? (g.expiresIn ? `Waiting · ${g.expiresIn} left` : "Waiting") : undefined}
+              action={
+                g.status === "pending" ? (
+                  <Button size="sm" variant="tertiary" onPress={() => toast({ kind: "ok", title: `Reminder sent to ${atHandle(g.to.handle)}` })}>
+                    Remind
+                  </Button>
+                ) : undefined
+              }
+            />
+          ))}
+    </View>
+  );
+}

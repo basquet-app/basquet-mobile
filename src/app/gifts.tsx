@@ -1,0 +1,56 @@
+import { View } from "react-native";
+import { useRouter } from "expo-router";
+import { Screen } from "@/components/layout/Screen";
+import { Section } from "@/components/layout/Section";
+import { BasketRow } from "@/components/market/BasketRow";
+import { AppBar } from "@/components/navigation/AppBar";
+import { BackButton } from "@/components/navigation/BackButton";
+import { Button } from "@/components/ui/Button";
+import { Kicker } from "@/components/ui/Kicker";
+import { Text } from "@/components/ui/Text";
+import { GiftHistory } from "@/features/gifts/GiftHistory";
+import { SendAgain } from "@/features/gifts/SendAgain";
+import { formatUsdShort } from "@/lib/format";
+import { listTrendingBaskets } from "@/services/catalog";
+import { listReceivedGifts, listSentGifts } from "@/services/gifts";
+
+// The web phone Gifts page: your gifting story, send again, history and gift ideas.
+export default function GiftsScreen() {
+  const router = useRouter();
+  const sent = listSentGifts();
+  const total = sent.reduce((sum, g) => sum + g.amount, 0);
+  const waiting = sent.filter((g) => g.status === "pending").length;
+  const people = sent.map((g) => g.to).filter((p, i, all) => all.findIndex((q) => q.handle === p.handle) === i);
+  return (
+    <Screen header={<AppBar left={<BackButton />} title="Gifts" />} bottom="none">
+      <View className="mx-4 gap-2 rounded-lg border border-glass-line bg-glass p-5">
+        <Kicker>Your gifts</Kicker>
+        <Text className="text-heading font-semibold">
+          {formatUsdShort(total)} gifted to {people.length} {people.length === 1 ? "friend" : "friends"}
+        </Text>
+        <Text className="text-control text-ink-2">{waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}</Text>
+        <Button icon="gift" className="mt-3 self-start" onPress={() => router.push("/gift")}>
+          New gift
+        </Button>
+      </View>
+      <SendAgain people={people} />
+      <GiftHistory sent={sent} received={listReceivedGifts()} />
+      <Section title="Popular to gift">
+        <View>
+          {listTrendingBaskets(3).map((b) => (
+            <BasketRow
+              key={b.id}
+              basket={b}
+              detail={`${b.holders.toLocaleString("en-US")} holders`}
+              trailing={
+                <Button size="sm" variant="tertiary" onPress={() => router.push({ pathname: "/gift", params: { basketId: b.id } })}>
+                  Gift
+                </Button>
+              }
+            />
+          ))}
+        </View>
+      </Section>
+    </Screen>
+  );
+}
