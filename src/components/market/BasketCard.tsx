@@ -17,7 +17,7 @@ const TONES = {
 
 type BasketCardProps = { basket: Basket; tone?: keyof typeof TONES; className?: string; /** Show the one-line idea under the name (the Baskets page). */ description?: boolean };
 
-// Basket card kept to the essentials: logos and tag, name, trend, and the return with its period.
+// Basket card kept to the essentials: logos and tag, name, trend, the return with its period, and holders.
 export function BasketCard({ basket, tone = "default", className, description }: BasketCardProps) {
   const router = useRouter();
   const t = TONES[tone];
@@ -49,11 +49,14 @@ export function BasketCard({ basket, tone = "default", className, description }:
         ) : null}
       </View>
       <Sparkline values={basket.spark} tone={t.spark} className="h-10 w-full" />
-      <View className="flex-row items-baseline gap-2">
-        <Text className={cn("text-section font-semibold", tone === "default" ? (basket.returnPct < 0 ? "text-down" : "text-up") : t.ink)}>
-          {basket.returnPct < 0 ? "↓" : "↑"} {formatPct(basket.returnPct)}
-        </Text>
-        <Text className={cn("text-small", t.muted)}>{basket.period}</Text>
+      <View className="flex-row items-baseline justify-between gap-3">
+        <View className="flex-row items-baseline gap-2">
+          <Text className={cn("text-section font-semibold", tone === "default" ? (basket.returnPct < 0 ? "text-down" : "text-up") : t.ink)}>
+            {basket.returnPct < 0 ? "↓" : "↑"} {formatPct(basket.returnPct)}
+          </Text>
+          <Text className={cn("text-small", t.muted)}>{basket.period}</Text>
+        </View>
+        <Text className={cn("text-small", t.muted)}>{basket.holders.toLocaleString("en-US")} holders</Text>
       </View>
     </Pressable>
   );
