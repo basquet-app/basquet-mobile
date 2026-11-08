@@ -17,7 +17,7 @@ const PRIVACY: ToggleItem[] = [
 
 const SECTIONS: Record<SettingsSectionKey, () => ReactNode> = {
   account: () => <AccountSettings />,
-  notifications: () => <ToggleList title="Notifications" description="Choose what we tell you about." items={NOTIFICATION_PREFS} />,
+  notifications: () => <ToggleList title="Push notifications" description="Choose what we send to your phone." items={NOTIFICATION_PREFS} />,
   preferences: () => <PreferencesSettings />,
   privacy: () => <ToggleList title="Privacy" description="Control what other people can see." items={PRIVACY} />,
   payments: () => <PaymentsSettings />,
