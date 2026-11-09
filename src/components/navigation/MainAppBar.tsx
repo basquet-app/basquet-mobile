@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Logo } from "@/components/brand/Logo";
-import { LogoMark } from "@/components/brand/LogoMark";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -29,10 +28,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
             <Text className="text-title font-semibold">{title}</Text>
           </View>
         ) : title ? (
-          <View className="flex-row items-center gap-2.5">
-            <LogoMark size={30} />
-            <Text className="text-page font-semibold">{title}</Text>
-          </View>
+          <Text className="text-page font-semibold">{title}</Text>
         ) : (
           <Logo />
         )
