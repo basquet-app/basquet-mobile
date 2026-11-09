@@ -5,16 +5,14 @@ import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
+import { SWING_TONE } from "@/constants/swing";
 import { cn } from "@/lib/cn";
 import { formatPct, formatUsd } from "@/lib/format";
 import { tap } from "@/lib/haptics";
 import { heldValue } from "@/services/portfolio";
 import { friendsHolding } from "@/services/social";
-import type { Basket, TagTone } from "@/types/basket";
+import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
-
-// How bumpy the ride is, coloured calm to wild.
-const SWING_TONE: Record<NonNullable<Basket["swing"]>, TagTone> = { Low: "up", Medium: "neutral", High: "down" };
 
 type BasketCardProps = {
   basket: Basket;

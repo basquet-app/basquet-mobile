@@ -3,14 +3,23 @@ import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Text } from "@/components/ui/Text";
+import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
 
-type BasketMiniCardProps = { basket: Basket; headline: string; detail: ReactNode };
+type BasketMiniCardProps = {
+  basket: Basket;
+  /** The big figure: text, or a node such as the holders count with its icon. */
+  headline: ReactNode;
+  detail: ReactNode;
+  /** Extra lines under the trend, e.g. the idea, friends and swing on the Baskets page. */
+  footer?: ReactNode;
+  className?: string;
+};
 
 // The Home carousel card: logos and name, one big figure, a detail line, then the trend.
-export function BasketMiniCard({ basket, headline, detail }: BasketMiniCardProps) {
+export function BasketMiniCard({ basket, headline, detail, footer, className }: BasketMiniCardProps) {
   const router = useRouter();
   return (
     <Pressable
@@ -18,7 +27,7 @@ export function BasketMiniCard({ basket, headline, detail }: BasketMiniCardProps
         tap();
         router.push(`/basket/${basket.id}`);
       }}
-      className="w-60 gap-4 rounded-lg border border-glass-line bg-glass p-4 active:opacity-90"
+      className={cn("w-60 gap-4 rounded-lg border border-glass-line bg-glass p-4 active:opacity-90", className)}
     >
       <View className="flex-row items-center gap-2.5">
         <Spheres items={basket.allocation.slice(0, 3)} size={28} />
@@ -27,10 +36,11 @@ export function BasketMiniCard({ basket, headline, detail }: BasketMiniCardProps
         </Text>
       </View>
       <View className="gap-0.5">
-        <Text className="text-title font-semibold">{headline}</Text>
+        {typeof headline === "string" ? <Text className="text-title font-semibold">{headline}</Text> : headline}
         {detail}
       </View>
       <Sparkline values={basket.spark} className="h-10 w-full" />
+      {footer}
     </Pressable>
   );
 }
