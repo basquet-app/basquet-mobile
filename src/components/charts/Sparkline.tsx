@@ -7,17 +7,15 @@ import { areaPath, scalePoints, smoothPath } from "@/lib/chart";
 type SparklineProps = {
   values: number[];
   className?: string;
-  /** "dark" draws in near-black, for lime and white cards. */
-  tone?: "dark";
 };
 
-// Small trend line with a soft fade under it; lime when up, red when down, dark on solid cards.
-export function Sparkline({ values, className = "h-10 w-20", tone }: SparklineProps) {
+// Small trend line with a soft fade under it; lime when up, red when down.
+export function Sparkline({ values, className = "h-10 w-20" }: SparklineProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   // Each card needs its own gradient id.
   const id = `spark${useId().replace(/:/g, "")}`;
   const up = values[values.length - 1] >= values[0];
-  const color = tone === "dark" ? COLORS.onLime : up ? COLORS.lime : COLORS.down;
+  const color = up ? COLORS.lime : COLORS.down;
   const line = smoothPath(scalePoints(values, size.w, size.h, 3));
   const onLayout = (e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
   return (
