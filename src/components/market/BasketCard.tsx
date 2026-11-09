@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
@@ -56,7 +57,12 @@ export function BasketCard({ basket, tone = "default", className, description }:
           </Text>
           <Text className={cn("text-small", t.muted)}>{basket.period}</Text>
         </View>
-        <Text className={cn("text-small", t.muted)}>{basket.holders.toLocaleString("en-US")} holders</Text>
+        <View className="flex-row items-center gap-1.5">
+          <Icon name="users" size={16} className={tone === "default" ? "text-ink-2" : t.ink} />
+          <Text accessibilityLabel={`${basket.holders} holders`} className={cn("text-small", t.muted)}>
+            {basket.holders.toLocaleString("en-US")}
+          </Text>
+        </View>
       </View>
     </Pressable>
   );

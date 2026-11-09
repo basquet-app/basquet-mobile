@@ -16,9 +16,7 @@ export function BuildCard() {
       }}
       className="flex-row items-center gap-3 rounded-lg bg-paper p-4 active:opacity-90"
     >
-      <View className="size-10 items-center justify-center rounded-full bg-on-paper">
-        <Icon name="plus" size={20} strokeWidth={2} className="text-lime" />
-      </View>
+      <Icon name="plus" size={24} strokeWidth={2} className="text-on-paper" />
       <View className="min-w-0 flex-1">
         <Text className="text-lead font-semibold text-on-paper">Build your own basket</Text>
         <Text className="text-small text-on-paper opacity-60">Pick stocks and set the weights</Text>
