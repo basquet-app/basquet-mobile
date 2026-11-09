@@ -17,7 +17,7 @@ import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
 import { getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
-// Home: balance and chart, quick actions, a gift to claim, today's movers, your baskets, friends, trending.
+// Home: balance and chart, today's movers, quick actions, a gift to claim, your baskets, friends, trending.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -27,6 +27,7 @@ export default function HomeScreen() {
   return (
     <Screen header={<MainAppBar />} backdrop>
       <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
+      <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
       <ActionRow
         items={[
@@ -37,7 +38,6 @@ export default function HomeScreen() {
         ]}
       />
       <GiftClaimBanner />
-      <TodayMovers />
       <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
         <Carousel>
           {positions.map((p) => (
