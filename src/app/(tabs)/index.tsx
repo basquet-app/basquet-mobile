@@ -14,7 +14,7 @@ import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
 import { getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
-// Home: balance and chart, quick actions (Buy lives on the Baskets tab), your baskets, trending.
+// Home: balance and chart, quick actions, your baskets, trending.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -27,6 +27,7 @@ export default function HomeScreen() {
       <BalanceChart series={getPortfolioSeries()} />
       <ActionRow
         items={[
+          { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
           { icon: "arrow-down-left", label: "Deposit", onPress: () => router.push("/deposit") },
           { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
           { icon: "swap", label: "Rebalance", onPress: () => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." }) },
