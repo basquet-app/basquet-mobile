@@ -5,6 +5,7 @@ import { basketPreview } from "@/lib/post-preview";
 import { stockColor } from "@/lib/stock-color";
 import { getBasket, getBasketByName } from "@/services/catalog";
 import { getCurrentUser } from "@/services/session";
+import type { Person } from "@/types/person";
 import type { Leader, Post, PostSubject, SubjectPreview } from "@/types/social";
 
 function previewFor(subject: PostSubject): SubjectPreview | undefined {
@@ -76,4 +77,11 @@ export function friendsHolding(basketId: string) {
 export function listFriendMoves(limit = 3): Post[] {
   const me = getCurrentUser().handle;
   return listPosts().filter((p) => p.author.handle !== me).slice(0, limit);
+}
+
+// Everyone you follow, once each, for the Feed's people strip.
+export function listFollowing(): Person[] {
+  const me = getCurrentUser().handle;
+  const people = [...listPosts().map((p) => p.author), ...Object.values(FRIENDS_HOLDING).flat()];
+  return people.filter((p, i) => p.handle !== me && people.findIndex((q) => q.handle === p.handle) === i);
 }

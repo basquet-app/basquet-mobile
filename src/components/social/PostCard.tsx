@@ -1,21 +1,22 @@
 import { View } from "react-native";
 import { Glass } from "@/components/layout/Glass";
 import { Avatar } from "@/components/ui/Avatar";
-import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
+import { getBasket } from "@/services/catalog";
 import type { Post } from "@/types/social";
 import { PostMenu } from "./PostMenu";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
 
-// Figma post card: author, handle and time, what they did, their note, reactions, and the members' views line.
+// A post: who and when, their note, then what they did and the basket or stock as an inset card, then reactions.
 export function PostCard({ post }: { post: Post }) {
   const handle = atHandle(post.author.handle);
+  const spark = post.subject.type === "basket" ? getBasket(post.subject.id)?.spark : undefined;
   return (
-    <Glass className="gap-3 p-4">
-      <View className="flex-row items-center gap-2.5">
-        <Avatar name={post.author.name} size="md" />
+    <Glass className="gap-3.5 p-4">
+      <View className="flex-row items-center gap-3">
+        <Avatar name={post.author.name} size="lg" />
         <View className="min-w-0 flex-1">
           <Text numberOfLines={1} className="font-semibold">
             {post.author.name}
@@ -26,17 +27,8 @@ export function PostCard({ post }: { post: Post }) {
         </View>
         <PostMenu handle={handle} />
       </View>
-      {post.preview ? (
-        <PostSubject action={post.action} subject={post.subject} preview={post.preview} />
-      ) : (
-        <View className="flex-row items-center gap-2 self-start">
-          <Icon name={post.subject.type === "stock" ? "trend-up" : "basket"} size={16} className="text-ink-2" />
-          <Text className="text-small text-ink-2">
-            {post.action} <Text className="text-small font-semibold">{post.subject.name}</Text>
-          </Text>
-        </View>
-      )}
       {post.body ? <Text className="text-lead">{post.body}</Text> : null}
+      {post.preview ? <PostSubject action={post.action} subject={post.subject} preview={post.preview} spark={spark} /> : null}
       <Reactions initial={post.reactions} />
     </Glass>
   );

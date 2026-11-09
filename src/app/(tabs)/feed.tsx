@@ -1,25 +1,35 @@
 import { useState } from "react";
+import { ScrollView, View } from "react-native";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Screen } from "@/components/layout/Screen";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { PostCard } from "@/components/social/PostCard";
+import { Text } from "@/components/ui/Text";
+import { FollowingStrip } from "@/features/feed/FollowingStrip";
 import { totalReactions } from "@/lib/reactions";
 import { useMyPosts } from "@/services/my-posts";
-import { listPosts } from "@/services/social";
+import { listFollowing, listPosts } from "@/services/social";
 
 const TABS = ["Following", "Everyone", "Top this week"];
 
-// Figma Feed as glass post cards. No Post button: posts come from buys and sells with an optional note (a web change).
+// Feed: the people you follow as faces (tap one to see only them), view pills, then glass posts with the basket inset.
 export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
-  const posts = [...useMyPosts(), ...listPosts()];
+  const [person, setPerson] = useState<string | null>(null);
+  const posts = [...useMyPosts(), ...listPosts()].filter((p) => !person || p.author.handle === person);
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
-    <Screen header={<MainAppBar title="Feed" />} className="gap-4 px-4">
-      <SegmentedControl options={TABS} value={tab} onChange={setTab} />
-      {visible.map((p) => (
-        <PostCard key={p.id} post={p} />
-      ))}
+    <Screen header={<MainAppBar title="Feed" />} className="gap-5">
+      <FollowingStrip people={listFollowing()} selected={person} onSelect={setPerson} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4">
+        <SegmentedControl options={TABS} value={tab} onChange={setTab} className="flex-nowrap" />
+      </ScrollView>
+      <View className="gap-3 px-4">
+        {visible.map((p) => (
+          <PostCard key={p.id} post={p} />
+        ))}
+        {visible.length ? null : <Text className="py-6 text-center text-ink-2">No posts from them yet.</Text>}
+      </View>
     </Screen>
   );
 }
