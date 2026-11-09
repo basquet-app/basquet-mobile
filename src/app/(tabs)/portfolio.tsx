@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { Carousel } from "@/components/layout/Carousel";
 import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
 import { BasketMiniCard } from "@/components/market/BasketMiniCard";
@@ -49,22 +50,21 @@ export default function PortfolioScreen() {
       <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
       <Section title="Baskets">
-        <View className="gap-3 px-4">
+        <Carousel>
           {positions.map((p) => (
             <BasketMiniCard
               key={p.basketId}
               basket={p.basket}
               headline={formatUsd(p.value)}
-              className="w-full"
               detail={
-                <View className="flex-row items-center gap-2">
+                <View className="gap-0.5">
                   <Delta value={p.returnPct} period="all time" size="sm" />
-                  <Text className="text-small text-ink-3">· {p.weight}% of portfolio</Text>
+                  <Text className="text-small text-ink-3">{p.weight}% of portfolio</Text>
                 </View>
               }
             />
           ))}
-        </View>
+        </Carousel>
       </Section>
       <RecurringBuys items={portfolio.recurring} />
       <ExposurePanel items={getExposure()} stockCount={stockCount} />
