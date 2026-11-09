@@ -1,8 +1,8 @@
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
-import { BasketCard } from "@/components/market/BasketCard";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
+import { BasketOfWeek } from "@/features/baskets/BasketOfWeek";
 import { BasketShelf } from "@/features/baskets/BasketShelf";
 import { BuildCard } from "@/features/baskets/BuildCard";
 import { filterBaskets, type BasketTab } from "@/features/baskets/filter-baskets";
@@ -20,9 +20,11 @@ export default function BasketsScreen() {
   const shelf = (t: BasketTab) => filterBaskets(all, t, "best", me).filter((b) => b.id !== featured?.id);
   return (
     <Screen header={<MainAppBar title="Baskets" />} className="gap-7">
-      <View className="gap-4 px-4">
-        {featured ? <BasketCard basket={featured} description /> : null}
-        <BuildCard />
+      <View className="gap-4">
+        {featured ? <BasketOfWeek basket={featured} /> : null}
+        <View className="px-4">
+          <BuildCard />
+        </View>
       </View>
       {SHELVES.map((t) => (
         <BasketShelf key={t} title={t} baskets={shelf(t)} onSeeAll={() => router.push({ pathname: "/collection/[type]", params: { type: t } })} />
