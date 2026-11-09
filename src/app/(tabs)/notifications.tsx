@@ -5,7 +5,7 @@ import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { NotificationItem } from "@/components/notifications/NotificationItem";
-import { StatusIcon } from "@/components/ui/StatusIcon";
+import { NotificationsEmpty } from "@/components/notifications/NotificationsEmpty";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useNotifications } from "@/services/notifications";
@@ -41,11 +41,7 @@ export default function NotificationsScreen() {
           ) : null;
         })
       ) : (
-        <View className="items-center gap-3 px-4 py-14">
-          <StatusIcon kind="ok" icon="check" />
-          <Text className="text-title font-semibold">You’re all caught up</Text>
-          <Text className="text-center text-ink-2">New gifts, buys and price moves will show up here.</Text>
-        </View>
+        <NotificationsEmpty unreadOnly={filter === "Unread" && items.length > 0} onShowAll={() => setFilter("All")} />
       )}
     </Screen>
   );
