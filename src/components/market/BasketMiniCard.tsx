@@ -1,17 +1,16 @@
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkline } from "@/components/charts/Sparkline";
-import { Spheres } from "@/components/market/Spheres";
-import { Delta } from "@/components/ui/Delta";
 import { Text } from "@/components/ui/Text";
-import { formatUsd } from "@/lib/format";
 import { tap } from "@/lib/haptics";
 import type { Basket } from "@/types/basket";
+import { Spheres } from "./Spheres";
 
-type PositionCardProps = { basket: Basket; value: number; returnPct: number };
+type BasketMiniCardProps = { basket: Basket; headline: string; detail: ReactNode };
 
-// A basket you hold on Home: what it's worth to you and how you're doing, not discovery info.
-export function PositionCard({ basket, value, returnPct }: PositionCardProps) {
+// The Home carousel card: logos and name, one big figure, a detail line, then the trend.
+export function BasketMiniCard({ basket, headline, detail }: BasketMiniCardProps) {
   const router = useRouter();
   return (
     <Pressable
@@ -28,8 +27,8 @@ export function PositionCard({ basket, value, returnPct }: PositionCardProps) {
         </Text>
       </View>
       <View className="gap-0.5">
-        <Text className="text-title font-semibold">{formatUsd(value)}</Text>
-        <Delta value={returnPct} period="all time" size="sm" />
+        <Text className="text-title font-semibold">{headline}</Text>
+        {detail}
       </View>
       <Sparkline values={basket.spark} className="h-10 w-full" />
     </Pressable>

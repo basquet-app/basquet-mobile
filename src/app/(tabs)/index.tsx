@@ -1,14 +1,16 @@
-import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
+import { Carousel } from "@/components/layout/Carousel";
 import { Section } from "@/components/layout/Section";
+import { BasketMiniCard } from "@/components/market/BasketMiniCard";
 import { TrendingBaskets } from "@/components/market/TrendingBaskets";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
+import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
 import { BalanceChart } from "@/features/home/BalanceChart";
-import { PositionCard } from "@/features/home/PositionCard";
+import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
 import { getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
@@ -31,11 +33,11 @@ export default function HomeScreen() {
         ]}
       />
       <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 px-4">
+        <Carousel>
           {positions.map((p) => (
-            <PositionCard key={p.basketId} basket={p.basket} value={p.value} returnPct={p.returnPct} />
+            <BasketMiniCard key={p.basketId} basket={p.basket} headline={formatUsd(p.value)} detail={<Delta value={p.returnPct} period="all time" size="sm" />} />
           ))}
-        </ScrollView>
+        </Carousel>
       </Section>
       <TrendingBaskets baskets={trending} />
     </Screen>
