@@ -14,7 +14,7 @@ export function AllocationDonut({ items, children }: { items: AllocationItem[]; 
   const total = items.reduce((sum, it) => sum + it.weight, 0) || 1;
   const lengths = items.map((it) => (it.weight / total) * C);
   return (
-    <View className="size-36 items-center justify-center">
+    <View className="size-44 items-center justify-center">
       <View className="absolute inset-0 -rotate-90">
       <Svg viewBox="0 0 100 100" width="100%" height="100%">
         {items.map((it, i) => (
