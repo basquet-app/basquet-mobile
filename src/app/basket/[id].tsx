@@ -19,7 +19,6 @@ export default function BasketScreen() {
   const basket = getBasket(id);
   if (!basket) return null;
   const held = heldValue(basket.id);
-  const gift = () => router.push({ pathname: "/gift", params: { basketId: basket.id } });
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
 
   return (
@@ -29,16 +28,13 @@ export default function BasketScreen() {
       footer={
         <Dock>
           <View className="flex-row gap-2.5">
-            {/* Once you own it: Sell, a round Gift, then Buy. Before that: Gift and Buy. */}
+            {/* Sell replaces Gift once you own the basket (a web change); Gift stays in the ⋯ menu. */}
             {held ? (
-              <>
-                <Button size="lg" variant="danger" className="flex-1" onPress={() => buy("sell")}>
-                  Sell
-                </Button>
-                <Button size="lg" variant="secondary" icon="gift" label="Gift" onPress={gift} />
-              </>
+              <Button size="lg" variant="danger" className="flex-1" onPress={() => buy("sell")}>
+                Sell
+              </Button>
             ) : (
-              <Button size="lg" variant="secondary" icon="gift" className="flex-1" onPress={gift}>
+              <Button size="lg" variant="secondary" icon="gift" className="flex-1" onPress={() => router.push({ pathname: "/gift", params: { basketId: basket.id } })}>
                 Gift
               </Button>
             )}
