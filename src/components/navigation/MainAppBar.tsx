@@ -36,7 +36,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
       right={
         <View className="flex-row items-center gap-2">
           {action}
-          <Button variant="tertiary" size="sm" icon="sparkle" label="Ask" onPress={() => router.push("/ask")} />
+          <Button size="sm" icon="sparkle" label="Ask" onPress={() => router.push("/ask")} />
           <Button variant="tertiary" size="sm" icon="search" label="Search baskets and stocks" onPress={() => router.push("/search")} />
           <Pressable accessibilityLabel="Menu" onPress={() => router.push("/menu")}>
             <Avatar name={getCurrentUser().name} size="md" />
