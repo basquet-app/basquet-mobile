@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentRef, ReactNode, Ref } from "react";
 import { ScrollView, View } from "react-native";
 import { Backdrop } from "@/components/brand/Backdrop";
 import { cn } from "@/lib/cn";
@@ -14,16 +14,18 @@ type ScreenProps = {
   backdrop?: boolean;
   /** Pinned to the bottom, e.g. the Dock with the screen's main action. */
   footer?: ReactNode;
+  /** For screens that scroll themselves, e.g. back to the top on a filter change. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 };
 
 const BOTTOM = { tabs: "pb-36", dock: "pb-40", none: "pb-12" };
 
-export function Screen({ header, children, className, bottom = "tabs", backdrop, footer }: ScreenProps) {
+export function Screen({ header, children, className, bottom = "tabs", backdrop, footer, scrollRef }: ScreenProps) {
   return (
     <View className="flex-1 bg-canvas">
       {backdrop ? <Backdrop /> : null}
       {header}
-      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerClassName={cn("gap-5 pt-1.5", BOTTOM[footer ? "dock" : bottom], className)} keyboardDismissMode="on-drag">
+      <ScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerClassName={cn("gap-5 pt-1.5", BOTTOM[footer ? "dock" : bottom], className)} keyboardDismissMode="on-drag">
         {children}
       </ScrollView>
       {footer}
