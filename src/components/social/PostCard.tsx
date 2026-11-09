@@ -38,7 +38,6 @@ export function PostCard({ post }: { post: Post }) {
       )}
       {post.body ? <Text className="text-lead">{post.body}</Text> : null}
       <Reactions initial={post.reactions} />
-      <Text className="text-caption text-ink-3">Not financial advice. Posts are members’ own views.</Text>
     </Glass>
   );
 }

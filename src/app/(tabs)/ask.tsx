@@ -4,7 +4,6 @@ import { Composer } from "@/components/forms/Composer";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { ASK_NOTE } from "@/constants/copy";
 import { AskAnswer } from "@/features/ask/AskAnswer";
 import { AskBubble } from "@/features/ask/AskBubble";
 import { AskMark } from "@/features/ask/AskMark";
@@ -42,9 +41,8 @@ export default function AskScreen() {
         ) : null}
       </ScrollView>
       {/* Pinned above the floating tab bar; its fill runs to the bottom so messages never show behind the bar. */}
-      <View className="absolute inset-x-0 bottom-0 gap-2 bg-canvas px-4 pt-3 pb-safe-offset-20">
+      <View className="absolute inset-x-0 bottom-0 bg-canvas px-4 pt-3 pb-safe-offset-20">
         <Composer placeholder={chat.thinking ? "Ask is thinking…" : "Ask about any basket or stock"} busy={chat.thinking} onSubmit={chat.send} />
-        <Text className="text-center text-caption text-ink-3">{ASK_NOTE}</Text>
       </View>
     </KeyboardAvoidingView>
   );
