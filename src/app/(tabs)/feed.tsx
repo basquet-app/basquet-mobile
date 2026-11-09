@@ -7,20 +7,27 @@ import { PostCard } from "@/components/social/PostCard";
 import { Text } from "@/components/ui/Text";
 import { FollowingStrip } from "@/features/feed/FollowingStrip";
 import { totalReactions } from "@/lib/reactions";
+import { useFollowing } from "@/services/follows";
 import { useMyPosts } from "@/services/my-posts";
-import { listFollowing, listPosts } from "@/services/social";
+import { getCurrentUser } from "@/services/session";
+import { listPeopleByHandle, listPosts } from "@/services/social";
 
 const TABS = ["Following", "Everyone", "Top this week"];
 
-// Feed: the people you follow as faces (tap one to see only them), view pills, then glass posts with the basket inset.
+// Feed: people you follow as faces (tap one to see only them), view pills, then posts. Following shows you and the people you follow.
 export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
   const [person, setPerson] = useState<string | null>(null);
-  const posts = [...useMyPosts(), ...listPosts()].filter((p) => !person || p.author.handle === person);
+  const following = useFollowing();
+  const me = getCurrentUser().handle;
+  const posts = [...useMyPosts(), ...listPosts()].filter((p) => {
+    if (person) return p.author.handle === person;
+    return tab !== TABS[0] || p.author.handle === me || following.includes(p.author.handle);
+  });
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
     <Screen header={<MainAppBar title="Feed" />} className="gap-5">
-      <FollowingStrip people={listFollowing()} selected={person} onSelect={setPerson} />
+      <FollowingStrip people={listPeopleByHandle(following)} selected={person} onSelect={setPerson} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4">
         <SegmentedControl options={TABS} value={tab} onChange={setTab} className="flex-nowrap" />
       </ScrollView>
@@ -28,7 +35,7 @@ export default function FeedScreen() {
         {visible.map((p) => (
           <PostCard key={p.id} post={p} />
         ))}
-        {visible.length ? null : <Text className="py-6 text-center text-ink-2">No posts from them yet.</Text>}
+        {visible.length ? null : <Text className="py-6 text-center text-ink-2">No posts here yet. Follow people from Everyone.</Text>}
       </View>
     </Screen>
   );

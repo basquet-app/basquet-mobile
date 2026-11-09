@@ -1,8 +1,5 @@
 import type { Person } from "@/types/person";
-import { AMA, LEO, ROHAN } from "./people";
-
-const SOFIA: Person = { name: "Sofia Reyes", handle: "sofiainvests" };
-const PRIYA: Person = { name: "Priya Nair", handle: "priyanair" };
+import { AMA, LEO, PRIYA, ROHAN, SOFIA } from "./people";
 
 // People you follow who hold each basket, closest friend first; dummy until the social graph exists.
 export const FRIENDS_HOLDING: Record<string, Person[]> = {

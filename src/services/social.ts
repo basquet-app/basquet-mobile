@@ -79,9 +79,22 @@ export function listFriendMoves(limit = 3): Post[] {
   return listPosts().filter((p) => p.author.handle !== me).slice(0, limit);
 }
 
-// Everyone you follow, once each, for the Feed's people strip.
-export function listFollowing(): Person[] {
-  const me = getCurrentUser().handle;
+// Everyone the app knows, once each: post authors and friends who hold baskets.
+function listPeople(): Person[] {
   const people = [...listPosts().map((p) => p.author), ...Object.values(FRIENDS_HOLDING).flat()];
-  return people.filter((p, i) => p.handle !== me && people.findIndex((q) => q.handle === p.handle) === i);
+  return people.filter((p, i) => people.findIndex((q) => q.handle === p.handle) === i);
+}
+
+// The people behind the given handles (you follow), in the order given.
+export function listPeopleByHandle(handles: string[]): Person[] {
+  const people = listPeople();
+  return handles.flatMap((h) => people.filter((p) => p.handle === h));
+}
+
+export function getPerson(handle: string): Person | undefined {
+  return listPeople().find((p) => p.handle === handle);
+}
+
+export function listPostsBy(handle: string): Post[] {
+  return listPosts().filter((p) => p.author.handle === handle);
 }
