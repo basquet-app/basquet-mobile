@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { COLORS } from "@/constants/theme";
-import { scalePoints, smoothPath } from "@/lib/chart";
+import { areaPath, scalePoints, smoothPath } from "@/lib/chart";
 
 type SparklineProps = {
   values: number[];
@@ -11,17 +11,27 @@ type SparklineProps = {
   tone?: "dark";
 };
 
-// Small trend line that fills its box; lime when up, red when down, dark on solid cards.
+// Small trend line with a soft fade under it; lime when up, red when down, dark on solid cards.
 export function Sparkline({ values, className = "h-10 w-20", tone }: SparklineProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Each card needs its own gradient id.
+  const id = `spark${useId().replace(/:/g, "")}`;
   const up = values[values.length - 1] >= values[0];
   const color = tone === "dark" ? COLORS.onLime : up ? COLORS.lime : COLORS.down;
+  const line = smoothPath(scalePoints(values, size.w, size.h, 3));
   const onLayout = (e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
   return (
     <View className={className} onLayout={onLayout}>
       {size.w ? (
         <Svg width={size.w} height={size.h}>
-          <Path d={smoothPath(scalePoints(values, size.w, size.h, 3))} stroke={color} strokeWidth={1.75} fill="none" strokeLinecap="round" />
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color} stopOpacity="0.22" />
+              <Stop offset="1" stopColor={color} stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Path d={areaPath(line, size.w, size.h)} fill={`url(#${id})`} />
+          <Path d={line} stroke={color} strokeWidth={1.75} fill="none" strokeLinecap="round" />
         </Svg>
       ) : null}
     </View>

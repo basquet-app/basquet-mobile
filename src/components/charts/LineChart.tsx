@@ -27,7 +27,7 @@ type LineChartProps = {
   onScrub?: (index: number | null) => void;
 };
 
-// The web LineChart: dashed grid, faint fill, white line, lime guide, dot and price tag, dates below; drag to read any point.
+// The web LineChart: dashed grid, lime (or red) fade, white line, lime guide, dot and price tag, dates below; drag to read any point.
 export function LineChart({ values, className = "h-42.5", tip, labels, formatValue, down, onScrub }: LineChartProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState<number | null>(null);
@@ -70,8 +70,8 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
           <Svg width={box.w} height={box.h}>
             <Defs>
               <LinearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={COLORS.ink} stopOpacity="0.07" />
-                <Stop offset="1" stopColor={COLORS.ink} stopOpacity="0" />
+                <Stop offset="0" stopColor={accent} stopOpacity="0.18" />
+                <Stop offset="1" stopColor={accent} stopOpacity="0" />
               </LinearGradient>
             </Defs>
             {GRID.map((f) => (

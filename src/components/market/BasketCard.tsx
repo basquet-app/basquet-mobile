@@ -1,12 +1,14 @@
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { formatPct } from "@/lib/format";
 import { tap } from "@/lib/haptics";
+import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
 
@@ -18,7 +20,7 @@ const TONES = {
 
 type BasketCardProps = { basket: Basket; tone?: keyof typeof TONES; className?: string; /** Show the one-line idea under the name (the Baskets page). */ description?: boolean };
 
-// Basket card kept to the essentials: logos and tag, name, trend, the return with its period, and holders.
+// Basket card kept to the essentials: logos and tag, name, friends who hold it, trend, the return with its period, and holders.
 export function BasketCard({ basket, tone = "default", className, description }: BasketCardProps) {
   const router = useRouter();
   const t = TONES[tone];
@@ -49,6 +51,7 @@ export function BasketCard({ basket, tone = "default", className, description }:
           </Text>
         ) : null}
       </View>
+      <FriendsHolding friends={friendsHolding(basket.id)} textClassName={t.muted} />
       <Sparkline values={basket.spark} tone={t.spark} className="h-10 w-full" />
       <View className="flex-row items-baseline justify-between gap-3">
         <View className="flex-row items-baseline gap-2">

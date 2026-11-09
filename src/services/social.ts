@@ -1,4 +1,5 @@
 import { FOLLOWING, LEADERBOARD_STATS, LEADERS, POSTS } from "@/data/social";
+import { FRIENDS_HOLDING } from "@/data/friends";
 import { STOCKS } from "@/data/stocks";
 import { basketPreview } from "@/lib/post-preview";
 import { stockColor } from "@/lib/stock-color";
@@ -63,4 +64,9 @@ export function listFollowingLeaders(handle: string): Leader[] {
 export function listHolders(basketId: string, count = 4) {
   const start = basketId.length % LEADERS.length;
   return [...LEADERS.slice(start), ...LEADERS.slice(0, start)].slice(0, count).map(({ name, handle }) => ({ name, handle }));
+}
+
+// Friends (people you follow) who hold a basket, for the social line on basket cards.
+export function friendsHolding(basketId: string) {
+  return FRIENDS_HOLDING[basketId] ?? [];
 }
