@@ -28,7 +28,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
             <Text className="text-title font-semibold">{title}</Text>
           </View>
         ) : title ? (
-          <Text className="text-page font-semibold">{title}</Text>
+          <Text className="text-heading font-semibold">{title}</Text>
         ) : (
           <Logo />
         )
