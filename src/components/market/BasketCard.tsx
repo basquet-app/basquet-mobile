@@ -53,8 +53,14 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
             {basket.description}
           </Text>
         ) : null}
-        {owned ? <Text className="mt-1 text-control font-semibold text-lime">You own {formatUsd(owned)}</Text> : null}
       </View>
+      {owned ? (
+        <View className="flex-row items-center gap-2 rounded-md bg-glass-2 px-3 py-2.5">
+          <Icon name="wallet" size={16} className="text-lime" />
+          <Text className="flex-1 text-small text-ink-2">You own</Text>
+          <Text className="text-control font-semibold">{formatUsd(owned)}</Text>
+        </View>
+      ) : null}
       <View className="flex-row items-center justify-between gap-3">
         <FriendsHolding friends={friendsHolding(basket.id)} className="min-w-0 flex-1" />
         <View className="flex-row items-center gap-1.5">
