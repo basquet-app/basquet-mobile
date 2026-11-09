@@ -1,10 +1,9 @@
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { AllocationBar } from "@/components/charts/AllocationBar";
-import { Glass } from "@/components/layout/Glass";
 import { GlassList } from "@/components/layout/GlassList";
 import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
+import { Section } from "@/components/layout/Section";
 import { Spheres } from "@/components/market/Spheres";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
@@ -17,21 +16,34 @@ import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
 import { getExposure, getPortfolio, getPositions } from "@/services/portfolio";
 
-// Figma Portfolio (a tab in the app): total, how it splits across baskets, each basket, recurring buys; plus the web's by-stock view.
+// Figma Portfolio (a tab in the app): matched to the web's phone layout in glass: total, Baskets, Recurring buys, By stock.
 export default function PortfolioScreen() {
   const router = useRouter();
   const toast = useToast();
   const portfolio = getPortfolio();
   const positions = getPositions();
   const stockCount = new Set(positions.flatMap((p) => p.basket.allocation.map((a) => a.label))).size;
-  const split = positions.map((p, i) => ({ label: p.basket.name, weight: p.weight, color: (i + 1) as 1 | 2 | 3 }));
   return (
     <Screen
       backdrop
       header={
         <MainAppBar
           title="Portfolio"
-          action={<Button variant="tertiary" size="sm" icon="sliders" label="Rebalance" onPress={() => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." })} />}
+          action={
+            <Button
+              variant="tertiary"
+              size="sm"
+              icon="sliders"
+              label="Rebalance"
+              onPress={() =>
+                toast({
+                  kind: "ok",
+                  title: "Baskets rebalanced",
+                  description: "Back to target weights. Gas-free.",
+                })
+              }
+            />
+          }
         />
       }
     >
@@ -40,26 +52,25 @@ export default function PortfolioScreen() {
         <Money value={portfolio.value} size="display-xl" />
         <BalanceChange value={portfolio.changePct} amount={portfolio.change} />
       </View>
-      <Glass className="mx-4 p-5">
-        <AllocationBar items={split} />
-      </Glass>
-      <GlassList radius="lg" className="mx-4">
-        {positions.map((p) => (
-          <GlassRow
-            key={p.basketId}
-            icon={<Spheres items={p.basket.allocation.slice(0, 2)} size={28} />}
-            title={p.basket.name}
-            detail={`${p.basket.allocation.length} stocks`}
-            onPress={() => router.push(`/basket/${p.basketId}`)}
-            end={
-              <View className="items-end">
-                <Money value={p.value} size="lead" />
-                <Delta value={p.returnPct} size="sm" />
-              </View>
-            }
-          />
-        ))}
-      </GlassList>
+      <Section title="Baskets">
+        <GlassList radius="lg" className="mx-4">
+          {positions.map((p) => (
+            <GlassRow
+              key={p.basketId}
+              icon={<Spheres items={p.basket.allocation.slice(0, 3)} size={28} />}
+              title={p.basket.name}
+              detail={`${p.basket.allocation.length} stocks · ${p.weight}%`}
+              onPress={() => router.push(`/basket/${p.basketId}`)}
+              end={
+                <View className="items-end">
+                  <Money value={p.value} size="lead" />
+                  <Delta value={p.returnPct} size="sm" />
+                </View>
+              }
+            />
+          ))}
+        </GlassList>
+      </Section>
       <RecurringBuys items={portfolio.recurring} />
       <ExposurePanel items={getExposure()} stockCount={stockCount} />
     </Screen>
