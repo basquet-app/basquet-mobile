@@ -6,7 +6,7 @@ import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
 import type { Basket } from "@/types/basket";
 
-// Figma basket header: every logo with the Curated and Gas-free tags, name, idea, and who made it.
+// Figma basket header: every logo with its tags, name, idea, and who made it.
 export function BasketHero({ basket }: { basket: Basket }) {
   return (
     <View className="gap-3 px-4">
@@ -18,7 +18,6 @@ export function BasketHero({ basket }: { basket: Basket }) {
               {t.label}
             </Tag>
           ))}
-          <Tag icon="zap">Gas-free</Tag>
         </View>
       </View>
       <Text className="text-page font-semibold">{basket.name}</Text>
