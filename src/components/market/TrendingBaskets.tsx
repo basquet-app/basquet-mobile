@@ -4,6 +4,7 @@ import { Section } from "@/components/layout/Section";
 import { Delta } from "@/components/ui/Delta";
 import type { Basket } from "@/types/basket";
 import { BasketMiniCard } from "./BasketMiniCard";
+import { HoldersHeadline } from "./HoldersHeadline";
 
 // Trending baskets as the same carousel cards as Your baskets: how many hold it, and its return.
 export function TrendingBaskets({ baskets }: { baskets: Basket[] }) {
@@ -12,7 +13,7 @@ export function TrendingBaskets({ baskets }: { baskets: Basket[] }) {
     <Section title="Trending baskets" action={{ label: "See all", onPress: () => router.push("/baskets") }}>
       <Carousel>
         {baskets.map((b) => (
-          <BasketMiniCard key={b.id} basket={b} headline={`${b.holders.toLocaleString("en-US")} holders`} detail={<Delta value={b.returnPct} period={b.period} size="sm" />} />
+          <BasketMiniCard key={b.id} basket={b} headline={<HoldersHeadline count={b.holders} />} detail={<Delta value={b.returnPct} period={b.period} size="sm" />} />
         ))}
       </Carousel>
     </Section>
