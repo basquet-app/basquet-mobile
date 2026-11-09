@@ -9,7 +9,8 @@ import type { ToastInput } from "./toast-context";
 export function Toast({ kind, title, description }: ToastInput) {
   return (
     <View className="w-full flex-row items-center gap-3 rounded-full py-3 pr-5 pl-3">
-      <GlassSurface />
+      {/* A dark tint keeps the text readable over bright content while it still reads as glass. */}
+      <GlassSurface tint="#0b0c09B3" />
       <View className={cn("size-7 items-center justify-center rounded-full", kind === "err" ? "bg-down" : "bg-lime")}>
         <Icon name={kind === "err" ? "exclaim" : "check"} size={15} strokeWidth={2.5} className="text-on-lime" />
       </View>
