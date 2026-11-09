@@ -23,7 +23,6 @@ export const ASK_RECENT: RecentChat[] = [
   { id: "c4", title: "Explain tokenized stocks", when: "Nov 2" },
 ];
 
-export const ASK_SUGGESTIONS = ["What’s inside Big Tech Seven?", "Show my returns this month", "Explain tokenized stocks"];
 
 export const ASK_HISTORY: AskMessage[] = [
   { id: "m1", role: "user", paragraphs: ["How is Chip Kings different from Big Tech Seven?"] },
@@ -56,4 +55,3 @@ export function dummyReply(question: string): AskMessage {
 }
 
 // Quick follow-ups under the latest answer (Figma Ask).
-export const ASK_FOLLOW_UPS = ["Compare with Big Tech Seven", "What’s inside?", "Set up $10 weekly"];
