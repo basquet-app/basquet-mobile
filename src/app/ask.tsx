@@ -1,7 +1,8 @@
 import { useRef, type ComponentRef } from "react";
 import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { Composer } from "@/components/forms/Composer";
-import { MainAppBar } from "@/components/navigation/MainAppBar";
+import { AppBar } from "@/components/navigation/AppBar";
+import { BackButton } from "@/components/navigation/BackButton";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { AskAnswer } from "@/features/ask/AskAnswer";
@@ -17,8 +18,8 @@ export default function AskScreen() {
   const empty = chat.messages.length === 0;
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-canvas">
-      <MainAppBar title="Ask" mark={<AskMark />} action={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
-      <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-56" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
+      <AppBar left={<BackButton />} title="Ask" right={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
+      <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-40" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
         {empty ? (
           <View className="items-center gap-4 px-4 pt-20">
             <AskMark />
@@ -40,8 +41,8 @@ export default function AskScreen() {
           </AskBubble>
         ) : null}
       </ScrollView>
-      {/* Pinned above the floating tab bar; its fill runs to the bottom so messages never show behind the bar. */}
-      <View className="absolute inset-x-0 bottom-0 bg-canvas px-4 pt-3 pb-safe-offset-20">
+      {/* Pinned to the bottom; its fill runs under the home indicator so messages never show behind it. */}
+      <View className="absolute inset-x-0 bottom-0 bg-canvas px-4 pt-3 pb-safe-offset-3">
         <Composer placeholder={chat.thinking ? "Ask is thinking…" : "Ask about any basket or stock"} busy={chat.thinking} onSubmit={chat.send} />
       </View>
     </KeyboardAvoidingView>

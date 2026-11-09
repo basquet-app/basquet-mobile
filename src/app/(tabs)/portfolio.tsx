@@ -6,8 +6,7 @@ import { GlassList } from "@/components/layout/GlassList";
 import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
 import { Spheres } from "@/components/market/Spheres";
-import { AppBar } from "@/components/navigation/AppBar";
-import { BackButton } from "@/components/navigation/BackButton";
+import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
@@ -18,7 +17,7 @@ import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
 import { getExposure, getPortfolio, getPositions } from "@/services/portfolio";
 
-// Figma Portfolio (opened from the Menu on the web): total, how it splits across baskets, each basket, recurring buys; plus the web's by-stock view.
+// Figma Portfolio (a tab in the app): total, how it splits across baskets, each basket, recurring buys; plus the web's by-stock view.
 export default function PortfolioScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -29,12 +28,10 @@ export default function PortfolioScreen() {
   return (
     <Screen
       backdrop
-      bottom="none"
       header={
-        <AppBar
-          left={<BackButton />}
+        <MainAppBar
           title="Portfolio"
-          right={<Button variant="tertiary" icon="sliders" label="Rebalance" className="size-11" onPress={() => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." })} />}
+          action={<Button variant="tertiary" size="sm" icon="sliders" label="Rebalance" onPress={() => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." })} />}
         />
       }
     >

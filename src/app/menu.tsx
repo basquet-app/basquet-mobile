@@ -19,7 +19,6 @@ export default function MenuScreen() {
     <Screen backdrop header={<AppBar left={<BackButton />} />} bottom="none" className="gap-8 px-4">
       <ProfileHead me={me} />
       <SettingsSection title="Explore">
-        <SettingsRow icon="pie" title="Portfolio" detail="Your baskets and holdings" href="/portfolio" />
         <SettingsRow icon="swap" title="Activity" detail="Buys, sells, gifts and deposits" href="/activity" />
         <SettingsRow icon="gift" title="Gifts" detail="Send baskets and claim yours" href="/gifts" />
       </SettingsSection>

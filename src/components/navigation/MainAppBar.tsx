@@ -16,7 +16,7 @@ type MainAppBarProps = {
   action?: ReactNode;
 };
 
-// Tab page header (Figma): large page name (or the logo on Home), then search and the avatar for the Menu. Notifications live in the Menu, since the app sends push notifications.
+// Tab page header (Figma): large page name (or the logo on Home), then Ask, search and the avatar for the Menu.
 export function MainAppBar({ title, mark, action }: MainAppBarProps) {
   const router = useRouter();
   return (
@@ -36,6 +36,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
       right={
         <View className="flex-row items-center gap-2">
           {action}
+          <Button variant="tertiary" size="sm" icon="sparkle" label="Ask" onPress={() => router.push("/ask")} />
           <Button variant="tertiary" size="sm" icon="search" label="Search baskets and stocks" onPress={() => router.push("/search")} />
           <Pressable accessibilityLabel="Menu" onPress={() => router.push("/menu")}>
             <Avatar name={getCurrentUser().name} size="md" />
