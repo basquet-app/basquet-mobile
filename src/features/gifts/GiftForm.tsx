@@ -9,7 +9,6 @@ import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { Chip } from "@/components/ui/Chip";
 import { SwipeButton } from "@/components/ui/SwipeButton";
-import { Text } from "@/components/ui/Text";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
 import { formatUsdShort } from "@/lib/format";
 import { simulateRequest } from "@/lib/simulate";
@@ -21,7 +20,7 @@ export type SentSummary = { to: string; amount: number; basketName: string };
 
 type GiftFormProps = { baskets: Basket[]; initialBasketId?: string; initialTo?: string; onSent: (summary: SentSummary) => void };
 
-// Send a gift: a live hero (logos, amount, basket), amount chips, the basket picker, who it's for; swipe to send, paid from your balance.
+// Send a gift: a live hero (logos, amount, basket), amount chips, the basket picker, who it's for; swipe to send.
 export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: GiftFormProps) {
   const [basketId, setBasketId] = useState(initialBasketId);
   const [amount, setAmount] = useState(25);
@@ -43,12 +42,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       header={<AppBar left={<BackButton />} title="Send a gift" />}
       footer={
         <Dock>
-          <View className="gap-3">
-            <Text className="text-center text-small text-ink-2">
-              Paid from your balance · <Text className="text-small font-semibold">No fees</Text>
-            </Text>
-            <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
-          </View>
+          <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
         </Dock>
       }
     >
