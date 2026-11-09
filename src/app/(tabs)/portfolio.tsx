@@ -1,25 +1,22 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
-import { GlassList } from "@/components/layout/GlassList";
-import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
-import { Spheres } from "@/components/market/Spheres";
+import { BasketMiniCard } from "@/components/market/BasketMiniCard";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
-import { Money } from "@/components/ui/Money";
+import { Text } from "@/components/ui/Text";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
 import { BalanceChart } from "@/features/portfolio/BalanceChart";
 import { TodayMovers } from "@/features/portfolio/TodayMovers";
 import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
+import { formatUsd } from "@/lib/format";
 import { getExposure, getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
 // Portfolio is the detail: total, today's movers, the chart, each basket, recurring buys and the by-stock split.
 export default function PortfolioScreen() {
-  const router = useRouter();
   const toast = useToast();
   const portfolio = getPortfolio();
   const positions = getPositions();
@@ -52,23 +49,22 @@ export default function PortfolioScreen() {
       <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
       <Section title="Baskets">
-        <GlassList radius="lg" className="mx-4">
+        <View className="gap-3 px-4">
           {positions.map((p) => (
-            <GlassRow
+            <BasketMiniCard
               key={p.basketId}
-              icon={<Spheres items={p.basket.allocation.slice(0, 3)} size={28} />}
-              title={p.basket.name}
-              detail={`${p.basket.allocation.length} stocks · ${p.weight}%`}
-              onPress={() => router.push(`/basket/${p.basketId}`)}
-              end={
-                <View className="items-end">
-                  <Money value={p.value} size="lead" />
-                  <Delta value={p.returnPct} size="sm" />
+              basket={p.basket}
+              headline={formatUsd(p.value)}
+              className="w-full"
+              detail={
+                <View className="flex-row items-center gap-2">
+                  <Delta value={p.returnPct} period="all time" size="sm" />
+                  <Text className="text-small text-ink-3">· {p.weight}% of portfolio</Text>
                 </View>
               }
             />
           ))}
-        </GlassList>
+        </View>
       </Section>
       <RecurringBuys items={portfolio.recurring} />
       <ExposurePanel items={getExposure()} stockCount={stockCount} />
