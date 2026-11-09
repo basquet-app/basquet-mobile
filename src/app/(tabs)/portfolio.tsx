@@ -11,12 +11,13 @@ import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Money } from "@/components/ui/Money";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
-import { BalanceChart } from "@/features/home/BalanceChart";
+import { BalanceChart } from "@/features/portfolio/BalanceChart";
+import { TodayMovers } from "@/features/portfolio/TodayMovers";
 import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
 import { getExposure, getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
-// Figma Portfolio (a tab in the app): Home's top (total with the hide eye, chart and ranges), then the web's Baskets, Recurring buys and By stock in glass.
+// Portfolio is the detail: total, today's movers, the chart, each basket, recurring buys and the by-stock split.
 export default function PortfolioScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -48,6 +49,7 @@ export default function PortfolioScreen() {
       }
     >
       <PortfolioHeader label="Total value" value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
+      <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
       <Section title="Baskets">
         <GlassList radius="lg" className="mx-4">

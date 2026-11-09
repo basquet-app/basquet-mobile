@@ -9,15 +9,12 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
-import { BalanceChart } from "@/features/home/BalanceChart";
 import { FriendsMoves } from "@/features/home/FriendsMoves";
-import { GiftClaimBanner } from "@/features/home/GiftClaimBanner";
-import { TodayMovers } from "@/features/home/TodayMovers";
 import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
-import { getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
+import { getPortfolio, getPositions } from "@/services/portfolio";
 
-// Home: balance and chart, today's movers, quick actions, a gift to claim, your baskets, friends, trending.
+// Home is the daily glance: balance, actions, your baskets, friends, trending. The detail lives on Portfolio.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -27,8 +24,6 @@ export default function HomeScreen() {
   return (
     <Screen header={<MainAppBar />} backdrop>
       <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
-      <TodayMovers />
-      <BalanceChart series={getPortfolioSeries()} />
       <ActionRow
         items={[
           { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
@@ -37,7 +32,6 @@ export default function HomeScreen() {
           { icon: "swap", label: "Rebalance", onPress: () => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." }) },
         ]}
       />
-      <GiftClaimBanner />
       <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
         <Carousel>
           {positions.map((p) => (
