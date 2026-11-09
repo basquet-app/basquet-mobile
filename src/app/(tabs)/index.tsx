@@ -10,11 +10,14 @@ import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
 import { BalanceChart } from "@/features/home/BalanceChart";
+import { FriendsMoves } from "@/features/home/FriendsMoves";
+import { GiftClaimBanner } from "@/features/home/GiftClaimBanner";
+import { TodayMovers } from "@/features/home/TodayMovers";
 import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
 import { getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
-// Home: balance and chart, quick actions, your baskets, trending.
+// Home: balance and chart, quick actions, a gift to claim, today's movers, your baskets, friends, trending.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -33,6 +36,8 @@ export default function HomeScreen() {
           { icon: "swap", label: "Rebalance", onPress: () => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." }) },
         ]}
       />
+      <GiftClaimBanner />
+      <TodayMovers />
       <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
         <Carousel>
           {positions.map((p) => (
@@ -40,6 +45,7 @@ export default function HomeScreen() {
           ))}
         </Carousel>
       </Section>
+      <FriendsMoves />
       <TrendingBaskets baskets={trending} />
     </Screen>
   );

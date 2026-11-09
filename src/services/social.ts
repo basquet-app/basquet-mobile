@@ -4,6 +4,7 @@ import { STOCKS } from "@/data/stocks";
 import { basketPreview } from "@/lib/post-preview";
 import { stockColor } from "@/lib/stock-color";
 import { getBasket, getBasketByName } from "@/services/catalog";
+import { getCurrentUser } from "@/services/session";
 import type { Leader, Post, PostSubject, SubjectPreview } from "@/types/social";
 
 function previewFor(subject: PostSubject): SubjectPreview | undefined {
@@ -69,4 +70,10 @@ export function listHolders(basketId: string, count = 4) {
 // Friends (people you follow) who hold a basket, for the social line on basket cards.
 export function friendsHolding(basketId: string) {
   return FRIENDS_HOLDING[basketId] ?? [];
+}
+
+// Recent posts from people you follow (not your own), for the Home strip.
+export function listFriendMoves(limit = 3): Post[] {
+  const me = getCurrentUser().handle;
+  return listPosts().filter((p) => p.author.handle !== me).slice(0, limit);
 }
