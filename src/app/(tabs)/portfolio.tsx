@@ -10,13 +10,13 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Money } from "@/components/ui/Money";
-import { Text } from "@/components/ui/Text";
-import { BalanceChange } from "@/components/wallet/BalanceChange";
+import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
+import { BalanceChart } from "@/features/home/BalanceChart";
 import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
-import { getExposure, getPortfolio, getPositions } from "@/services/portfolio";
+import { getExposure, getPortfolio, getPortfolioSeries, getPositions } from "@/services/portfolio";
 
-// Figma Portfolio (a tab in the app): matched to the web's phone layout in glass: total, Baskets, Recurring buys, By stock.
+// Figma Portfolio (a tab in the app): Home's top (total with the hide eye, chart and ranges), then the web's Baskets, Recurring buys and By stock in glass.
 export default function PortfolioScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -47,11 +47,8 @@ export default function PortfolioScreen() {
         />
       }
     >
-      <View className="gap-2 px-4">
-        <Text className="text-small text-ink-2">Total value</Text>
-        <Money value={portfolio.value} size="display-xl" />
-        <BalanceChange value={portfolio.changePct} amount={portfolio.change} />
-      </View>
+      <PortfolioHeader label="Total value" value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
+      <BalanceChart series={getPortfolioSeries()} />
       <Section title="Baskets">
         <GlassList radius="lg" className="mx-4">
           {positions.map((p) => (
