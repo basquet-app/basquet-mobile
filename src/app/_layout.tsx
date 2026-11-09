@@ -9,7 +9,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 import { ToastProvider } from "@/components/toasts/ToastProvider";
-import { SHEET, STACK } from "@/constants/navigation";
+import { STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -42,7 +42,6 @@ export default function RootLayout() {
       <ToastProvider>
       <Stack screenOptions={STACK}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="search" options={SHEET} />
         {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
         {["buy/[id]", "gift", "deposit"].map((name) => (
           <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
