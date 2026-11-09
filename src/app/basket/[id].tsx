@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { BasketChart } from "@/features/baskets/BasketChart";
 import { BasketHero } from "@/features/baskets/BasketHero";
 import { BasketShareMenu } from "@/features/baskets/BasketShareMenu";
+import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
 import { getBasket, getBasketSeries } from "@/services/catalog";
 import { heldValue } from "@/services/portfolio";
@@ -24,7 +25,17 @@ export default function BasketScreen() {
   return (
     <Screen
       backdrop
-      header={<AppBar left={<BackButton />} right={<BasketShareMenu basket={basket} />} />}
+      header={
+        <AppBar
+          left={<BackButton />}
+          right={
+            <View className="flex-row gap-2">
+              <BookmarkButton basket={basket} />
+              <BasketShareMenu basket={basket} />
+            </View>
+          }
+        />
+      }
       footer={
         <Dock>
           <View className="flex-row gap-2.5">

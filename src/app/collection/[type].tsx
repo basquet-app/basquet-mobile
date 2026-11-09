@@ -8,15 +8,17 @@ import { Text } from "@/components/ui/Text";
 import { BuildCard } from "@/features/baskets/BuildCard";
 import { BASKET_TABS, filterBaskets, type BasketTab } from "@/features/baskets/filter-baskets";
 import { listBaskets } from "@/services/catalog";
+import { useBookmarks } from "@/services/bookmarks";
 import { getCurrentUser } from "@/services/session";
 
-// See all from a Baskets shelf: every basket of that type as the detailed card.
+// See all from a Baskets shelf: every basket of that type (or your saved ones) as the detailed card.
 export default function CollectionScreen() {
   const { type } = useLocalSearchParams<{ type: string }>();
+  const saved = useBookmarks();
   const tab = (BASKET_TABS as readonly string[]).includes(type) ? (type as BasketTab) : "All";
-  const rows = filterBaskets(listBaskets(), tab, "best", getCurrentUser().handle);
+  const rows = type === "Saved" ? listBaskets().filter((b) => saved.includes(b.id)) : filterBaskets(listBaskets(), tab, "best", getCurrentUser().handle);
   return (
-    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} title={tab === "All" ? "Baskets" : tab} />}>
+    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} title={type === "Saved" ? "Saved" : tab === "All" ? "Baskets" : tab} />}>
       <View className="gap-4 px-4">
         {tab === "Yours" ? <BuildCard /> : null}
         {rows.map((b) => (
