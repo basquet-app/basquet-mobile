@@ -4,24 +4,24 @@ import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { GlassList } from "@/components/layout/GlassList";
 import { Screen } from "@/components/layout/Screen";
-import { GiftCard } from "@/components/market/GiftCard";
+import { Section } from "@/components/layout/Section";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
-import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Chip } from "@/components/ui/Chip";
+import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
 import { formatUsdShort } from "@/lib/format";
 import { simulateRequest } from "@/lib/simulate";
-import { getCurrentUser } from "@/services/session";
 import type { Basket } from "@/types/basket";
 import { GiftBasketRow } from "./GiftBasketRow";
+import { GiftHero } from "./GiftHero";
 
 export type SentSummary = { to: string; amount: number; basketName: string };
 
 type GiftFormProps = { baskets: Basket[]; initialBasketId?: string; initialTo?: string; onSent: (summary: SentSummary) => void };
 
-// Figma Send a gift: a live preview card, then the basket (a web addition), amount, who it's for and a note; Send is docked.
+// Send a gift: a live hero (logos, amount, basket), amount chips, the basket picker, who it's for; swipe to send, paid from your balance.
 export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: GiftFormProps) {
   const [basketId, setBasketId] = useState(initialBasketId);
   const [amount, setAmount] = useState(25);
@@ -38,33 +38,43 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
 
   return (
     <Screen
+      backdrop
+      className="gap-7"
       header={<AppBar left={<BackButton />} title="Send a gift" />}
       footer={
         <Dock>
-          <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
+          <View className="gap-3">
+            <Text className="text-center text-small text-ink-2">
+              Paid from your balance · <Text className="text-small font-semibold">No fees</Text>
+            </Text>
+            <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
+          </View>
         </Dock>
       }
     >
-      <View className="gap-4 px-4">
-        <GiftCard eyebrow="Preview" from={getCurrentUser().handle} to={to.trim() || undefined} amount={amount} basketName={basket.name} message={message.trim() || undefined} />
-        <GlassList>
+      <View className="gap-5">
+        <GiftHero basket={basket} amount={amount} to={to.trim()} />
+        <View className="flex-row flex-wrap justify-center gap-2 px-4">
+          {GIFT_AMOUNTS.map((v) => (
+            <Chip key={v} selected={v === amount} onPress={() => setAmount(v)}>
+              {`$${v}`}
+            </Chip>
+          ))}
+        </View>
+      </View>
+      <Section title="Basket">
+        <GlassList radius="lg" className="mx-4">
           {baskets.map((b) => (
             <GiftBasketRow key={b.id} basket={b} selected={b.id === basket.id} onSelect={() => setBasketId(b.id)} />
           ))}
         </GlassList>
-        <View className="gap-2">
-          <Text className="text-small font-medium text-ink-2">Amount</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {GIFT_AMOUNTS.map((v) => (
-              <Chip key={v} selected={v === amount} onPress={() => setAmount(v)}>
-                {`$${v}`}
-              </Chip>
-            ))}
-          </View>
+      </Section>
+      <Section title="Who it’s for">
+        <View className="gap-4 px-4">
+          <TextField placeholder="@handle or email" value={to} onChangeText={setTo} autoCapitalize="none" hint="New to Basquet? The gift invites them." />
+          <TextField placeholder="Add a note (optional)" value={message} onChangeText={setMessage} />
         </View>
-        <TextField label="To" placeholder="@handle or email" value={to} onChangeText={setTo} autoCapitalize="none" hint="Email or X handle. New to Basquet? The gift invites them." />
-        <TextField label="Message" placeholder="Optional" value={message} onChangeText={setMessage} />
-      </View>
+      </Section>
     </Screen>
   );
 }
