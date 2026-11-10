@@ -8,10 +8,10 @@ import { Text } from "@/components/ui/Text";
 import type { Basket } from "@/types/basket";
 import type { Post } from "@/types/social";
 
-const TABS = ["Posts", "Made", "Holding"] as const;
+const TABS = ["Posts", "Created", "Holding"] as const;
 type Tab = (typeof TABS)[number];
 
-type ProfileTabsProps = { posts: Post[]; made: Basket[]; held: Basket[] };
+type ProfileTabsProps = { posts: Post[]; created: Basket[]; held: Basket[] };
 
 function Empty({ children }: { children: string }) {
   return <Text className="py-8 text-center text-ink-2">{children}</Text>;
@@ -28,8 +28,8 @@ function BasketList({ baskets, empty }: { baskets: Basket[]; empty: string }) {
   );
 }
 
-// Posts, baskets they made and baskets they hold, switched by pills under the profile header.
-export function ProfileTabs({ posts, made, held }: ProfileTabsProps) {
+// Posts, baskets they created and baskets they hold, switched by pills under the profile header.
+export function ProfileTabs({ posts, created, held }: ProfileTabsProps) {
   const [tab, setTab] = useState<Tab>("Posts");
   return (
     <View className="gap-4 px-4 pt-6">
@@ -42,7 +42,7 @@ export function ProfileTabs({ posts, made, held }: ProfileTabsProps) {
           {posts.length ? null : <Empty>No posts yet.</Empty>}
         </View>
       ) : null}
-      {tab === "Made" ? <BasketList baskets={made} empty="No baskets made yet." /> : null}
+      {tab === "Created" ? <BasketList baskets={created} empty="No baskets created yet." /> : null}
       {tab === "Holding" ? <BasketList baskets={held} empty="Not holding any baskets yet." /> : null}
     </View>
   );

@@ -38,15 +38,15 @@ export default function PersonScreen() {
         <ProfileStats
           stats={[
             { label: "Followers", value: followers },
-            { label: "Made", value: baskets.length },
-            { label: "Holds", value: held.length },
+            { label: "Created", value: baskets.length },
+            { label: "Holding", value: held.length },
             { label: "Posts", value: posts.length },
           ]}
         />
         <FollowButton person={person} size="lg" className="w-full" />
       </View>
 
-      <ProfileTabs posts={posts} made={baskets} held={held} />
+      <ProfileTabs posts={posts} created={baskets} held={held} />
     </Screen>
   );
 }
