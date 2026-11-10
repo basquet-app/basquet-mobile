@@ -7,6 +7,7 @@ import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { formatPct } from "@/lib/format";
 import { atHandle } from "@/lib/identity";
+import { getCurrentUser } from "@/services/session";
 import type { Person } from "@/types/person";
 import type { Leader } from "@/types/social";
 import { ProfileStat } from "./ProfileStat";
@@ -44,7 +45,7 @@ export function ProfileCard({ person, rank, stats }: ProfileCardProps) {
           </Fragment>
         ))}
       </View>
-      <FollowButton person={person} size="md" className="w-full" />
+      {person.handle === getCurrentUser().handle ? null : <FollowButton person={person} size="md" className="w-full" />}
     </Glass>
   );
 }
