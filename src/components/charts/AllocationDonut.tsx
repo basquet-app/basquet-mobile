@@ -12,7 +12,7 @@ const CX = SIZE / 2;
 const CY = SIZE / 2;
 const R = 59;
 const TRACK = 8;
-const GAP_PX = 4;
+const GAP_PX = 6;
 const C = 2 * Math.PI * R;
 const INNER = R - 16; // generous band so the thin ring stays easy to tap
 const OUTER = SIZE / 2;
@@ -36,7 +36,7 @@ type AllocationDonutProps = {
 function toArcs(items: AllocationItem[]): Arc[] {
   const total = items.reduce((sum, it) => sum + it.weight, 0) || 1;
   // Round caps paint past the dash ends, so leave extra clearance for a clean gap.
-  const cap = TRACK * 0.55;
+  const cap = TRACK;
   let cursor = 0;
   return items.map((it, i) => {
     const share = it.weight / total;
