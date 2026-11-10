@@ -27,9 +27,12 @@ export default function PersonScreen() {
   return (
     <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} />}>
       <View className="gap-5 px-4">
-        <View className="items-center gap-3">
-          <Avatar name={person.name} size="2xl" />
-          <View className="items-center gap-0.5">
+        <View className="gap-3">
+          <View className="flex-row items-center justify-between gap-3">
+            <Avatar name={person.name} size="2xl" />
+            <FollowButton person={person} size="md" className="min-w-32" />
+          </View>
+          <View className="gap-0.5">
             <Text className="text-heading font-semibold">{person.name}</Text>
             <Text className="text-control text-ink-2">{atHandle(person.handle)}</Text>
           </View>
@@ -43,7 +46,6 @@ export default function PersonScreen() {
             { label: "Posts", value: posts.length },
           ]}
         />
-        <FollowButton person={person} size="md" className="w-full" />
       </View>
 
       <ProfileTabs posts={posts} created={baskets} held={held} />
