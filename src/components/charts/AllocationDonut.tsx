@@ -2,25 +2,25 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import { STOCK_HEX } from "@/constants/theme";
 import { colorAt } from "@/lib/stock-color";
 import type { AllocationItem } from "@/types/stock";
 
-const SIZE = 136;
+const SIZE = 132;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
-const R = 52;
-const TRACK = 12;
-const GAP_PX = 4; // clear air between rounded slices
+const R = 56;
+const TRACK = 14;
+const GAP_PX = 3;
 const C = 2 * Math.PI * R;
 const INNER = R - TRACK / 2 - 2;
-const OUTER = R + TRACK / 2 + 8;
+const OUTER = SIZE / 2;
 
 type Arc = {
   key: string;
   color: string;
-  start: number; // 0..1 around the ring, 0 = top
+  start: number;
   end: number;
   dash: number;
   offset: number;
@@ -69,12 +69,9 @@ function hitArc(x: number, y: number, arcs: Arc[]): string | null {
   return arcs.find((a) => t >= a.start && t <= a.end)?.key ?? null;
 }
 
-// Interactive weighted ring: soft track, rounded slices, glow on focus. Tap a slice or the hole.
+// Slices are tappable; tapping the hole clears the selection.
 export function AllocationDonut({ items, selected = null, onSelect, children }: AllocationDonutProps) {
   const arcs = useMemo(() => toArcs(items), [items]);
-  const focus = arcs.find((a) => a.key === selected);
-  const dimmed = Boolean(selected);
-  const ambience = focus?.color ?? STOCK_HEX[1];
 
   return (
     <Animated.View entering={FadeIn.duration(280)} className="items-center justify-center" style={{ width: SIZE, height: SIZE }}>
@@ -90,45 +87,8 @@ export function AllocationDonut({ items, selected = null, onSelect, children }: 
         className="size-full"
       >
         <Svg width={SIZE} height={SIZE}>
-          <Defs>
-            <RadialGradient id="donutAmbience" cx={CX} cy={CY} r={R + 20} gradientUnits="userSpaceOnUse">
-              <Stop offset="0.4" stopColor={ambience} stopOpacity={focus ? 0.28 : 0.1} />
-              <Stop offset="0.75" stopColor={ambience} stopOpacity={focus ? 0.1 : 0.03} />
-              <Stop offset="1" stopColor={ambience} stopOpacity="0" />
-            </RadialGradient>
-          </Defs>
-
-          {/* Soft colour wash behind the ring */}
-          <Circle cx={CX} cy={CY} r={R + 14} fill="url(#donutAmbience)" />
-
-          {/* Recessed track */}
-          <Circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={TRACK + 3} />
-          <Circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth={TRACK} />
-
-          {/* Soft under-glow for each slice */}
-          {arcs.map((a) => (
-            <Circle
-              key={`${a.key}-glow`}
-              cx={CX}
-              cy={CY}
-              r={R}
-              fill="none"
-              stroke={a.color}
-              strokeWidth={TRACK + 5}
-              strokeOpacity={a.key === selected ? 0.38 : dimmed ? 0.05 : 0.16}
-              strokeDasharray={`${a.dash} ${C}`}
-              strokeDashoffset={-a.offset}
-              strokeLinecap="round"
-              rotation={-90}
-              originX={CX}
-              originY={CY}
-            />
-          ))}
-
-          {/* Crisp rounded slices */}
           {arcs.map((a) => {
             const active = a.key === selected;
-            const mute = dimmed && !active;
             return (
               <Circle
                 key={a.key}
@@ -137,8 +97,8 @@ export function AllocationDonut({ items, selected = null, onSelect, children }: 
                 r={R}
                 fill="none"
                 stroke={a.color}
-                strokeWidth={active ? TRACK + 2.5 : TRACK}
-                strokeOpacity={mute ? 0.22 : 1}
+                strokeWidth={active ? TRACK + 3 : TRACK}
+                strokeOpacity={selected && !active ? 0.25 : 1}
                 strokeDasharray={`${a.dash} ${C}`}
                 strokeDashoffset={-a.offset}
                 strokeLinecap="round"
