@@ -32,7 +32,7 @@ function BasketList({ baskets, empty }: { baskets: Basket[]; empty: string }) {
 export function ProfileTabs({ posts, created, held }: ProfileTabsProps) {
   const [tab, setTab] = useState<Tab>("Posts");
   return (
-    <View className="gap-4 border-t border-glass-line px-4 pt-5 mt-6">
+    <View className="gap-3 border-t border-glass-line px-4 pt-3">
       <SegmentedControl options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} />
       {tab === "Posts" ? (
         <View className="gap-3">
