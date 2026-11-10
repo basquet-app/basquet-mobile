@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { PostCard } from "@/components/social/PostCard";
 import { Avatar } from "@/components/ui/Avatar";
+import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { useMyPosts } from "@/services/my-posts";
 import { listHolders, listPostsFor } from "@/services/social";
@@ -23,7 +24,7 @@ export function BasketFeed({ basket }: { basket: Basket }) {
             <Avatar key={h.handle} name={h.name} size="sm" className={i ? "-ml-1.5 border-2 border-canvas" : "border-2 border-canvas"} />
           ))}
         </View>
-        <Text className="text-small text-ink-2">{basket.holders.toLocaleString("en-US")} holders</Text>
+        <HolderCount count={basket.holders} />
       </View>
     </View>
   );

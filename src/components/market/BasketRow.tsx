@@ -13,7 +13,7 @@ import type { StockIconSize } from "./StockIcon";
 type BasketRowProps = {
   basket: Basket;
   /** Second line; defaults to the stock count and curator. */
-  detail?: string;
+  detail?: ReactNode;
   /** Right column; defaults to the return. */
   trailing?: ReactNode;
   spark?: boolean;
@@ -39,9 +39,13 @@ export function BasketRow({ basket, detail, trailing, spark, size = 28, onPress,
         <Text numberOfLines={1} className="font-semibold">
           {basket.name}
         </Text>
-        <Text numberOfLines={1} className="text-small text-ink-2">
-          {detail ?? `${basket.allocation.length} stocks · @${basket.curator.handle}`}
-        </Text>
+        {detail && typeof detail !== "string" ? (
+          detail
+        ) : (
+          <Text numberOfLines={1} className="text-small text-ink-2">
+            {detail ?? `${basket.allocation.length} stocks · @${basket.curator.handle}`}
+          </Text>
+        )}
       </View>
       {spark ? <Sparkline values={basket.spark} className="h-8 w-14" /> : null}
       <View className="min-w-18 items-end">{trailing ?? <Delta value={basket.returnPct} size="sm" />}</View>

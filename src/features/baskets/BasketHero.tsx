@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { Spheres } from "@/components/market/Spheres";
 import { Avatar } from "@/components/ui/Avatar";
 import { Tag } from "@/components/ui/Tag";
+import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
 import type { Basket } from "@/types/basket";
@@ -24,9 +25,7 @@ export function BasketHero({ basket }: { basket: Basket }) {
       <Text className="text-lead text-ink-2">{basket.description}</Text>
       <View className="flex-row items-center gap-2">
         <Avatar name={basket.curator.name} size="sm" />
-        <Text className="text-small text-ink-2">
-          Made by {atHandle(basket.curator.handle)} · {basket.holders.toLocaleString("en-US")} holders
-        </Text>
+        <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
       </View>
     </View>
   );

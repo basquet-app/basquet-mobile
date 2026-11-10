@@ -4,6 +4,7 @@ import { Sparkline } from "@/components/charts/Sparkline";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
+import { HolderCount } from "./HolderCount";
 import { Text } from "@/components/ui/Text";
 import { SWING_TONE } from "@/constants/swing";
 import { cn } from "@/lib/cn";
@@ -61,12 +62,7 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
       ) : null}
       <View className="flex-row items-center justify-between gap-3">
         <FriendsHolding friends={friendsHolding(basket.id)} className="min-w-0 flex-1" />
-        <View className="flex-row items-center gap-1.5">
-          <Icon name="users" size={16} className="text-ink-2" />
-          <Text accessibilityLabel={`${basket.holders} holders`} className="text-small text-ink-2">
-            {basket.holders.toLocaleString("en-US")}
-          </Text>
-        </View>
+        <HolderCount count={basket.holders} />
       </View>
       <Sparkline values={basket.spark} className="h-10 w-full" />
       <View className="flex-row items-center justify-between gap-3">

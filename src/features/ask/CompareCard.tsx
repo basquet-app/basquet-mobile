@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { Spheres } from "@/components/market/Spheres";
 import { Delta } from "@/components/ui/Delta";
+import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { getBasketsByIds } from "@/services/catalog";
 
@@ -15,9 +16,7 @@ export function CompareCard({ ids }: { ids: [string, string] }) {
             {b.name}
           </Text>
           <Delta value={b.returnPct} size="sm" period="1Y" />
-          <Text className="text-small text-ink-2">
-            {b.swing ?? "Medium"} swings · {b.holders.toLocaleString("en-US")} holders
-          </Text>
+          <HolderCount count={b.holders} lead={`${b.swing ?? "Medium"} swings`} />
         </View>
       ))}
     </View>

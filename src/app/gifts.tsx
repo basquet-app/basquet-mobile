@@ -8,6 +8,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Kicker } from "@/components/ui/Kicker";
+import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { GiftHistory } from "@/features/gifts/GiftHistory";
 import { SendAgain } from "@/features/gifts/SendAgain";
@@ -42,7 +43,7 @@ export default function GiftsScreen() {
             <BasketRow
               key={b.id}
               basket={b}
-              detail={`${b.holders.toLocaleString("en-US")} holders`}
+              detail={<HolderCount count={b.holders} />}
               trailing={
                 <View className="flex-row items-center gap-3">
                   <Delta value={b.returnPct} size="sm" />

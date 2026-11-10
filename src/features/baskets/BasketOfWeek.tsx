@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
+import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
 import { friendsHolding } from "@/services/social";
@@ -33,9 +34,7 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
 
         <View className="gap-1">
           <Delta value={basket.returnPct} size="xl" />
-          <Text className="text-small text-ink-2">
-            past {basket.period} · {basket.holders.toLocaleString("en-US")} holders
-          </Text>
+          <HolderCount count={basket.holders} lead={`past ${basket.period}`} />
         </View>
 
         <View className="gap-2">
