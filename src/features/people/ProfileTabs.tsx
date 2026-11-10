@@ -1,7 +1,8 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Glass } from "@/components/layout/Glass";
+import { GlassList } from "@/components/layout/GlassList";
 import { BasketRow } from "@/components/market/BasketRow";
 import { PostCard } from "@/components/social/PostCard";
 import type { Basket } from "@/types/basket";
@@ -12,28 +13,25 @@ const TABS: ProfileTab[] = ["Posts", "Created", "Holding"];
 
 type ProfileTabsProps = { posts: Post[]; created: Basket[]; held: Basket[]; mine: boolean; first: string };
 
-// Tab pills, then one panel with the chosen list split by hairlines, or an empty state.
+// Tab pills, then posts as feed cards, or baskets in one list, or an empty state.
 export function ProfileTabs({ posts, created, held, mine, first }: ProfileTabsProps) {
   const [tab, setTab] = useState<ProfileTab>("Posts");
-  const rows =
-    tab === "Posts"
-      ? posts.map((p) => <PostCard key={p.id} post={p} bare />)
-      : (tab === "Created" ? created : held).map((b) => <BasketRow key={b.id} basket={b} />);
+  const baskets = tab === "Created" ? created : held;
+  const empty = <ProfileEmpty tab={tab} mine={mine} first={first} />;
   return (
     <View className="gap-3 px-4">
       <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as ProfileTab)} />
-      <Glass>
-        {rows.length ? (
-          rows.map((row, i) => (
-            <Fragment key={i}>
-              {i > 0 ? <View className="h-px bg-line" /> : null}
-              {row}
-            </Fragment>
-          ))
-        ) : (
-          <ProfileEmpty tab={tab} mine={mine} first={first} />
-        )}
-      </Glass>
+      {tab === "Posts" ? (
+        posts.length ? posts.map((p) => <PostCard key={p.id} post={p} />) : <Glass>{empty}</Glass>
+      ) : baskets.length ? (
+        <GlassList>
+          {baskets.map((b) => (
+            <BasketRow key={b.id} basket={b} />
+          ))}
+        </GlassList>
+      ) : (
+        <Glass>{empty}</Glass>
+      )}
     </View>
   );
 }
