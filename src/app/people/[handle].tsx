@@ -6,6 +6,7 @@ import { ProfileCard } from "@/features/people/ProfileCard";
 import { ProfileTabs } from "@/features/people/ProfileTabs";
 import { hashString } from "@/lib/identity";
 import { getBasketsByIds, listBasketsBy } from "@/services/catalog";
+import { getCurrentUser } from "@/services/session";
 import { getMyRank, getPerson, listBasketIdsHeldBy, listPostsBy } from "@/services/social";
 
 // Someone's profile: one card for who they are and how they're doing, then tabs for posts and baskets.
@@ -28,7 +29,7 @@ export default function PersonScreen() {
           { label: "holding", value: held.length },
         ]}
       />
-      <ProfileTabs posts={listPostsBy(handle)} created={created} held={held} />
+      <ProfileTabs posts={listPostsBy(handle)} created={created} held={held} mine={handle === getCurrentUser().handle} first={person.name.split(" ")[0] ?? person.name} />
     </Screen>
   );
 }
