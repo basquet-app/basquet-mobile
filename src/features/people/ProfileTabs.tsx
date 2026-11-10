@@ -23,8 +23,8 @@ export function ProfileTabs({ posts, created, held }: ProfileTabsProps) {
       : (tab === "Created" ? created : held).map((b) => <BasketRow key={b.id} basket={b} />);
   return (
     <Glass className="mx-4">
-      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} className="m-1.5 border-0" />
-      <View className="border-t border-glass-line">
+      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} className="m-2 border-0 bg-transparent" />
+      <View>
         {rows.length ? (
           rows.map((row, i) => (
             <Fragment key={i}>
