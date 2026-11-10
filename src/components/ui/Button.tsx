@@ -19,6 +19,8 @@ const VARIANTS = {
   ghostDanger: { box: "bg-transparent active:bg-glass-3", text: "text-down" },
   danger: { box: "bg-down active:opacity-80", text: "text-on-lime" },
   contrast: { box: "bg-on-lime active:opacity-80", text: "text-lime" },
+  // Lime-tinted pill for a light secondary action beside a headline figure, e.g. Rebalance.
+  soft: { box: "bg-up-soft active:opacity-70", text: "text-lime" },
 };
 
 const SIZES = {

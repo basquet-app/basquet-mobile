@@ -32,7 +32,7 @@ export default function PortfolioScreen() {
         action={
           <Button
             size="sm"
-            variant="tertiary"
+            variant="soft"
             icon="swap"
             onPress={() =>
               toast({
