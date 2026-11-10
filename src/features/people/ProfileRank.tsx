@@ -7,7 +7,7 @@ import type { Leader } from "@/types/social";
 export function ProfileRank({ leader }: { leader: Leader }) {
   return (
     <View className="flex-row items-center gap-2">
-      <Tag tone="up" icon="trophy">{`#${leader.rank} on the leaderboard`}</Tag>
+      <Tag tone="up" icon="trophy">{`#${leader.rank}`}</Tag>
       <Delta value={leader.returnPct} size="sm" />
     </View>
   );
