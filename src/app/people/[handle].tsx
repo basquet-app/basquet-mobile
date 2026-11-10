@@ -1,21 +1,19 @@
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
-import { Section } from "@/components/layout/Section";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { FollowButton } from "@/components/social/FollowButton";
-import { PostCard } from "@/components/social/PostCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { Text } from "@/components/ui/Text";
-import { ProfileBaskets } from "@/features/people/ProfileBaskets";
 import { ProfileRank } from "@/features/people/ProfileRank";
 import { ProfileStats } from "@/features/people/ProfileStats";
+import { ProfileTabs } from "@/features/people/ProfileTabs";
 import { atHandle, hashString } from "@/lib/identity";
 import { getBasketsByIds, listBasketsBy } from "@/services/catalog";
 import { getMyRank, getPerson, listBasketIdsHeldBy, listPostsBy } from "@/services/social";
 
-// Someone's profile: who they are, rank, counts, Follow, baskets made and held, and posts.
+// Someone's profile: who they are, rank, counts, Follow, then tabs for posts and baskets.
 export default function PersonScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const person = getPerson(handle);
@@ -30,9 +28,7 @@ export default function PersonScreen() {
     <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} />}>
       <View className="gap-5 px-4">
         <View className="items-center gap-3">
-          <View className="rounded-full border-2 border-lime p-1">
-            <Avatar name={person.name} size="2xl" />
-          </View>
+          <Avatar name={person.name} size="2xl" />
           <View className="items-center gap-0.5">
             <Text className="text-heading font-semibold">{person.name}</Text>
             <Text className="text-control text-ink-2">{atHandle(person.handle)}</Text>
@@ -50,17 +46,7 @@ export default function PersonScreen() {
         <FollowButton person={person} size="lg" className="w-full" />
       </View>
 
-      <ProfileBaskets title="Baskets made" baskets={baskets} />
-      <ProfileBaskets title="Holding" baskets={held} />
-
-      <Section title="Posts" className="pt-6">
-        <View className="gap-3 px-4">
-          {posts.map((p) => (
-            <PostCard key={p.id} post={p} />
-          ))}
-          {posts.length ? null : <Text className="py-6 text-center text-ink-2">No posts yet.</Text>}
-        </View>
-      </Section>
+      <ProfileTabs posts={posts} made={baskets} held={held} />
     </Screen>
   );
 }
