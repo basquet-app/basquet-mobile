@@ -5,20 +5,11 @@ import { Glass } from "@/components/layout/Glass";
 import { Section } from "@/components/layout/Section";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Text } from "@/components/ui/Text";
+import { STOCK_FILL } from "@/constants/stock-colors";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { colorAt } from "@/lib/stock-color";
-import type { AllocationItem, StockColor } from "@/types/stock";
-
-const DOT: Record<StockColor, string> = {
-  1: "bg-stock-1",
-  2: "bg-stock-2",
-  3: "bg-stock-3",
-  4: "bg-stock-4",
-  5: "bg-stock-5",
-  6: "bg-stock-6",
-  other: "bg-stock-other",
-};
+import type { AllocationItem } from "@/types/stock";
 
 // By stock: section heading, then a compact glass card — donut beside a synced legend.
 export function ExposurePanel({ items, stockCount }: { items: AllocationItem[]; stockCount: number }) {
@@ -68,7 +59,7 @@ export function ExposurePanel({ items, stockCount }: { items: AllocationItem[]; 
                   onPress={() => select(active ? null : it.label)}
                   className={cn("flex-row items-center gap-2 rounded-md py-1.5 pr-1 active:opacity-80", active && "bg-glass-2")}
                 >
-                  <View className={cn("h-3.5 w-1 rounded-full", DOT[colorAt(i, it.color)], mute && "opacity-35")} />
+                  <View className={cn("h-3.5 w-1 rounded-full", STOCK_FILL[colorAt(i, it.color)], mute && "opacity-35")} />
                   {isOther ? (
                     <View className={cn("size-5 items-center justify-center rounded-full bg-glass-3", mute && "opacity-45")}>
                       <Text className="text-micro font-semibold text-ink-2">+{rest}</Text>

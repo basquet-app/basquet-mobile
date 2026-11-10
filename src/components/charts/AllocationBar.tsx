@@ -3,21 +3,12 @@ import { View, type LayoutChangeEvent } from "react-native";
 import Svg, { Rect } from "react-native-svg";
 import { Text } from "@/components/ui/Text";
 import { STOCK_HEX } from "@/constants/theme";
+import { STOCK_FILL } from "@/constants/stock-colors";
 import { cn } from "@/lib/cn";
 import { colorAt } from "@/lib/stock-color";
-import type { AllocationItem, StockColor } from "@/types/stock";
+import type { AllocationItem } from "@/types/stock";
 
 const GAP = 4;
-const DOT: Record<StockColor, string> = {
-  1: "bg-stock-1",
-  2: "bg-stock-2",
-  3: "bg-stock-3",
-  4: "bg-stock-4",
-  5: "bg-stock-5",
-  6: "bg-stock-6",
-  other: "bg-stock-other",
-};
-
 // One segmented bar of weights plus a two-column legend with percentages.
 export function AllocationBar({ items, legend = true }: { items: AllocationItem[]; legend?: boolean }) {
   const [width, setWidth] = useState(0);
@@ -40,7 +31,7 @@ export function AllocationBar({ items, legend = true }: { items: AllocationItem[
         <View className="flex-row flex-wrap gap-y-2">
           {items.map((it, i) => (
             <View key={it.label} className="w-1/2 flex-row items-center gap-2 pr-4">
-              <View className={cn("size-2.5 rounded-full", DOT[colorAt(i, it.color)])} />
+              <View className={cn("size-2.5 rounded-full", STOCK_FILL[colorAt(i, it.color)])} />
               <Text numberOfLines={1} className="min-w-0 flex-1 text-caption font-semibold tracking-ticker">
                 {it.label}
               </Text>
