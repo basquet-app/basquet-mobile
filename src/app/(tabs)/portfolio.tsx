@@ -5,7 +5,6 @@ import { Section } from "@/components/layout/Section";
 import { BasketMiniCard } from "@/components/market/BasketMiniCard";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { useToast } from "@/components/toasts/toast-context";
-import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Text } from "@/components/ui/Text";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
@@ -29,26 +28,17 @@ export default function PortfolioScreen() {
         value={portfolio.value}
         change={portfolio.change}
         changePct={portfolio.changePct}
-        action={
-          <Button
-            size="sm"
-            variant="soft"
-            icon="swap"
-            onPress={() =>
-              toast({
-                kind: "ok",
-                title: "Baskets rebalanced",
-                description: "Back to target weights. Gas-free.",
-              })
-            }
-          >
-            Rebalance
-          </Button>
-        }
       />
       <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
-      <Section title="Baskets">
+      <Section
+        title="Baskets"
+        action={{
+          label: "Rebalance",
+          icon: "swap",
+          onPress: () => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." }),
+        }}
+      >
         <Carousel>
           {positions.map((p) => (
             <BasketMiniCard
