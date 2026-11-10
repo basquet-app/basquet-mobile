@@ -4,7 +4,6 @@ import { Spheres } from "@/components/market/Spheres";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
-import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
@@ -24,9 +23,6 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
       className="mx-4 overflow-hidden rounded-lg border border-glass-line active:opacity-95"
     >
       <WeekArt />
-      <View pointerEvents="none" className="absolute -right-6 -top-4 opacity-15">
-        <Icon name="trophy" size={150} strokeWidth={1} className="text-lime" />
-      </View>
       <View className="gap-5 p-5">
         <Tag tone="up" icon="trophy">
           Basket of the week
