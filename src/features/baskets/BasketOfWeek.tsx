@@ -1,6 +1,5 @@
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Sparkline } from "@/components/charts/Sparkline";
 import { Spheres } from "@/components/market/Spheres";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Button } from "@/components/ui/Button";
@@ -36,9 +35,9 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
           <Text className="text-control text-ink-2">{basket.description}</Text>
         </View>
 
-        <Sparkline values={basket.spark} className="h-16 w-full" />
+        <FriendsHolding friends={friendsHolding(basket.id)} />
 
-        <View className="flex-row items-center justify-between gap-3">
+        <View className="mt-1 flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1 gap-0.5">
             <Delta value={basket.returnPct} size="lg" />
             <Text className="text-small text-ink-2">
@@ -47,8 +46,6 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
           </View>
           <Button onPress={() => router.push({ pathname: "/buy/[id]", params: { id: basket.id } })}>Buy</Button>
         </View>
-
-        <FriendsHolding friends={friendsHolding(basket.id)} className="border-t border-glass-line pt-4" />
       </View>
     </Pressable>
   );
