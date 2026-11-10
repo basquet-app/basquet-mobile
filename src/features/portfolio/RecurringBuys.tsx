@@ -10,7 +10,7 @@ import { formatUsdShort } from "@/lib/format";
 import { getBasket } from "@/services/catalog";
 import type { RecurringBuy } from "@/types/portfolio";
 
-// The web's Recurring buys: a heading with New, then each plan with its basket's logos and Pause / Resume.
+// The web's Recurring buys: a heading with New, then each plan with its basket's logos and an icon to pause or resume.
 export function RecurringBuys({ items }: { items: RecurringBuy[] }) {
   const router = useRouter();
   const toast = useToast();
@@ -38,9 +38,7 @@ export function RecurringBuys({ items }: { items: RecurringBuy[] }) {
               detail={off ? "Paused" : `Next ${plan.nextBuy.replace(/^\w+, /, "")}`}
               href={`/basket/${plan.basketId}`}
               end={
-                <Button size="sm" variant={off ? "primary" : "tertiary"} icon={off ? "play" : "pause"} onPress={toggle}>
-                  {off ? "Resume" : "Pause"}
-                </Button>
+                <Button size="sm" variant={off ? "primary" : "tertiary"} icon={off ? "play" : "pause"} label={off ? "Resume" : "Pause"} onPress={toggle} />
               }
             />
           );

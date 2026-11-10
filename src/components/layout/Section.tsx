@@ -7,11 +7,13 @@ type SectionProps = {
   title?: string;
   /** Text link at the right of the title, e.g. "See all". */
   action?: { label: string; onPress: () => void };
+  /** Quiet count or status at the right when there is no action, e.g. "13 stocks". */
+  meta?: string;
   children: ReactNode;
   className?: string;
 };
 
-export function Section({ title, action, children, className }: SectionProps) {
+export function Section({ title, action, meta, children, className }: SectionProps) {
   return (
     <View className={cn("gap-3", className)}>
       {title ? (
@@ -21,6 +23,8 @@ export function Section({ title, action, children, className }: SectionProps) {
             <Pressable onPress={action.onPress} hitSlop={10}>
               <Text className="text-control font-medium text-ink-2">{action.label}</Text>
             </Pressable>
+          ) : meta ? (
+            <Text className="text-control text-ink-2">{meta}</Text>
           ) : null}
         </View>
       ) : null}

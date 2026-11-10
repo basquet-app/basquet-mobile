@@ -4,14 +4,14 @@ import { Spheres } from "@/components/market/Spheres";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
-import { Icon } from "@/components/ui/Icon";
+import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
 import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { WeekArt } from "./WeekArt";
 
-// The hero at the top of Baskets: its own glowing backdrop, the label, big logos, name and idea, the year's return, and Buy.
+// The hero at the top of Baskets: glowing backdrop, badge, logos, idea, friends, return, and Buy.
 export function BasketOfWeek({ basket }: { basket: Basket }) {
   const router = useRouter();
   return (
@@ -20,22 +20,25 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
         tap();
         router.push(`/basket/${basket.id}`);
       }}
-      className="mx-4 overflow-hidden rounded-lg border border-glass-line active:opacity-95"
+      className="mx-4 overflow-hidden rounded-xl border border-glass-line active:opacity-95"
     >
-      <WeekArt spark={basket.spark} />
-      <View className="gap-5 p-5">
-        <View className="flex-row items-center gap-1.5">
-          <Icon name="trophy" size={14} strokeWidth={2} className="text-lime" />
-          <Text className="text-caption font-semibold tracking-label text-lime uppercase">Basket of the week</Text>
-        </View>
+      <WeekArt />
+      <View className="gap-4 p-5">
+        <Tag tone="up" icon="trophy">
+          Basket of the week
+        </Tag>
+
         <View className="gap-3">
-          <Spheres items={basket.allocation} size={44} />
-          <Text className="text-heading font-semibold">{basket.name}</Text>
-          <Text className="text-control text-ink-2">{basket.description}</Text>
+          <Spheres items={basket.allocation} size={48} />
+          <View className="gap-1.5">
+            <Text className="text-heading font-semibold">{basket.name}</Text>
+            <Text className="text-control text-ink-2">{basket.description}</Text>
+          </View>
+          <FriendsHolding friends={friendsHolding(basket.id)} />
         </View>
-        <FriendsHolding friends={friendsHolding(basket.id)} />
-        <View className="flex-row items-end justify-between pt-6">
-          <View>
+
+        <View className="flex-row items-end justify-between border-t border-glass-line pt-4">
+          <View className="min-w-0 gap-0.5 pr-3">
             <Delta value={basket.returnPct} size="lg" />
             <Text className="text-small text-ink-2">
               past {basket.period} · {basket.holders.toLocaleString("en-US")} holders

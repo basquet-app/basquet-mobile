@@ -23,30 +23,29 @@ export default function PortfolioScreen() {
   const positions = getPositions();
   const stockCount = new Set(positions.flatMap((p) => p.basket.allocation.map((a) => a.label))).size;
   return (
-    <Screen
-      backdrop
-      header={
-        <MainAppBar
-          title="Portfolio"
-          action={
-            <Button
-              variant="tertiary"
-              size="sm"
-              icon="sliders"
-              label="Rebalance"
-              onPress={() =>
-                toast({
-                  kind: "ok",
-                  title: "Baskets rebalanced",
-                  description: "Back to target weights. Gas-free.",
-                })
-              }
-            />
-          }
-        />
-      }
-    >
-      <PortfolioHeader label="Total value" value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
+    <Screen backdrop header={<MainAppBar title="Portfolio" />}>
+      <PortfolioHeader
+        label="Total value"
+        value={portfolio.value}
+        change={portfolio.change}
+        changePct={portfolio.changePct}
+        action={
+          <Button
+            size="sm"
+            variant="tertiary"
+            icon="swap"
+            onPress={() =>
+              toast({
+                kind: "ok",
+                title: "Baskets rebalanced",
+                description: "Back to target weights. Gas-free.",
+              })
+            }
+          >
+            Rebalance
+          </Button>
+        }
+      />
       <TodayMovers />
       <BalanceChart series={getPortfolioSeries()} />
       <Section title="Baskets">

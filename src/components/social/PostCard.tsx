@@ -13,7 +13,6 @@ import { useFollowing } from "@/services/follows";
 import { getCurrentUser } from "@/services/session";
 import type { Post } from "@/types/social";
 import { FollowButton } from "./FollowButton";
-import { PostMenu } from "./PostMenu";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
 
@@ -52,7 +51,6 @@ export function PostCard({ post }: { post: Post }) {
           </View>
         </Pressable>
         {stranger ? <FollowButton person={post.author} /> : null}
-        <PostMenu handle={handle} />
       </View>
       {post.body ? <Text className="text-lead">{post.body}</Text> : null}
       {post.preview ? <PostSubject subject={post.subject} preview={post.preview} spark={spark} /> : null}
