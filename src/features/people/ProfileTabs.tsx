@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { View } from "react-native";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
-import { GlassList } from "@/components/layout/GlassList";
+import { Glass } from "@/components/layout/Glass";
 import { BasketRow } from "@/components/market/BasketRow";
 import { PostCard } from "@/components/social/PostCard";
 import { Text } from "@/components/ui/Text";
@@ -10,40 +10,32 @@ import type { Post } from "@/types/social";
 
 const TABS = ["Posts", "Created", "Holding"] as const;
 type Tab = (typeof TABS)[number];
+const EMPTY: Record<Tab, string> = { Posts: "No posts yet.", Created: "No baskets created yet.", Holding: "Not holding any baskets yet." };
 
 type ProfileTabsProps = { posts: Post[]; created: Basket[]; held: Basket[] };
 
-function Empty({ children }: { children: string }) {
-  return <Text className="py-8 text-center text-ink-2">{children}</Text>;
-}
-
-function BasketList({ baskets, empty }: { baskets: Basket[]; empty: string }) {
-  if (!baskets.length) return <Empty>{empty}</Empty>;
-  return (
-    <GlassList>
-      {baskets.map((b) => (
-        <BasketRow key={b.id} basket={b} />
-      ))}
-    </GlassList>
-  );
-}
-
-// Posts, baskets they created and baskets they hold, switched by pills under the profile header.
+// One panel: the tab pills on top, the chosen list below, rows split by hairlines.
 export function ProfileTabs({ posts, created, held }: ProfileTabsProps) {
   const [tab, setTab] = useState<Tab>("Posts");
+  const rows =
+    tab === "Posts"
+      ? posts.map((p) => <PostCard key={p.id} post={p} bare />)
+      : (tab === "Created" ? created : held).map((b) => <BasketRow key={b.id} basket={b} />);
   return (
-    <View className="gap-3 px-4">
-      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} />
-      {tab === "Posts" ? (
-        <View className="gap-3">
-          {posts.map((p) => (
-            <PostCard key={p.id} post={p} />
-          ))}
-          {posts.length ? null : <Empty>No posts yet.</Empty>}
-        </View>
-      ) : null}
-      {tab === "Created" ? <BasketList baskets={created} empty="No baskets created yet." /> : null}
-      {tab === "Holding" ? <BasketList baskets={held} empty="Not holding any baskets yet." /> : null}
-    </View>
+    <Glass className="mx-4">
+      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} className="m-1.5 border-0" />
+      <View className="border-t border-glass-line">
+        {rows.length ? (
+          rows.map((row, i) => (
+            <Fragment key={i}>
+              {i > 0 ? <View className="h-px bg-line" /> : null}
+              {row}
+            </Fragment>
+          ))
+        ) : (
+          <Text className="py-8 text-center text-ink-2">{EMPTY[tab]}</Text>
+        )}
+      </View>
+    </Glass>
   );
 }
