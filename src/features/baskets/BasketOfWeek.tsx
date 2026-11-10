@@ -43,10 +43,10 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
           <Text className="text-control text-ink-2">{basket.description}</Text>
         </View>
 
-        <View className="flex-row items-center justify-between gap-3">
-          <FriendsHolding friends={friendsHolding(basket.id)} className="min-w-0 flex-1" />
-          <Button onPress={() => router.push({ pathname: "/buy/[id]", params: { id: basket.id } })}>Buy</Button>
-        </View>
+        <FriendsHolding friends={friendsHolding(basket.id)} />
+        <Button icon="plus" className="w-full" onPress={() => router.push({ pathname: "/buy/[id]", params: { id: basket.id } })}>
+          {`Buy ${basket.name}`}
+        </Button>
       </View>
     </Pressable>
   );
