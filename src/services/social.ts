@@ -73,6 +73,11 @@ export function friendsHolding(basketId: string) {
   return FRIENDS_HOLDING[basketId] ?? [];
 }
 
+// Baskets a person holds, from the same dummy social graph as friendsHolding.
+export function listBasketIdsHeldBy(handle: string): string[] {
+  return Object.keys(FRIENDS_HOLDING).filter((id) => FRIENDS_HOLDING[id]?.some((p) => p.handle === handle));
+}
+
 // Recent posts from people you follow (not your own), for the Home strip.
 export function listFriendMoves(limit = 3): Post[] {
   const me = getCurrentUser().handle;

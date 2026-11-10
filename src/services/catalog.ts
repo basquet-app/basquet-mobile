@@ -14,6 +14,10 @@ export function getBasket(id: string): Basket | undefined {
   return BASKETS.find((b) => b.id === id);
 }
 
+export function listBasketsBy(handle: string): Basket[] {
+  return BASKETS.filter((b) => b.curator.handle === handle);
+}
+
 export function getBasketByName(name: string): Basket | undefined {
   return BASKETS.find((b) => b.name === name);
 }
