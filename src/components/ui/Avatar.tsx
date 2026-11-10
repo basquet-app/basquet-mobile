@@ -12,7 +12,6 @@ const SIZES = {
   lg: { box: "size-10", text: "text-lead" },
   xl: { box: "size-16", text: "text-section" },
   "2xl": { box: "size-19", text: "text-title" },
-  "3xl": { box: "size-24", text: "text-heading" },
 };
 
 type AvatarProps = {

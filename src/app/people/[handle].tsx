@@ -19,7 +19,15 @@ export default function PersonScreen() {
   const followers = 40 + (hashString(handle) % 900);
   return (
     <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} />}>
-      <ProfileCard person={person} followers={followers} rank={getMyRank(handle)} held={held.length} />
+      <ProfileCard
+        person={person}
+        rank={getMyRank(handle)}
+        stats={[
+          { label: "followers", value: followers },
+          { label: "created", value: created.length },
+          { label: "holding", value: held.length },
+        ]}
+      />
       <ProfileTabs posts={listPostsBy(handle)} created={created} held={held} />
     </Screen>
   );

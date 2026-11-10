@@ -8,7 +8,8 @@ import { Text } from "@/components/ui/Text";
 import type { Basket } from "@/types/basket";
 import type { Post } from "@/types/social";
 
-type Tab = "Posts" | "Created" | "Holding";
+const TABS = ["Posts", "Created", "Holding"] as const;
+type Tab = (typeof TABS)[number];
 
 type ProfileTabsProps = { posts: Post[]; created: Basket[]; held: Basket[] };
 
@@ -30,11 +31,9 @@ function BasketList({ baskets, empty }: { baskets: Basket[]; empty: string }) {
 // Posts, baskets they created and baskets they hold, switched by pills under the profile header.
 export function ProfileTabs({ posts, created, held }: ProfileTabsProps) {
   const [tab, setTab] = useState<Tab>("Posts");
-  const counts: Record<Tab, number> = { Posts: posts.length, Created: created.length, Holding: held.length };
-  const options = (Object.keys(counts) as Tab[]).map((value) => ({ value, label: `${value} ${counts[value]}` }));
   return (
     <View className="gap-3 px-4">
-      <SegmentedControl block options={options} value={tab} onChange={(v) => setTab(v as Tab)} />
+      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as Tab)} />
       {tab === "Posts" ? (
         <View className="gap-3">
           {posts.map((p) => (

@@ -1,46 +1,50 @@
+import { Fragment } from "react";
 import { View } from "react-native";
+import { Glass } from "@/components/layout/Glass";
 import { FollowButton } from "@/components/social/FollowButton";
 import { Avatar } from "@/components/ui/Avatar";
-import { StyledImage } from "@/components/ui/StyledImage";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { formatPct } from "@/lib/format";
 import { atHandle } from "@/lib/identity";
-import { avatarFor } from "@/services/media";
 import type { Person } from "@/types/person";
 import type { Leader } from "@/types/social";
-import { ProfileStat, type ProfileStatData } from "./ProfileStat";
+import { ProfileStat } from "./ProfileStat";
 
-type ProfileCardProps = { person: Person; followers: number; rank?: Leader; held: number };
+type ProfileCardProps = { person: Person; rank?: Leader; stats: { label: string; value: number }[] };
 
-// Photo-led hero: stats flank the portrait, over a blurred wash of the same photo.
-export function ProfileCard({ person, followers, rank, held }: ProfileCardProps) {
-  const photo = avatarFor(person.name);
-  const right: ProfileStatData = rank
-    ? { label: "return", value: formatPct(rank.returnPct), tone: "up" }
-    : { label: "holding", value: held.toLocaleString("en-US") };
+// Photo beside the name and chips, inset stats, then Follow across the bottom.
+export function ProfileCard({ person, rank, stats }: ProfileCardProps) {
   return (
-    <View className="mx-4 overflow-hidden rounded-lg border border-glass-line bg-surface">
-      {photo ? <StyledImage source={photo} blurRadius={50} contentFit="cover" className="absolute inset-0 opacity-30" /> : null}
-      <View className="items-center gap-4 p-5">
-        <View className="w-full flex-row items-center">
-          <ProfileStat label="followers" value={followers.toLocaleString("en-US")} />
-          <View className="rounded-full border border-glass-3 p-1">
-            <Avatar name={person.name} size="3xl" />
+    <Glass className="mx-4 gap-4 p-5">
+      <View className="flex-row items-center gap-4">
+        <Avatar name={person.name} size="2xl" />
+        <View className="min-w-0 flex-1 gap-2">
+          <View>
+            <Text numberOfLines={1} className="text-title font-semibold">
+              {person.name}
+            </Text>
+            <Text numberOfLines={1} className="text-control text-ink-2">
+              {atHandle(person.handle)}
+            </Text>
           </View>
-          <ProfileStat {...right} />
+          {rank ? (
+            <View className="flex-row gap-2">
+              <Tag tone="up" icon="trophy">{`#${rank.rank}`}</Tag>
+              <Tag tone="up">{formatPct(rank.returnPct)}</Tag>
+            </View>
+          ) : null}
         </View>
-        <View className="items-center gap-1.5">
-          <Text numberOfLines={1} className="text-heading font-semibold">
-            {person.name}
-          </Text>
-          <View className="flex-row items-center gap-2">
-            <Tag>{atHandle(person.handle)}</Tag>
-            {rank ? <Tag tone="up" icon="trophy">{`#${rank.rank}`}</Tag> : null}
-          </View>
-        </View>
-        <FollowButton person={person} size="md" className="w-full" />
       </View>
-    </View>
+      <View className="flex-row items-center rounded-sm bg-glass-2">
+        {stats.map((s, i) => (
+          <Fragment key={s.label}>
+            {i > 0 ? <View className="h-7 w-px bg-glass-3" /> : null}
+            <ProfileStat label={s.label} value={s.value.toLocaleString("en-US")} />
+          </Fragment>
+        ))}
+      </View>
+      <FollowButton person={person} size="md" className="w-full" />
+    </Glass>
   );
 }
