@@ -27,20 +27,18 @@ export default function PersonScreen() {
   return (
     <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} />}>
       <View className="gap-5 px-4">
-        <View className="gap-4">
-          <View className="flex-row items-center gap-3">
-            <Avatar name={person.name} size="xl" />
-            <View className="min-w-0 flex-1 gap-0.5">
-              <Text numberOfLines={1} className="text-title font-semibold">
-                {person.name}
-              </Text>
-              <Text numberOfLines={1} className="text-control text-ink-2">
-                {atHandle(person.handle)}
-              </Text>
-            </View>
-            <FollowButton person={person} size="sm" />
+        <View className="flex-row items-center gap-3">
+          <Avatar name={person.name} size="xl" />
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text numberOfLines={1} className="text-title font-semibold">
+              {person.name}
+            </Text>
+            <Text numberOfLines={1} className="text-control text-ink-2">
+              {atHandle(person.handle)}
+            </Text>
+            {rank ? <ProfileRank leader={rank} className="mt-1.5" /> : null}
           </View>
-          {rank ? <ProfileRank leader={rank} /> : null}
+          <FollowButton person={person} size="sm" />
         </View>
         <ProfileStats
           stats={[
