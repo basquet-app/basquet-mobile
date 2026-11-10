@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { direction, formatPct } from "@/lib/format";
 import { Text } from "./Text";
 
-const SIZES = { sm: "text-small", md: "text-body", lg: "text-section" };
+const SIZES = { sm: "text-small", md: "text-body", lg: "text-section", xl: "text-display" };
 const ARROWS = { up: "↑", down: "↓", flat: "–" };
 const COLORS = { up: "text-up", down: "text-down", flat: "text-ink-2" };
 
