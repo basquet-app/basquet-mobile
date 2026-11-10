@@ -1,23 +1,23 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { AllocationDonut } from "@/components/charts/AllocationDonut";
 import { Glass } from "@/components/layout/Glass";
 import { Section } from "@/components/layout/Section";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Text } from "@/components/ui/Text";
-import { STOCK_FILL } from "@/constants/stock-colors";
-import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { colorAt } from "@/lib/stock-color";
 import type { AllocationItem } from "@/types/stock";
+import { ExposureLegendRow } from "./ExposureLegendRow";
+import { MoreBadge } from "./MoreBadge";
 
-// By stock: section heading, then a compact glass card — donut beside a synced legend.
+const OTHER = "Other";
+
 export function ExposurePanel({ items, stockCount }: { items: AllocationItem[]; stockCount: number }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const rest = stockCount - items.filter((it) => it.label !== "Other").length;
-  const focus = items.find((it) => it.label === selected);
-  const focusIndex = focus ? items.indexOf(focus) : -1;
-  const other = focus?.label === "Other";
+  const rest = stockCount - items.filter((it) => it.label !== OTHER).length;
+  const focusIndex = items.findIndex((it) => it.label === selected);
+  const focus = items[focusIndex];
 
   const select = (label: string | null) => {
     tap();
@@ -25,58 +25,39 @@ export function ExposurePanel({ items, stockCount }: { items: AllocationItem[]; 
   };
 
   return (
-    <Section title="By stock" meta={`${stockCount} stocks`}>
-      <Glass className="mx-4 p-4">
-        <View className="flex-row items-center gap-4">
-          <AllocationDonut items={items} selected={selected} onSelect={select}>
-            {focus ? (
-              <View className="items-center gap-0.5">
-                {other ? (
-                  <View className="size-7 items-center justify-center rounded-full bg-glass-3">
-                    <Text className="text-caption font-semibold text-ink-2">+{rest}</Text>
-                  </View>
-                ) : (
-                  <StockIcon ticker={focus.label} color={colorAt(focusIndex, focus.color)} size={28} />
-                )}
-                <Text className="text-title font-semibold tabular-nums">{focus.weight}%</Text>
-              </View>
-            ) : (
-              <View className="items-center">
-                <Text className="text-heading font-semibold tabular-nums">{stockCount}</Text>
-                <Text className="text-caption text-ink-2">stocks</Text>
-              </View>
-            )}
-          </AllocationDonut>
+    <Section title="By stock">
+      <Glass className="mx-4 flex-row items-center gap-3 py-3 pl-4 pr-2">
+        <AllocationDonut items={items} selected={selected} onSelect={select}>
+          {focus ? (
+            <View className="items-center gap-1">
+              {focus.label === OTHER ? (
+                <MoreBadge count={rest} size="md" />
+              ) : (
+                <StockIcon ticker={focus.label} color={colorAt(focusIndex, focus.color)} size={28} />
+              )}
+              <Text className="text-title font-semibold tabular-nums">{focus.weight}%</Text>
+            </View>
+          ) : (
+            <View className="items-center">
+              <Text className="text-heading font-semibold tabular-nums">{stockCount}</Text>
+              <Text className="text-caption text-ink-2">stocks</Text>
+            </View>
+          )}
+        </AllocationDonut>
 
-          <View className="min-w-0 flex-1">
-            {items.map((it, i) => {
-              const isOther = it.label === "Other";
-              const active = selected === it.label;
-              const mute = selected != null && !active;
-              return (
-                <Pressable
-                  key={it.label}
-                  onPress={() => select(active ? null : it.label)}
-                  className={cn("flex-row items-center gap-2 rounded-md py-1.5 pr-1 active:opacity-80", active && "bg-glass-2")}
-                >
-                  <View className={cn("h-3.5 w-1 rounded-full", STOCK_FILL[colorAt(i, it.color)], mute && "opacity-35")} />
-                  {isOther ? (
-                    <View className={cn("size-5 items-center justify-center rounded-full bg-glass-3", mute && "opacity-45")}>
-                      <Text className="text-micro font-semibold text-ink-2">+{rest}</Text>
-                    </View>
-                  ) : (
-                    <View className={cn(mute && "opacity-45")}>
-                      <StockIcon ticker={it.label} color={colorAt(i, it.color)} size={20} />
-                    </View>
-                  )}
-                  <Text numberOfLines={1} className={cn("min-w-0 flex-1 text-small font-semibold tracking-ticker", mute ? "text-ink-3" : "text-ink")}>
-                    {isOther ? `${rest} more` : it.label}
-                  </Text>
-                  <Text className={cn("text-small tabular-nums", mute ? "text-ink-3" : "text-ink-2")}>{it.weight}%</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+        <View className="min-w-0 flex-1">
+          {items.map((it, i) => (
+            <ExposureLegendRow
+              key={it.label}
+              label={it.label}
+              weight={it.weight}
+              color={colorAt(i, it.color)}
+              rest={it.label === OTHER ? rest : undefined}
+              active={selected === it.label}
+              muted={selected != null && selected !== it.label}
+              onPress={() => select(selected === it.label ? null : it.label)}
+            />
+          ))}
         </View>
       </Glass>
     </Section>
