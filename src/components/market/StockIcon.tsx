@@ -7,7 +7,7 @@ import { stockColor } from "@/lib/stock-color";
 import { logoFor } from "@/services/media";
 import type { StockColor } from "@/types/stock";
 
-const SIZES = { 20: "size-5", 24: "size-6", 28: "size-7", 32: "size-8", 36: "size-9", 40: "size-10", 44: "size-11", 48: "size-12" };
+const SIZES = { 20: "size-5", 24: "size-6", 28: "size-7", 32: "size-8", 36: "size-9", 40: "size-10", 44: "size-11" };
 
 export type StockIconSize = keyof typeof SIZES;
 
