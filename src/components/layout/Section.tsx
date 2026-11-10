@@ -28,9 +28,9 @@ export function Section({ title, action, meta, children, className }: SectionPro
                 accessibilityLabel={action.label}
                 onPress={action.onPress}
                 hitSlop={6}
-                className="size-9 items-center justify-center self-center rounded-full border border-glass-line bg-glass-2 active:bg-glass-3"
+                className="-my-1.5 size-8 items-center justify-center self-center rounded-full border border-glass-line bg-glass-2 active:bg-glass-3"
               >
-                <Icon name={action.icon} size={18} className="text-lime" />
+                <Icon name={action.icon} size={16} className="text-lime" />
               </Pressable>
             ) : (
               <Pressable onPress={action.onPress} hitSlop={10}>
