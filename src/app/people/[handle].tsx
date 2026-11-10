@@ -43,7 +43,7 @@ export default function PersonScreen() {
             { label: "Posts", value: posts.length },
           ]}
         />
-        <FollowButton person={person} size="lg" className="w-full" />
+        <FollowButton person={person} size="md" className="w-full" />
       </View>
 
       <ProfileTabs posts={posts} created={baskets} held={held} />
