@@ -10,11 +10,11 @@ import type { AllocationItem } from "@/types/stock";
 const SIZE = 132;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
-const R = 56;
-const TRACK = 14;
-const GAP_PX = 3;
+const R = 59;
+const TRACK = 8;
+const GAP_PX = 4;
 const C = 2 * Math.PI * R;
-const INNER = R - TRACK / 2 - 2;
+const INNER = R - 16; // generous band so the thin ring stays easy to tap
 const OUTER = SIZE / 2;
 
 type Arc = {
