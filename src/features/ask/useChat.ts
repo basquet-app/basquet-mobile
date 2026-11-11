@@ -1,20 +1,33 @@
 import { useState } from "react";
-import { ASK_HISTORY, dummyReply, type AskMessage } from "@/data/ask";
-import { simulateRequest } from "@/lib/simulate";
+import { errorStatus } from "@/api/optional";
+import { askQuestion } from "@/services/ask";
+import type { AskMessage } from "@/types/ask";
 
-// Local chat state with a fake model reply until Ask is wired to the API.
+// Ask isn't set up (503) or not deployed yet (404): say so plainly instead of an error.
+const UNAVAILABLE = [404, 503];
+
+const note = (text: string): AskMessage => ({ id: `a-${Date.now()}`, role: "assistant", paragraphs: [text] });
+
+// The open conversation with Ask; each question sends the whole chat so follow-ups make sense.
 export function useChat() {
-  const [messages, setMessages] = useState<AskMessage[]>(ASK_HISTORY);
+  const [messages, setMessages] = useState<AskMessage[]>([]);
   const [thinking, setThinking] = useState(false);
 
   async function send(text: string) {
     const question = text.trim();
     if (!question || thinking) return;
-    setMessages((m) => [...m, { id: `u-${Date.now()}`, role: "user", paragraphs: [question] }]);
+    const next = [...messages, { id: `u-${Date.now()}`, role: "user" as const, paragraphs: [question] }];
+    setMessages(next);
     setThinking(true);
-    await simulateRequest(900);
-    setMessages((m) => [...m, dummyReply(question)]);
-    setThinking(false);
+    try {
+      const reply = await askQuestion(next);
+      setMessages((m) => [...m, reply]);
+    } catch (error) {
+      const unavailable = UNAVAILABLE.includes(errorStatus(error) ?? 0);
+      setMessages((m) => [...m, note(unavailable ? "Ask isn’t available right now. Try again later." : "Couldn’t reach Ask. Check your connection and try again.")]);
+    } finally {
+      setThinking(false);
+    }
   }
 
   return { messages, thinking, send, reset: () => setMessages([]) };

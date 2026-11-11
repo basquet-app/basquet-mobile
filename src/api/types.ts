@@ -81,3 +81,5 @@ export type ActivityDto = {
   href: string | null;
   createdAt: string;
 };
+
+export type AskReplyDto = { takeaway: string; points: string[]; paragraphs: string[]; compare?: [string, string]; plan?: { basketId: string; amount: number; cadence: "weekly" | "monthly" } };

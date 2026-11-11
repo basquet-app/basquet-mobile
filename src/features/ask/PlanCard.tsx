@@ -1,33 +1,40 @@
 import { useState } from "react";
 import { Alert, View } from "react-native";
+import { DetailRows } from "@/components/dialogs/DetailRows";
 import { Spheres } from "@/components/market/Spheres";
+import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
+import { GasFree } from "@/components/ui/GasFree";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
-import type { AskPlan } from "@/data/ask";
 import { formatUsdShort } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { useBasket } from "@/services/catalog";
-import { DetailRows } from "@/components/dialogs/DetailRows";
-import { GasFree } from "@/components/ui/GasFree";
+import { useStartRecurring } from "@/services/orders";
+import type { AskPlan } from "@/types/ask";
 
-// A recurring buy Ask drafted because you asked; confirm it with a native alert, then pause or resume.
+const CADENCE = { weekly: "every week", monthly: "every month" };
+
+// A recurring buy Ask drafted because you asked; confirm it with a native alert and it's set up for real.
 export function PlanCard({ plan }: { plan: AskPlan }) {
-  const [state, setState] = useState<"draft" | "live" | "paused">("draft");
+  const toast = useToast();
+  const [started, setStarted] = useState(false);
   const basket = useBasket(plan.basketId);
+  const startRecurring = useStartRecurring();
   if (!basket) return null;
-  const title = `${formatUsdShort(plan.amount)} ${plan.cadence}`;
+  const title = `${formatUsdShort(plan.amount)} ${CADENCE[plan.cadence]}`;
 
+  const start = () =>
+    startRecurring(plan)
+      .then(() => {
+        success();
+        setStarted(true);
+      })
+      .catch((e: Error) => toast({ kind: "err", title: "Couldn’t start the plan", description: e.message }));
   const review = () =>
-    Alert.alert(`Start ${title}?`, `Into ${basket.name}, first buy ${plan.firstBuy}. Paid from your balance, gas-free.`, [
+    Alert.alert(`Start ${title}?`, `Into ${basket.name}. Paid from your balance, gas-free. Pause or cancel any time in Portfolio.`, [
       { text: "Cancel", style: "cancel" },
-      {
-        text: "Start plan",
-        onPress: () => {
-          success();
-          setState("live");
-        },
-      },
+      { text: "Start plan", onPress: start },
     ]);
 
   return (
@@ -39,25 +46,18 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
           <Text className="text-small text-ink-2">into {basket.name}</Text>
         </View>
       </View>
-      {state === "draft" ? (
+      {started ? (
+        <View className="flex-row items-center gap-2">
+          <Icon name="check" size={16} className="text-up" strokeWidth={2} />
+          <Text className="text-small font-semibold text-up">Started. Manage it in Portfolio.</Text>
+        </View>
+      ) : (
         <>
-          <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "First buy", value: plan.firstBuy }, { label: "Pays from", value: "Basquet balance" }, { label: "Network fee", value: <GasFree /> }]} />
+          <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "How often", value: CADENCE[plan.cadence] }, { label: "Pays from", value: "Basquet balance" }, { label: "Network fee", value: <GasFree /> }]} />
           <Button size="sm" onPress={review} className="self-start">
             Review plan
           </Button>
         </>
-      ) : (
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
-            {state === "live" ? <Icon name="check" size={16} className="text-up" strokeWidth={2} /> : null}
-            <Text className={state === "live" ? "text-small font-semibold text-up" : "text-small font-semibold text-ink-2"}>
-              {state === "live" ? `Started. First buy ${plan.firstBuy}.` : "Paused."}
-            </Text>
-          </View>
-          <Button size="sm" variant="secondary" onPress={() => setState(state === "live" ? "paused" : "live")}>
-            {state === "live" ? "Pause" : "Resume"}
-          </Button>
-        </View>
       )}
     </View>
   );
