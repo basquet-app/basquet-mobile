@@ -11,7 +11,6 @@ import { cn } from "@/lib/cn";
 import { formatPct, formatUsd } from "@/lib/format";
 import { tap } from "@/lib/haptics";
 import { useHeldValue } from "@/services/portfolio";
-import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
 
@@ -62,7 +61,7 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
         </View>
       ) : null}
       <View className="flex-row items-center justify-between gap-3">
-        <FriendsHolding friends={friendsHolding(basket.id)} className="min-w-0 flex-1" />
+        <FriendsHolding basketId={basket.id} className="min-w-0 flex-1" />
         <HolderCount count={basket.holders} />
       </View>
       <Sparkline values={basket.spark} className="h-10 w-full" />

@@ -3,11 +3,12 @@ import { Spheres } from "@/components/market/Spheres";
 import { Avatar } from "@/components/ui/Avatar";
 import { Tag } from "@/components/ui/Tag";
 import { HolderCount } from "@/components/market/HolderCount";
+import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
 import type { Basket } from "@/types/basket";
 
-// Figma basket header: every logo with its tags, name, idea, and who made it.
+// Figma basket header: every logo with its tags, name, idea, who made it, and friends who hold it.
 export function BasketHero({ basket }: { basket: Basket }) {
   return (
     <View className="gap-3 px-4">
@@ -27,6 +28,7 @@ export function BasketHero({ basket }: { basket: Basket }) {
         <Avatar name={basket.curator.name} size="sm" />
         <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
       </View>
+      <FriendsHolding basketId={basket.id} />
     </View>
   );
 }

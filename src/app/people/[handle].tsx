@@ -5,15 +5,17 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { ProfileCard } from "@/features/people/ProfileCard";
 import { ProfileTabs } from "@/features/people/ProfileTabs";
 import { basketsBy, useBaskets } from "@/services/catalog";
+import { useHoldings } from "@/services/holders";
 import { useCurrentUser } from "@/services/session";
 import { useProfile, useUserPosts } from "@/services/social";
 
-// Someone's profile: one card for who they are, then tabs for their posts and the baskets they made.
+// Someone's profile: one card for who they are, then tabs for their posts, the baskets they made and the ones they hold.
 export default function PersonScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const profile = useProfile(handle);
   const posts = useUserPosts(handle);
   const created = basketsBy(useBaskets(), handle);
+  const held = useHoldings(handle);
   const me = useCurrentUser();
   if (!profile) return null;
   const { person } = profile;
@@ -27,8 +29,7 @@ export default function PersonScreen() {
           { label: "created", value: created.length },
         ]}
       />
-      {/* What someone holds isn't public in the API, so Holding stays empty. */}
-      <ProfileTabs posts={posts} created={created} held={[]} mine={handle === me.handle} first={person.name.split(" ")[0] ?? person.name} />
+      <ProfileTabs posts={posts} created={created} held={held} mine={handle === me.handle} first={person.name.split(" ")[0] ?? person.name} />
     </Screen>
   );
 }

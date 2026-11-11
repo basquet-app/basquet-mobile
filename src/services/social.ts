@@ -2,12 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { toPost } from "@/api/mappers";
 import type { PageDto, PostDto, ProfileDto } from "@/api/types";
-import type { Person } from "@/types/person";
 import type { Post } from "@/types/social";
 import { useCurrentUser } from "./session";
 
 const NO_POSTS: Post[] = [];
-const NO_PEOPLE: Person[] = [];
 
 const posts = (path: string) => async () => (await api<PageDto<PostDto>>(path)).posts.map(toPost);
 
@@ -44,7 +42,3 @@ export function useShareTrade() {
     await client.invalidateQueries({ queryKey: ["posts"] });
   };
 }
-
-// No endpoint yet for which friends hold a basket or who holds it, so these lines stay hidden.
-export const friendsHolding = (_basketId: string): Person[] => NO_PEOPLE;
-export const listHolders = (_basketId: string): Person[] => NO_PEOPLE;

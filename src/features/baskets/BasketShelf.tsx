@@ -9,7 +9,6 @@ import { Delta } from "@/components/ui/Delta";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { SWING_TONE } from "@/constants/swing";
-import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 
 type BasketShelfProps = { title: string; baskets: Basket[]; onSeeAll: () => void };
@@ -26,7 +25,7 @@ function ShelfCard({ basket, className }: { basket: Basket; className?: string }
           <Text numberOfLines={2} className="text-small text-ink-2">
             {basket.description}
           </Text>
-          <FriendsHolding friends={friendsHolding(basket.id)} />
+          <FriendsHolding basketId={basket.id} />
           <View className="flex-row items-center justify-between">
             <Text className="text-small text-ink-3">{basket.allocation.length} stocks</Text>
             {basket.swing ? <Tag tone={SWING_TONE[basket.swing]}>{`${basket.swing} swing`}</Tag> : null}

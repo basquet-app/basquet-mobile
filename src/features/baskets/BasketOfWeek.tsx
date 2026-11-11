@@ -8,7 +8,6 @@ import { Tag } from "@/components/ui/Tag";
 import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
-import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { WeekArt } from "./WeekArt";
 
@@ -43,7 +42,7 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
           <Text className="text-control text-ink-2">{basket.description}</Text>
         </View>
 
-        <FriendsHolding friends={friendsHolding(basket.id)} />
+        <FriendsHolding basketId={basket.id} />
         <Button icon="plus" className="w-full" onPress={() => router.push({ pathname: "/buy/[id]", params: { id: basket.id } })}>
           {`Buy ${basket.name}`}
         </Button>

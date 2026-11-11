@@ -2,12 +2,13 @@ import { View } from "react-native";
 import { Avatar } from "@/components/ui/Avatar";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import type { Person } from "@/types/person";
+import { useFriendsHolding } from "@/services/holders";
 
 const SHOWN = 3;
 
 // Stacked faces and "Leo and 2 friends hold this"; renders nothing when no friend holds the basket.
-export function FriendsHolding({ friends, className, textClassName = "text-ink-2" }: { friends: Person[]; className?: string; textClassName?: string }) {
+export function FriendsHolding({ basketId, className, textClassName = "text-ink-2" }: { basketId: string; className?: string; textClassName?: string }) {
+  const friends = useFriendsHolding(basketId);
   if (!friends.length) return null;
   const first = friends[0].name.split(" ")[0];
   const others = friends.length - 1;

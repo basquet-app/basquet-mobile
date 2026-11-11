@@ -20,7 +20,7 @@ export function usePlaceOrder() {
       await wait(POLL_MS);
       ({ order } = await api<{ order: OrderDto }>(`/orders/${order.id}`));
     }
-    for (const key of ["portfolio", "me", "portfolio-history", "notifications"]) client.invalidateQueries({ queryKey: [key] });
+    for (const key of ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings"]) client.invalidateQueries({ queryKey: [key] });
     return order;
   };
 }
