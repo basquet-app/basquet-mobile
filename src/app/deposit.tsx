@@ -1,4 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Dock } from "@/components/layout/Dock";
@@ -12,15 +14,17 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Button } from "@/components/ui/Button";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
+import { onrampUrl } from "@/services/onramp";
 import { useDevDeposit } from "@/services/orders";
 
 const MIN_DEPOSIT = 5;
 
-// Figma Add funds: amount and method with the action docked, then added or declined.
-// No on-ramp yet: this credits test USDC through the backend's dev funding, which production refuses.
+// Figma Add funds: amount and method with the action docked, then added, on the way, or declined.
+// Pays through Coinbase Onramp in an in-app browser; without on-ramp keys it credits test USDC through dev funding (refused in production).
 export default function DepositSheet() {
   const router = useRouter();
-  const [step, setStep] = useState<"amount" | "paying" | "done" | "failed">("amount");
+  const [step, setStep] = useState<"amount" | "paying" | "done" | "sent" | "failed">("amount");
+  const client = useQueryClient();
   const [amount, setAmount] = useState("100");
   const [methodId, setMethodId] = useState<PaymentMethodId>("apple-pay");
   const method = PAYMENT_METHODS.find((m) => m.id === methodId) ?? PAYMENT_METHODS[0];
@@ -31,8 +35,15 @@ export default function DepositSheet() {
   async function pay() {
     setStep("paying");
     try {
-      await deposit(value);
-      setStep("done");
+      const url = await onrampUrl(value);
+      if (!url) {
+        await deposit(value);
+        return setStep("done");
+      }
+      await WebBrowser.openBrowserAsync(url);
+      client.invalidateQueries({ queryKey: ["portfolio"] });
+      client.invalidateQueries({ queryKey: ["me"] });
+      setStep("sent");
     } catch (e) {
       setReason(e instanceof Error ? e.message : undefined);
       setStep("failed");
@@ -47,6 +58,16 @@ export default function DepositSheet() {
         title={`${formatUsd(value)} added`}
         description="It’s ready to buy any basket."
         details={[{ label: "Paid with", value: method.title }, { label: "Fee", value: "$0.00" }]}
+        actions={<Button size="lg" onPress={() => router.back()}>Done</Button>}
+      />
+    );
+  if (step === "sent")
+    return (
+      <StatusView
+        kind="info"
+        icon="arrow-down-left"
+        title="Funds on the way"
+        description="If you finished paying with Coinbase, your USDC shows in your balance within a few minutes."
         actions={<Button size="lg" onPress={() => router.back()}>Done</Button>}
       />
     );
