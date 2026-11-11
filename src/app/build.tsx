@@ -5,41 +5,49 @@ import { AllocationBar } from "@/components/charts/AllocationBar";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { Glass } from "@/components/layout/Glass";
-import { GlassList } from "@/components/layout/GlassList";
-import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
-import { Switch } from "@/components/ui/Switch";
 import { Text } from "@/components/ui/Text";
-import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, weightPct } from "@/features/builder/draft";
+import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, seedDraft, toWeights } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
 import { WeightStep } from "@/features/builder/WeightStep";
-import { simulateRequest } from "@/lib/simulate";
-import { getBuilderSeed } from "@/services/builder";
+import { errorStatus } from "@/api/optional";
+import { success } from "@/lib/haptics";
+import { stockPool, useCreateBasket } from "@/services/builder";
+import { useStocks } from "@/services/catalog";
 import type { Stock } from "@/types/stock";
 
-// Figma New basket: name, how it splits, each stock with its weight, add more, public or not; Create is docked.
+// Figma New basket: name, idea, how it splits, each stock with its weight, add more; Create is docked and opens the new basket.
 export default function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
-  const seed = getBuilderSeed();
-  const [name, setName] = useState("AI Picks & Shovels");
-  const [items, setItems] = useState(seed.items);
-  const [isPublic, setPublic] = useState(true);
+  const stocks = useStocks();
+  const create = useCreateBasket();
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [items, setItems] = useState(() => seedDraft(stockPool(stocks, [])));
   const [picking, setPicking] = useState(false);
   const [creating, setCreating] = useState(false);
   const picked = items.map((i) => i.label);
-  const split = items.map((it) => ({ ...it, weight: weightPct(items, it) }));
+  const weights = toWeights(items);
+  const split = items.map((it, i) => ({ ...it, weight: weights[i].weight }));
 
   const toggle = (stock: Stock) => setItems(picked.includes(stock.ticker) ? removeFromDraft(items, stock.ticker) : addToDraft(items, stock));
-  async function create() {
+  async function save() {
     setCreating(true);
-    await simulateRequest();
-    toast({ kind: "ok", title: `${name} is live`, description: isPublic ? "Anyone can find and copy it." : "Only you can see it." });
-    router.back();
+    try {
+      const basket = await create({ name: name.trim(), description: description.trim(), weights });
+      success();
+      toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find and copy it." });
+      router.replace(`/basket/${basket.id}`);
+    } catch (e) {
+      const description = errorStatus(e) === 404 ? "Building baskets isn’t available yet." : e instanceof Error ? e.message : undefined;
+      toast({ kind: "err", title: "Couldn’t create the basket", description });
+      setCreating(false);
+    }
   }
 
   return (
@@ -47,14 +55,15 @@ export default function BuildScreen() {
       header={<AppBar left={<BackButton />} title="New basket" />}
       footer={
         <Dock>
-          <Button size="lg" disabled={items.length < 2 || !name.trim()} loading={creating} onPress={create}>
+          <Button size="lg" disabled={items.length < 2 || !name.trim()} loading={creating} onPress={save}>
             Create basket
           </Button>
         </Dock>
       }
     >
       <View className="gap-4 px-4">
-        <TextField label="Name" value={name} onChangeText={setName} />
+        <TextField label="Name" placeholder="Name your basket" value={name} onChangeText={setName} maxLength={40} />
+        <TextField label="Idea" placeholder="One line on what it holds (optional)" value={description} onChangeText={setDescription} maxLength={140} />
         <Glass className="gap-4 p-5">
           <View className="flex-row items-center justify-between">
             <Text className="text-section font-semibold">{items.length} stocks</Text>
@@ -66,10 +75,7 @@ export default function BuildScreen() {
         <Button variant="tertiary" icon={picking ? "check" : "plus"} onPress={() => setPicking(!picking)}>
           {picking ? "Done adding" : "Add a stock"}
         </Button>
-        {picking ? <PickStep pool={seed.pool} picked={picked} full={items.length >= MAX_STOCKS} onToggle={toggle} /> : null}
-        <GlassList>
-          <GlassRow icon="globe" title="Public" detail="Anyone can see and copy it" end={<Switch label="Public basket" checked={isPublic} onChange={setPublic} />} />
-        </GlassList>
+        {picking ? <PickStep pool={stockPool(stocks, picked)} picked={picked} full={items.length >= MAX_STOCKS} onToggle={toggle} /> : null}
       </View>
     </Screen>
   );

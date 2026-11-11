@@ -1,22 +1,34 @@
-import { allocation } from "@/data/baskets";
-import { CHIP_RESULTS, SEARCH_TAGS, STOCKS } from "@/data/stocks";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { toBasket } from "@/api/mappers";
+import type { BasketDto } from "@/api/types";
 import type { Stock, StockColor } from "@/types/stock";
 
-// Build a basket still runs on local data: the backend has no endpoint to save a basket yet.
+export type NewBasket = { name: string; description?: string; weights: { ticker: string; weight: number }[] };
 
-// Every stock for the basket picker, with the given tickers first.
-export function listStockPool(first: string[]): Stock[] {
-  const order = [...first, ...Object.keys(STOCKS).filter((t) => !first.includes(t))];
-  return order.flatMap((ticker, i) => (STOCKS[ticker] ? [{ ...STOCKS[ticker], color: ((i % 6) + 1) as StockColor }] : []));
+// Every live stock for the picker, with the given tickers first; colours follow the order.
+export function stockPool(stocks: Record<string, Stock>, first: string[]): Stock[] {
+  const order = [...first, ...Object.keys(stocks).filter((t) => !first.includes(t))];
+  return order.flatMap((ticker, i) => (stocks[ticker] ? [{ ...stocks[ticker], color: ((i % 6) + 1) as StockColor }] : []));
 }
 
-export function getBuilderSeed() {
-  const items = allocation([["NVDA", 35], ["MSFT", 25], ["GOOGL", 20], ["MU", 20]]);
-  const picked = items.map((s) => s.label);
-  const suggested = CHIP_RESULTS.filter(([t]) => !picked.includes(t)).map(([t]) => t);
-  return { items, pool: listStockPool(picked), suggested, tags: SEARCH_TAGS };
+function useSaveBasket() {
+  const client = useQueryClient();
+  return async (path: string, body: unknown) => {
+    const { basket } = await api<{ basket: BasketDto }>(path, { method: "POST", body });
+    await client.invalidateQueries({ queryKey: ["baskets"] });
+    return toBasket(basket);
+  };
 }
 
-export function builderStockName(ticker: string) {
-  return STOCKS[ticker]?.name ?? ticker;
+// Your own basket, curated by you; weights are whole percents that add up to 100.
+export function useCreateBasket() {
+  const save = useSaveBasket();
+  return (draft: NewBasket) => save("/baskets", { ...draft, description: draft.description || undefined });
+}
+
+// A copy of someone's basket with the same weights, curated by you.
+export function useCopyBasket() {
+  const save = useSaveBasket();
+  return (basketId: string) => save(`/baskets/${basketId}/copy`, {});
 }

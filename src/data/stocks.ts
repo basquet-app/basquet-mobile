@@ -1,4 +1,4 @@
-import type { Stock, StockColor } from "@/types/stock";
+import type { Stock } from "@/types/stock";
 
 export const STOCKS: Record<string, Omit<Stock, "color">> = {
   NVDA: { ticker: "NVDA", name: "NVIDIA", price: 182.4, change: 2.31 },
@@ -32,8 +32,3 @@ export const STOCKS: Record<string, Omit<Stock, "color">> = {
   PYPL: { ticker: "PYPL", name: "PayPal", price: 69.8, change: -0.72 },
   HOOD: { ticker: "HOOD", name: "Robinhood", price: 112.9, change: 4.2 },
 };
-
-export const SEARCH_TAGS = ["AI", "Chips", "Cloud", "Energy", "Payments"];
-
-// Stocks the builder suggests: only ones with a token and real liquidity on Base, so a built basket can be bought.
-export const CHIP_RESULTS: [string, StockColor][] = [["MU", 2], ["AAPL", 3], ["AMZN", 4], ["META", 5], ["TSLA", 6]];

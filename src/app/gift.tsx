@@ -5,6 +5,7 @@ import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { GiftForm, type SentSummary } from "@/features/gifts/GiftForm";
 import { formatUsd } from "@/lib/format";
+import { giftUrl } from "@/lib/share";
 import { useBaskets } from "@/services/catalog";
 
 // The picker offers the basket you came from, then a few of the most-held.
@@ -32,7 +33,7 @@ export default function GiftSheet() {
       ]}
       actions={
         <>
-          <Button size="lg" icon="share" onPress={() => Share.share({ message: `A gift of ${formatUsd(sent.amount)} of ${sent.basketName} on Basquet`, url: `https://basquet.app/gift/${sent.code}` })}>
+          <Button size="lg" icon="share" onPress={() => Share.share({ message: `A gift of ${formatUsd(sent.amount)} of ${sent.basketName} on Basquet`, url: giftUrl(sent.code) })}>
             Share gift link
           </Button>
           <Button size="lg" variant="tertiary" onPress={() => router.back()}>

@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
-import { builderStockName } from "@/services/builder";
+import { stockName, useStocks } from "@/services/catalog";
 import type { AllocationItem } from "@/types/stock";
 import { weightPct } from "./draft";
 
@@ -13,6 +13,7 @@ const STEP = 5;
 
 // Figma stock cards in the builder, with the web's − 30% + pill so each weight can be nudged.
 export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudge: (ticker: string, delta: number) => void }) {
+  const stocks = useStocks();
   const nudge = (ticker: string, delta: number) => {
     tap();
     onNudge(ticker, delta);
@@ -24,7 +25,7 @@ export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudg
           <StockIcon ticker={it.label} color={it.color} size={40} />
           <View className="min-w-0 flex-1">
             <Text numberOfLines={1} className="text-lead font-semibold">
-              {builderStockName(it.label)}
+              {stockName(stocks, it.label)}
             </Text>
             <Text className="text-small font-semibold tracking-ticker text-ink-3">{it.label}</Text>
           </View>
