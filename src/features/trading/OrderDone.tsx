@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import * as Linking from "expo-linking";
 import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
+import { basketUrl, xIntentUrl } from "@/lib/share";
 import { enablePush } from "@/services/devices";
 import { useCurrentUser } from "@/services/session";
 import { useShareTrade } from "@/services/social";
@@ -27,6 +29,8 @@ export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: O
   useEffect(() => {
     enablePush().catch((error) => console.info("Push: couldn't turn on", error));
   }, []);
+  // Your note, if you wrote one, is the post; otherwise a plain line about the trade.
+  const shareToX = () => Linking.openURL(xIntentUrl(note.trim() || `${sold ? "Sold" : "Just bought"} ${basket.name} on Basquet`, basketUrl(basket.id)));
   const close = () => {
     // Only a written note becomes a post; the backend ties it to this filled order.
     if (note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
@@ -38,7 +42,7 @@ export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: O
       header={<AppBar right={<Button variant="tertiary" icon="x" label="Close" onPress={close} className="size-11" />} />}
       footer={
         <Dock>
-          <Button size="lg" leading={<BrandIcon name="x" size={16} className="text-on-lime" />}>
+          <Button size="lg" leading={<BrandIcon name="x" size={16} className="text-on-lime" />} onPress={shareToX}>
             Share to X
           </Button>
           <Button size="lg" variant="ghost" onPress={close}>
