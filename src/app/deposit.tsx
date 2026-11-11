@@ -12,11 +12,12 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Button } from "@/components/ui/Button";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
-import { requestDeposit } from "@/services/payments";
+import { useDevDeposit } from "@/services/orders";
 
 const MIN_DEPOSIT = 5;
 
 // Figma Add funds: amount and method with the action docked, then added or declined.
+// No on-ramp yet: this credits test USDC through the backend's dev funding, which production refuses.
 export default function DepositSheet() {
   const router = useRouter();
   const [step, setStep] = useState<"amount" | "paying" | "done" | "failed">("amount");
@@ -24,11 +25,18 @@ export default function DepositSheet() {
   const [methodId, setMethodId] = useState<PaymentMethodId>("apple-pay");
   const method = PAYMENT_METHODS.find((m) => m.id === methodId) ?? PAYMENT_METHODS[0];
   const value = parseFloat(amount) || 0;
+  const deposit = useDevDeposit();
+  const [reason, setReason] = useState<string | undefined>();
 
   async function pay() {
     setStep("paying");
-    const { ok } = await requestDeposit(value);
-    setStep(ok ? "done" : "failed");
+    try {
+      await deposit(value);
+      setStep("done");
+    } catch (e) {
+      setReason(e instanceof Error ? e.message : undefined);
+      setStep("failed");
+    }
   }
 
   if (step === "done")
@@ -47,8 +55,8 @@ export default function DepositSheet() {
       <StatusView
         kind="err"
         icon="alert"
-        title="Payment declined"
-        description={`${method.title} didn’t approve ${formatUsd(value)}. Nothing was charged. Try a smaller amount or another method.`}
+        title="Couldn’t add funds"
+        description={reason ?? `${formatUsd(value)} wasn’t added. Nothing was charged. Try again in a moment.`}
         actions={<Button size="lg" onPress={() => setStep("amount")}>Try again</Button>}
       />
     );

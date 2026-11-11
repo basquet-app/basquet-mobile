@@ -10,7 +10,7 @@ import { SWING_TONE } from "@/constants/swing";
 import { cn } from "@/lib/cn";
 import { formatPct, formatUsd } from "@/lib/format";
 import { tap } from "@/lib/haptics";
-import { heldValue } from "@/services/portfolio";
+import { useHeldValue } from "@/services/portfolio";
 import { friendsHolding } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
@@ -27,7 +27,8 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
   const router = useRouter();
   const top = basket.allocation.slice(0, 4);
   const extra = basket.allocation.length - top.length;
-  const owned = description ? heldValue(basket.id) : undefined;
+  const held = useHeldValue(basket.id);
+  const owned = description ? held : undefined;
   return (
     <Pressable
       onPress={() => {

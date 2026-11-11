@@ -30,6 +30,8 @@ export type SentGift = {
 
 export type ReceivedGift = {
   id: string;
+  /** The claim code; claiming sends it to the backend. */
+  code?: string;
   from: Person;
   amount: number;
   basketName: string;

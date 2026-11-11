@@ -18,7 +18,7 @@ import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, weightPct } from 
 import { PickStep } from "@/features/builder/PickStep";
 import { WeightStep } from "@/features/builder/WeightStep";
 import { simulateRequest } from "@/lib/simulate";
-import { getBuilderSeed } from "@/services/catalog";
+import { getBuilderSeed } from "@/services/builder";
 import type { Stock } from "@/types/stock";
 
 // Figma New basket: name, how it splits, each stock with its weight, add more, public or not; Create is docked.

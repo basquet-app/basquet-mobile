@@ -16,6 +16,8 @@ import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/constants/env";
 import { STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
 import { AuthBridge } from "@/features/auth/AuthBridge";
+import { Offline } from "@/features/auth/Offline";
+import { useBootData } from "@/features/auth/useBootData";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -43,15 +45,21 @@ export default function RootLayout() {
   );
 }
 
-// Waits for fonts and Privy's stored session, then shows the app if you're signed in or the sign-in screen if not.
+// Waits for fonts, Privy's stored session and (once signed in) the core data; then sign-in, welcome or the app.
 function App() {
   const [loaded] = useFonts(INTER);
   const { isReady, user } = usePrivy();
-  const ready = loaded && isReady;
+  const boot = useBootData(!!user);
+  const ready = loaded && isReady && boot.ready;
+  const signedIn = !!user;
+  // New accounts have no handle yet; they pick one before the app opens.
+  const named = !!boot.me?.handle;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
   if (!ready) return null;
+  // Signed in but your account didn't load (no network, or the backend is down): say so instead of showing an empty app.
+  if (signedIn && boot.failed) return <Offline onRetry={boot.retry} />;
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
@@ -60,14 +68,17 @@ function App() {
       <StatusBar style="light" />
       <ToastProvider>
       <Stack screenOptions={STACK}>
-        <Stack.Protected guard={!!user}>
+        <Stack.Protected guard={signedIn && named}>
           <Stack.Screen name="(tabs)" />
           {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
           {["buy/[id]", "gift", "deposit"].map((name) => (
             <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
           ))}
         </Stack.Protected>
-        <Stack.Protected guard={!user}>
+        <Stack.Protected guard={signedIn && !named}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>

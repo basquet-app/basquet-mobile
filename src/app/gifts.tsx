@@ -13,16 +13,18 @@ import { Text } from "@/components/ui/Text";
 import { GiftHistory } from "@/features/gifts/GiftHistory";
 import { SendAgain } from "@/features/gifts/SendAgain";
 import { formatUsdShort } from "@/lib/format";
-import { listTrendingBaskets } from "@/services/catalog";
-import { listReceivedGifts, listSentGifts } from "@/services/gifts";
+import { trendingBaskets, useBaskets } from "@/services/catalog";
+import { useReceivedGifts, useSentGifts } from "@/services/gifts";
 
 // The web phone Gifts page: your gifting story, send again, history and gift ideas.
 export default function GiftsScreen() {
   const router = useRouter();
-  const sent = listSentGifts();
+  const sent = useSentGifts();
+  const received = useReceivedGifts();
+  const popular = trendingBaskets(useBaskets(), 3);
   const total = sent.reduce((sum, g) => sum + g.amount, 0);
   const waiting = sent.filter((g) => g.status === "pending").length;
-  const people = sent.map((g) => g.to).filter((p, i, all) => all.findIndex((q) => q.handle === p.handle) === i);
+  const people = sent.map((g) => g.to).filter((p) => p.handle).filter((p, i, all) => all.findIndex((q) => q.handle === p.handle) === i);
   return (
     <Screen header={<AppBar left={<BackButton />} title="Gifts" />} bottom="none">
       <View className="mx-4 gap-2 rounded-lg border border-glass-line bg-glass p-5">
@@ -36,10 +38,10 @@ export default function GiftsScreen() {
         </Button>
       </View>
       <SendAgain people={people} />
-      <GiftHistory sent={sent} received={listReceivedGifts()} />
+      <GiftHistory sent={sent} received={received} />
       <Section title="Popular to gift">
         <View>
-          {listTrendingBaskets(3).map((b) => (
+          {popular.map((b) => (
             <BasketRow
               key={b.id}
               basket={b}

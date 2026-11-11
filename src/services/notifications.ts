@@ -1,26 +1,28 @@
-import { useSyncExternalStore } from "react";
-import { NOTIFICATIONS } from "@/data/notifications";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { toNotification } from "@/api/mappers";
+import type { NotificationDto } from "@/api/types";
+import type { AppNotification } from "@/types/notification";
 
-// Read state shared by the bell badge and the Notifications screen; in memory until the API exists.
-let items = NOTIFICATIONS;
-const listeners = new Set<() => void>();
+const NONE: AppNotification[] = [];
 
-function set(next: typeof items) {
-  items = next;
-  listeners.forEach((l) => l());
-}
+export const notificationsQuery = {
+  queryKey: ["notifications"],
+  queryFn: async () => (await api<{ notifications: NotificationDto[] }>("/notifications")).notifications.map(toNotification),
+};
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
+// Shared by the tab badge and the Notifications screen; marking read shows at once, then tells the server.
 export function useNotifications() {
-  const list = useSyncExternalStore(subscribe, () => items);
+  const client = useQueryClient();
+  const items = useQuery(notificationsQuery).data ?? NONE;
+  const markRead = (ids?: string[]) => {
+    client.setQueryData<AppNotification[]>(notificationsQuery.queryKey, (list = []) => list.map((n) => (!ids || ids.includes(n.id) ? { ...n, unread: false } : n)));
+    api("/notifications/read", { method: "POST", body: ids ? { ids } : {} }).catch(() => client.invalidateQueries({ queryKey: notificationsQuery.queryKey }));
+  };
   return {
-    items: list,
-    unreadCount: list.filter((n) => n.unread).length,
-    markRead: (id: string) => set(items.map((n) => (n.id === id ? { ...n, unread: false } : n))),
-    markAllRead: () => set(items.map((n) => ({ ...n, unread: false }))),
+    items,
+    unreadCount: items.filter((n) => n.unread).length,
+    markRead: (id: string) => markRead([id]),
+    markAllRead: () => markRead(),
   };
 }

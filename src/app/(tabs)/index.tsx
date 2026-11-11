@@ -11,16 +11,18 @@ import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
 import { LiveTrades } from "@/features/home/LiveTrades";
 import { formatUsd } from "@/lib/format";
-import { listTrendingBaskets } from "@/services/catalog";
-import { getPortfolio, getPositions } from "@/services/portfolio";
+import { trendingBaskets, useBaskets } from "@/services/catalog";
+import { useRebalanceAll } from "@/services/orders";
+import { usePortfolio, usePositions } from "@/services/portfolio";
 
 // Home is the daily glance: balance, actions, your baskets, friends, trending. The detail lives on Portfolio.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
-  const portfolio = getPortfolio();
-  const positions = getPositions();
-  const trending = listTrendingBaskets(3, positions.map((p) => p.basketId));
+  const portfolio = usePortfolio();
+  const positions = usePositions();
+  const rebalance = useRebalanceAll();
+  const trending = trendingBaskets(useBaskets(), 3, positions.map((p) => p.basketId));
   return (
     <Screen header={<MainAppBar />} backdrop>
       <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
@@ -29,7 +31,14 @@ export default function HomeScreen() {
           { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
           { icon: "arrow-down-left", label: "Deposit", onPress: () => router.push("/deposit") },
           { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
-          { icon: "swap", label: "Rebalance", onPress: () => toast({ kind: "ok", title: "Baskets rebalanced", description: "Back to target weights. Gas-free." }) },
+          {
+            icon: "swap",
+            label: "Rebalance",
+            onPress: () => {
+              rebalance(positions.map((p) => p.basketId)).catch(() => toast({ kind: "err", title: "Couldn’t rebalance", description: "Try again in a moment." }));
+              toast({ kind: "ok", title: "Rebalancing your baskets", description: "Back to target weights. Gas-free." });
+            },
+          },
         ]}
       />
       <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>

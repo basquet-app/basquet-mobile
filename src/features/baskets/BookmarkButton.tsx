@@ -3,13 +3,14 @@ import { useToast } from "@/components/toasts/toast-context";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { Icon } from "@/components/ui/Icon";
 import { tap } from "@/lib/haptics";
-import { toggleBookmark, useBookmarks } from "@/services/bookmarks";
+import { useBookmarks, useToggleBookmark } from "@/services/bookmarks";
 import type { Basket } from "@/types/basket";
 
 // Save a basket for later from its header: a glass circle with the bookmark, filled lime once saved.
 export function BookmarkButton({ basket }: { basket: Basket }) {
   const toast = useToast();
   const saved = useBookmarks().includes(basket.id);
+  const toggleBookmark = useToggleBookmark();
   return (
     <Pressable
       accessibilityRole="button"
@@ -17,8 +18,9 @@ export function BookmarkButton({ basket }: { basket: Basket }) {
       accessibilityState={{ selected: saved }}
       onPress={() => {
         tap();
-        const now = toggleBookmark(basket.id);
-        toast({ kind: "ok", title: now ? "Saved" : "Removed from saved", description: now ? `${basket.name} is in your Saved baskets.` : undefined });
+        toggleBookmark(basket.id)
+          .then((now) => toast({ kind: "ok", title: now ? "Saved" : "Removed from saved", description: now ? `${basket.name} is in your Saved baskets.` : undefined }))
+          .catch((e: Error) => toast({ kind: "err", title: "Couldn’t update", description: e.message }));
       }}
       className="size-11 items-center justify-center rounded-full active:opacity-80"
     >

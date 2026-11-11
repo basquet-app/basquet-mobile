@@ -7,10 +7,8 @@ import { PostCard } from "@/components/social/PostCard";
 import { Text } from "@/components/ui/Text";
 import { FollowingStrip } from "@/features/feed/FollowingStrip";
 import { totalReactions } from "@/lib/reactions";
-import { useFollowing } from "@/services/follows";
-import { useMyPosts } from "@/services/my-posts";
-import { getCurrentUser } from "@/services/session";
-import { listPeopleByHandle, listPosts } from "@/services/social";
+import { useFollowingPeople } from "@/services/follows";
+import { useFeed } from "@/services/social";
 
 const TABS = ["Following", "Everyone", "Top this week"];
 
@@ -18,16 +16,13 @@ const TABS = ["Following", "Everyone", "Top this week"];
 export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
   const [person, setPerson] = useState<string | null>(null);
-  const following = useFollowing();
-  const me = getCurrentUser().handle;
-  const posts = [...useMyPosts(), ...listPosts()].filter((p) => {
-    if (person) return p.author.handle === person;
-    return tab !== TABS[0] || p.author.handle === me || following.includes(p.author.handle);
-  });
+  const people = useFollowingPeople();
+  const feed = useFeed(tab === TABS[0] ? "following" : "everyone");
+  const posts = person ? feed.filter((p) => p.author.handle === person) : feed;
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
     <Screen header={<MainAppBar title="Feed" />} className="gap-5">
-      <FollowingStrip people={listPeopleByHandle(following)} selected={person} onSelect={setPerson} />
+      <FollowingStrip people={people} selected={person} onSelect={setPerson} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4">
         <SegmentedControl options={TABS} value={tab} onChange={setTab} className="flex-nowrap" />
       </ScrollView>

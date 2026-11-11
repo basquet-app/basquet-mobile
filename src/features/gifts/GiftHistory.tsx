@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
+import { useClaimGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
@@ -13,6 +14,7 @@ const TABS = ["received", "sent"] as const;
 // Received and sent gifts under text tabs; opens on Received when something is waiting to be claimed.
 export function GiftHistory({ sent, received }: { sent: SentGift[]; received: ReceivedGift[] }) {
   const toast = useToast();
+  const claimGift = useClaimGift();
   const [tab, setTab] = useState<(typeof TABS)[number]>(received.some((g) => g.status === "ready") ? "received" : "sent");
   const [claimed, setClaimed] = useState<string[]>([]);
   return (
@@ -43,8 +45,14 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
                   <Button
                     size="sm"
                     onPress={() => {
+                      if (!g.code) return;
                       setClaimed([...claimed, g.id]);
-                      toast({ kind: "ok", title: "Gift claimed", description: `${g.basketName} is in your portfolio.` });
+                      claimGift(g.code)
+                        .then(() => toast({ kind: "ok", title: "Gift claimed", description: `${g.basketName} is being added to your portfolio.` }))
+                        .catch((e: Error) => {
+                          setClaimed((list) => list.filter((id) => id !== g.id));
+                          toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message });
+                        });
                     }}
                   >
                     Claim

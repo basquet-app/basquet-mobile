@@ -8,16 +8,19 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { atHandle, shortAddress } from "@/lib/identity";
-import { getAccountEmail, getCurrentUser, getWalletAddress } from "@/services/session";
+import { updateProfile, useAccountEmail, useCurrentUser, useWalletAddress } from "@/services/session";
+import { useQueryClient } from "@tanstack/react-query";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 
 // Profile fields with save, then the connected X account and Base wallet.
 export function AccountSettings() {
   const toast = useToast();
-  const me = getCurrentUser();
-  const wallet = getWalletAddress();
-  const [saved, setSaved] = useState({ name: me.name, email: getAccountEmail() });
+  const me = useCurrentUser();
+  // Privy creates the wallet on first sign-in; until the backend has synced it, there's nothing to copy.
+  const wallet = useWalletAddress() ?? "";
+  const client = useQueryClient();
+  const [saved, setSaved] = useState({ name: me.name, email: useAccountEmail() });
   const [name, setName] = useState(saved.name);
   const [email, setEmail] = useState(saved.email);
   const dirty = name !== saved.name || email !== saved.email;
@@ -45,7 +48,15 @@ export function AccountSettings() {
                 Cancel
               </Button>
             ) : null}
-            <Button size="sm" disabled={!dirty || !name.trim()} onPress={() => (setSaved({ name, email }), toast({ kind: "ok", title: "Profile saved" }))}>
+            <Button size="sm" disabled={!dirty || !name.trim()} onPress={() =>
+                updateProfile({ name: name.trim() })
+                  .then(() => {
+                    setSaved({ name, email });
+                    client.invalidateQueries({ queryKey: ["me"] });
+                    toast({ kind: "ok", title: "Profile saved" });
+                  })
+                  .catch((e: Error) => toast({ kind: "err", title: "Couldn’t save", description: e.message }))
+              }>
               Save changes
             </Button>
           </View>
@@ -56,7 +67,7 @@ export function AccountSettings() {
         <SettingsRow
           icon="wallet"
           title="Base wallet"
-          detail={shortAddress(wallet)}
+          detail={wallet ? shortAddress(wallet) : "Setting up…"}
           end={
             <Button variant="tertiary" size="sm" icon="copy" onPress={() => (Clipboard.setStringAsync(wallet), toast({ kind: "ok", title: "Wallet address copied" }))} className="h-6.5 px-2.5">
               Copy

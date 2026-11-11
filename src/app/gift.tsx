@@ -1,27 +1,30 @@
 import { useState } from "react";
+import { Share } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
-import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
-import { GIFT_BASKET_IDS } from "@/constants/gifts";
 import { GiftForm, type SentSummary } from "@/features/gifts/GiftForm";
 import { formatUsd } from "@/lib/format";
-import { getBasketsByIds } from "@/services/catalog";
+import { useBaskets } from "@/services/catalog";
+
+// The picker offers the basket you came from, then a few of the most-held.
+const OFFERED = 4;
 
 // Send-a-gift sheet, opened from anywhere (?basketId, ?to prefill it), then the sent screen in the same sheet.
 export default function GiftSheet() {
   const router = useRouter();
-  const toast = useToast();
   const { basketId, to } = useLocalSearchParams<{ basketId?: string; to?: string }>();
   const [sent, setSent] = useState<SentSummary | null>(null);
-  const ids = basketId && !GIFT_BASKET_IDS.includes(basketId) ? [basketId, ...GIFT_BASKET_IDS] : GIFT_BASKET_IDS;
+  const all = useBaskets();
+  const baskets = [...all.filter((b) => b.id === basketId), ...[...all].sort((a, b) => b.holders - a.holders).filter((b) => b.id !== basketId)].slice(0, OFFERED);
 
-  if (!sent) return <GiftForm baskets={getBasketsByIds(ids)} initialBasketId={basketId} initialTo={to} onSent={setSent} />;
+  if (!baskets.length) return null;
+  if (!sent) return <GiftForm baskets={baskets} initialBasketId={basketId} initialTo={to} onSent={setSent} />;
   return (
     <StatusView
       kind="ok"
       icon="gift"
-      title={`Gift sent to ${sent.to}`}
+      title={sent.to === "a link" ? "Your gift link is ready" : `Gift sent to ${sent.to}`}
       description={`We’ll let you know when they claim it. If it isn’t claimed in 30 days, the ${formatUsd(sent.amount)} comes back to you.`}
       details={[
         { label: "Gift", value: `${formatUsd(sent.amount)} of ${sent.basketName}` },
@@ -29,7 +32,7 @@ export default function GiftSheet() {
       ]}
       actions={
         <>
-          <Button size="lg" icon="share" onPress={() => toast({ kind: "ok", title: "Gift link copied" })}>
+          <Button size="lg" icon="share" onPress={() => Share.share({ message: `A gift of ${formatUsd(sent.amount)} of ${sent.basketName} on Basquet`, url: `https://basquet.app/gift/${sent.code}` })}>
             Share gift link
           </Button>
           <Button size="lg" variant="tertiary" onPress={() => router.back()}>

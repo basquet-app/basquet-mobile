@@ -1,17 +1,79 @@
-import { RECEIVED_GIFTS, SENT_GIFTS } from "@/data/gifts";
-import { getBasketByName } from "@/services/catalog";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, newIdempotencyKey } from "@/api/client";
+import { toMoney } from "@/api/mappers";
+import type { GiftDto, OrderDto } from "@/api/types";
+import { timeAgo } from "@/lib/time-ago";
+import type { Basket } from "@/types/basket";
+import type { Person } from "@/types/person";
 import type { ReceivedGift, SentGift } from "@/types/gift";
+import { useBaskets } from "./catalog";
 
-// Attach the basket's top logos so gift rows can show what was sent.
-function withItems<T extends { basketName: string }>(gift: T): T {
-  const basket = getBasketByName(gift.basketName);
-  return basket ? { ...gift, items: basket.allocation.slice(0, 3) } : gift;
+// A gift sent as a link has no recipient until someone claims it.
+const LINK: Person = { name: "Anyone with the link", handle: "" };
+const DAY = 86_400_000;
+
+const itemsOf = (baskets: Basket[], id: string) => baskets.find((b) => b.id === id)?.allocation.slice(0, 3);
+const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / DAY));
+const fetchGifts = (path: string) => async () => (await api<{ gifts: GiftDto[] }>(path)).gifts;
+
+export function useSentGifts(): SentGift[] {
+  const baskets = useBaskets();
+  const gifts = useQuery({ queryKey: ["gifts", "sent"], queryFn: fetchGifts("/gifts/sent") }).data ?? [];
+  return gifts
+    .filter((g) => g.status === "pending" || g.status === "claimed")
+    .map((g) => ({
+      id: g.id,
+      to: g.to ?? LINK,
+      amount: toMoney(g.amount),
+      basketName: g.basketName,
+      status: g.status === "claimed" ? "claimed" : "pending",
+      when: timeAgo(g.createdAt),
+      expiresIn: g.status === "pending" ? `${daysLeft(g.expiresAt)} days` : undefined,
+      items: itemsOf(baskets, g.basketId),
+    }));
 }
 
-export function listSentGifts(): SentGift[] {
-  return SENT_GIFTS.map(withItems);
+export function useReceivedGifts(): ReceivedGift[] {
+  const baskets = useBaskets();
+  const gifts = useQuery({ queryKey: ["gifts", "received"], queryFn: fetchGifts("/gifts/received") }).data ?? [];
+  return gifts
+    .filter((g) => g.status === "pending" || g.status === "claimed")
+    .map((g) => ({
+      id: g.id,
+      code: g.code,
+      from: g.from ?? LINK,
+      amount: toMoney(g.amount),
+      basketName: g.basketName,
+      status: g.status === "pending" ? "ready" : "claimed",
+      when: timeAgo(g.createdAt),
+      message: g.message ?? undefined,
+      items: itemsOf(baskets, g.basketId),
+    }));
 }
 
-export function listReceivedGifts(): ReceivedGift[] {
-  return RECEIVED_GIFTS.map(withItems);
+// Send a gift from your cash; to a handle, or as a link anyone can claim. Held in escrow until claimed or expired.
+export function useSendGift() {
+  const client = useQueryClient();
+  return async (gift: { basketId: string; amount: number; toHandle?: string; message?: string }) => {
+    const sent = await api<{ gift: GiftDto }>("/gifts", {
+      method: "POST",
+      idempotencyKey: newIdempotencyKey(),
+      body: { basketId: gift.basketId, amount: gift.amount.toFixed(2), toHandle: gift.toHandle || undefined, message: gift.message || undefined },
+    });
+    client.invalidateQueries({ queryKey: ["gifts"] });
+    client.invalidateQueries({ queryKey: ["portfolio"] });
+    client.invalidateQueries({ queryKey: ["me"] });
+    return sent.gift;
+  };
+}
+
+// Claiming buys the basket with the gift's money; the order settles in the background.
+export function useClaimGift() {
+  const client = useQueryClient();
+  return async (code: string) => {
+    const { order } = await api<{ order: OrderDto }>(`/gifts/${code}/claim`, { method: "POST" });
+    client.invalidateQueries({ queryKey: ["gifts"] });
+    client.invalidateQueries({ queryKey: ["portfolio"] });
+    return order;
+  };
 }

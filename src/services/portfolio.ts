@@ -1,39 +1,66 @@
-import { EXPOSURE, HOLDINGS, PORTFOLIO, PORTFOLIO_SERIES } from "@/data/portfolio";
-import { getBasket, getBasketStocks } from "@/services/catalog";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { toMoney, toRecurring } from "@/api/mappers";
+import type { HistoryDto, PortfolioDto, RecurringDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
-import type { PortfolioPosition } from "@/types/portfolio";
-import type { Stock } from "@/types/stock";
+import type { Portfolio, PortfolioPosition } from "@/types/portfolio";
+import type { AllocationItem, Stock } from "@/types/stock";
+import { basketStocks, useBaskets, useStocks } from "./catalog";
 
-export function getPortfolio() {
-  return PORTFOLIO;
+const PERIODS = ["1M", "6M", "1Y", "ALL"] as const;
+// By stock shows the five biggest holdings, then the rest as one "Other" slice.
+const TOP_STOCKS = 5;
+
+export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<PortfolioDto>("/portfolio") };
+export const recurringQuery = { queryKey: ["recurring"], queryFn: async () => (await api<{ recurring: RecurringDto[] }>("/recurring")).recurring.map(toRecurring) };
+
+export function usePortfolio(): Portfolio {
+  const dto = useQuery(portfolioQuery).data;
+  const recurring = useQuery(recurringQuery).data ?? [];
+  return {
+    value: toMoney(dto?.total),
+    change: toMoney(dto?.change),
+    changePct: dto?.changePct ?? 0,
+    balance: toMoney(dto?.cash),
+    positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight })),
+    activity: [],
+    recurring,
+  };
 }
 
-export function getPositions(): (PortfolioPosition & { basket: Basket })[] {
-  return PORTFOLIO.positions.flatMap((p) => {
-    const basket = getBasket(p.basketId);
+export function usePositions(): (PortfolioPosition & { basket: Basket })[] {
+  const { positions } = usePortfolio();
+  const baskets = useBaskets();
+  return positions.flatMap((p) => {
+    const basket = baskets.find((b) => b.id === p.basketId);
     return basket ? [{ ...p, basket }] : [];
   });
 }
 
-export function heldValue(basketId: string) {
-  return PORTFOLIO.positions.find((p) => p.basketId === basketId)?.value;
+export function useHeldValue(basketId: string) {
+  return usePortfolio().positions.find((p) => p.basketId === basketId)?.value;
 }
 
-export function getExposure() {
-  return EXPOSURE;
+export function useExposure(): AllocationItem[] {
+  const exposure = useQuery(portfolioQuery).data?.exposure ?? [];
+  const top = exposure.slice(0, TOP_STOCKS).map((e) => ({ label: e.ticker, weight: Math.round(e.weight) }));
+  const rest = exposure.slice(TOP_STOCKS).reduce((sum, e) => sum + e.weight, 0);
+  return rest > 0 ? [...top, { label: "Other", weight: Math.round(rest), color: "other" as const }] : top;
 }
 
-export function getPortfolioSeries() {
-  return PORTFOLIO_SERIES;
-}
-
-export function getHoldings() {
-  return HOLDINGS;
+// What you hold, day by day, for each chart range.
+export function usePortfolioSeries(): Record<string, number[]> {
+  const results = useQueries({
+    queries: PERIODS.map((period) => ({ queryKey: ["portfolio-history", period], queryFn: () => api<HistoryDto>(`/portfolio/history?period=${period}`) })),
+  });
+  return Object.fromEntries(PERIODS.map((period, i) => [period, (results[i].data?.points ?? []).map((p) => Number(p.value))]));
 }
 
 // The stocks inside your baskets that moved most today, biggest swing first.
-export function todaysMovers(limit = 4) {
+export function useTodaysMovers(limit = 4): Stock[] {
+  const positions = usePositions();
+  const stocks = useStocks();
   const seen = new Map<string, Stock>();
-  getPositions().forEach((p) => getBasketStocks(p.basket).forEach((s) => seen.set(s.ticker, s)));
+  positions.forEach((p) => basketStocks(p.basket, stocks).forEach((s) => seen.set(s.ticker, s)));
   return [...seen.values()].sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, limit);
 }

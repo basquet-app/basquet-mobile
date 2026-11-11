@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { getCurrentUser } from "@/services/session";
+import { useCurrentUser } from "@/services/session";
 import { AppBar } from "./AppBar";
 
 type MainAppBarProps = {
@@ -18,6 +18,7 @@ type MainAppBarProps = {
 
 // Tab page header (Figma): large page name (or the logo on Home), then Ask, search and the avatar for the Menu.
 export function MainAppBar({ title, mark, action }: MainAppBarProps) {
+  const me = useCurrentUser();
   const router = useRouter();
   return (
     <AppBar
@@ -39,7 +40,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
           <Button size="sm" icon="sparkle" label="Ask" onPress={() => router.push("/ask")} />
           <Button variant="tertiary" size="sm" icon="search" label="Search baskets and stocks" onPress={() => router.push("/search")} />
           <Pressable accessibilityLabel="Menu" onPress={() => router.push("/menu")}>
-            <Avatar name={getCurrentUser().name} size="md" />
+            <Avatar name={me.name} size="md" />
           </Pressable>
         </View>
       }

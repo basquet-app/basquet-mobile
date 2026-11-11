@@ -21,6 +21,7 @@ export type RecurringBuy = {
   cadence: string;
   nextBuy: string;
   buys: number;
+  paused?: boolean;
 };
 
 export type Portfolio = {

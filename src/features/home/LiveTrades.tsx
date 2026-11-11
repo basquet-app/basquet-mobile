@@ -9,12 +9,12 @@ import { Delta } from "@/components/ui/Delta";
 import { LiveDot } from "@/components/ui/LiveDot";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
-import { listLiveTrades } from "@/services/social";
+import { useLiveTrades } from "@/services/social";
 
 // Trades people are making right now; Copy opens Buy for the same basket.
 export function LiveTrades() {
   const router = useRouter();
-  const trades = listLiveTrades();
+  const trades = useLiveTrades();
   if (!trades.length) return null;
   return (
     <Section title="Live" badge={<LiveDot />}>

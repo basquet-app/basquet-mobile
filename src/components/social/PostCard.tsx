@@ -8,9 +8,9 @@ import { POST_ACTIONS } from "@/constants/post-actions";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { atHandle } from "@/lib/identity";
-import { getBasket } from "@/services/catalog";
+import { useBasket } from "@/services/catalog";
 import { useFollowing } from "@/services/follows";
-import { getCurrentUser } from "@/services/session";
+import { useCurrentUser } from "@/services/session";
 import type { Post } from "@/types/social";
 import { FollowButton } from "./FollowButton";
 import { PostSubject } from "./PostSubject";
@@ -21,9 +21,11 @@ export function PostCard({ post }: { post: Post }) {
   const router = useRouter();
   const handle = atHandle(post.author.handle);
   const a = POST_ACTIONS[post.action] ?? POST_ACTIONS.Copied;
-  const spark = post.subject.type === "basket" ? getBasket(post.subject.id)?.spark : undefined;
+  const basket = useBasket(post.subject.type === "basket" ? post.subject.id : "");
+  const spark = basket?.spark;
+  const me = useCurrentUser().handle;
   const following = useFollowing();
-  const stranger = post.author.handle !== getCurrentUser().handle && !following.includes(post.author.handle);
+  const stranger = post.author.handle !== me && !following.includes(post.author.handle);
   return (
     <Glass className="gap-3.5 p-4">
       <View className="flex-row items-center gap-3">

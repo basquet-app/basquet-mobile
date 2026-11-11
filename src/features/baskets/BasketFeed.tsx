@@ -3,15 +3,13 @@ import { PostCard } from "@/components/social/PostCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { HolderCount } from "@/components/market/HolderCount";
 import { Text } from "@/components/ui/Text";
-import { useMyPosts } from "@/services/my-posts";
-import { listHolders, listPostsFor } from "@/services/social";
+import { listHolders, useBasketPosts } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { FeedEmptyArt } from "./FeedEmptyArt";
 
 // Posts about this basket, including a trade you just shared; a the web's empty state (art, one line, a few holders) otherwise.
 export function BasketFeed({ basket }: { basket: Basket }) {
-  const mine = useMyPosts().filter((p) => p.subject.id === basket.id);
-  const posts = [...mine, ...listPostsFor(basket.id)];
+  const posts = useBasketPosts(basket.id);
   if (posts.length) return <View className="gap-3">{posts.map((p) => <PostCard key={p.id} post={p} />)}</View>;
   return (
     <View className="items-center gap-3 py-10">

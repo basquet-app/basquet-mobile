@@ -11,12 +11,12 @@ import { Chip } from "@/components/ui/Chip";
 import { SwipeButton } from "@/components/ui/SwipeButton";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
 import { formatUsdShort } from "@/lib/format";
-import { simulateRequest } from "@/lib/simulate";
+import { useSendGift } from "@/services/gifts";
 import type { Basket } from "@/types/basket";
 import { GiftBasketRow } from "./GiftBasketRow";
 import { GiftHero } from "./GiftHero";
 
-export type SentSummary = { to: string; amount: number; basketName: string };
+export type SentSummary = { to: string; amount: number; basketName: string; code: string };
 
 type GiftFormProps = { baskets: Basket[]; initialBasketId?: string; initialTo?: string; onSent: (summary: SentSummary) => void };
 
@@ -27,12 +27,22 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const [to, setTo] = useState(initialTo);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const sendGift = useSendGift();
   const basket = baskets.find((b) => b.id === basketId) ?? baskets[0];
 
+  // A handle sends it to that person; leaving it empty makes a link you can share with anyone.
+  const handle = to.trim().replace(/^@/, "");
   async function send() {
     setSending(true);
-    await simulateRequest();
-    onSent({ to: to.trim(), amount, basketName: basket.name });
+    setError(undefined);
+    try {
+      const gift = await sendGift({ basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() });
+      onSent({ to: handle ? `@${handle}` : "a link", amount, basketName: basket.name, code: gift.code });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn’t send the gift.");
+      setSending(false);
+    }
   }
 
   return (
@@ -42,7 +52,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       header={<AppBar left={<BackButton />} title="Send a gift" />}
       footer={
         <Dock>
-          <SwipeButton disabled={to.trim().length < 3} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
+          <SwipeButton disabled={!basket} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
         </Dock>
       }
     >
@@ -65,7 +75,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       </Section>
       <Section title="Who it’s for">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle or email" value={to} onChangeText={setTo} autoCapitalize="none" hint="New to Basquet? The gift invites them." />
+          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave empty to get a link anyone can claim." />
           <TextField placeholder="Add a note (optional)" value={message} onChangeText={setMessage} />
         </View>
       </Section>

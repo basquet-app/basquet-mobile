@@ -7,7 +7,7 @@ import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { formatPct } from "@/lib/format";
 import { atHandle } from "@/lib/identity";
-import { getCurrentUser } from "@/services/session";
+import { useCurrentUser } from "@/services/session";
 import type { Person } from "@/types/person";
 import type { Leader } from "@/types/social";
 import { ProfileStat } from "./ProfileStat";
@@ -16,6 +16,7 @@ type ProfileCardProps = { person: Person; rank?: Leader; stats: { label: string;
 
 // Photo beside the name and chips, inset stats, then Follow across the bottom.
 export function ProfileCard({ person, rank, stats }: ProfileCardProps) {
+  const me = useCurrentUser();
   return (
     <Glass className="mx-4 gap-4 p-5">
       <View className="flex-row items-center gap-4">
@@ -45,7 +46,7 @@ export function ProfileCard({ person, rank, stats }: ProfileCardProps) {
           </Fragment>
         ))}
       </View>
-      {person.handle === getCurrentUser().handle ? null : <FollowButton person={person} size="md" className="w-full" />}
+      {person.handle === me.handle ? null : <FollowButton person={person} size="md" className="w-full" />}
     </Glass>
   );
 }

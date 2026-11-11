@@ -4,14 +4,15 @@ import { StockIcon } from "@/components/market/StockIcon";
 import { Delta } from "@/components/ui/Delta";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
-import { todaysMovers } from "@/services/portfolio";
+import { useTodaysMovers } from "@/services/portfolio";
 
 // Under the balance, why it moved today: the biggest movers in your baskets as small glass chips.
 export function TodayMovers() {
   const router = useRouter();
+  const movers = useTodaysMovers();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4">
-      {todaysMovers().map((s) => (
+      {movers.map((s) => (
         <Pressable
           key={s.ticker}
           onPress={() => {

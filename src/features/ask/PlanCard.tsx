@@ -7,14 +7,14 @@ import { Text } from "@/components/ui/Text";
 import type { AskPlan } from "@/data/ask";
 import { formatUsdShort } from "@/lib/format";
 import { success } from "@/lib/haptics";
-import { getBasket } from "@/services/catalog";
+import { useBasket } from "@/services/catalog";
 import { DetailRows } from "@/components/dialogs/DetailRows";
 import { GasFree } from "@/components/ui/GasFree";
 
 // A recurring buy Ask drafted because you asked; confirm it with a native alert, then pause or resume.
 export function PlanCard({ plan }: { plan: AskPlan }) {
   const [state, setState] = useState<"draft" | "live" | "paused">("draft");
-  const basket = getBasket(plan.basketId);
+  const basket = useBasket(plan.basketId);
   if (!basket) return null;
   const title = `${formatUsdShort(plan.amount)} ${plan.cadence}`;
 

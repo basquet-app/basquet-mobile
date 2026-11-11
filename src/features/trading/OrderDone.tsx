@@ -10,18 +10,21 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
-import { shareTrade } from "@/services/my-posts";
-import { getCurrentUser } from "@/services/session";
+import { useCurrentUser } from "@/services/session";
+import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
 
-type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; amount: number; repeats?: string; onClose: () => void };
+type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; amount: number; repeats?: string; orderId?: string; onClose: () => void };
 
 // Figma Bought screen: big check, what happened, the lime share card, an optional note (a web addition), Share to X / Done.
-export function OrderDone({ side, basket, amount, repeats, onClose }: OrderDoneProps) {
+export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: OrderDoneProps) {
   const [note, setNote] = useState("");
+  const shareTrade = useShareTrade();
+  const me = useCurrentUser();
   const sold = side === "Sell";
   const close = () => {
-    shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim() });
+    // Only a written note becomes a post; the backend ties it to this filled order.
+    if (note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
     onClose();
   };
   return (
@@ -49,7 +52,7 @@ export function OrderDone({ side, basket, amount, repeats, onClose }: OrderDoneP
         </Text>
       </View>
       <View className="gap-5 px-4">
-        {sold ? null : <ShareCard basket={basket} handle={getCurrentUser().handle} />}
+        {sold ? null : <ShareCard basket={basket} handle={me.handle} />}
         <TextField
           label={sold ? "Say why you sold" : "Say why you bought"}
           placeholder="Optional · shows on Feed"

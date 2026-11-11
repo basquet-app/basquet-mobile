@@ -4,15 +4,15 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Screen } from "@/components/layout/Screen";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { RankingRow } from "@/features/leaderboard/RankingRow";
-import { listAroundMe, listFollowingLeaders, listLeaders } from "@/services/social";
-import { getCurrentUser } from "@/services/session";
+import { listAroundMe, listFollowingLeaders, listLeaders } from "@/services/leaderboard";
+import { useCurrentUser } from "@/services/session";
 
 const TABS = ["Everyone", "Following"] as const;
 
 // Parked for later (not routed): the web phone leaderboard: pill switch, the top of the table, then the spots around you.
 export function LeaderboardScreen() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Everyone");
-  const me = getCurrentUser().handle;
+  const me = useCurrentUser().handle;
   const top = listLeaders();
   const nearby = listAroundMe(me).filter((l) => !top.some((t) => t.handle === l.handle));
   const rows = tab === "Everyone" ? [...top, ...nearby] : listFollowingLeaders(me);

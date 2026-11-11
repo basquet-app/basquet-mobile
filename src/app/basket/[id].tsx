@@ -10,16 +10,17 @@ import { BasketHero } from "@/features/baskets/BasketHero";
 import { BasketShareMenu } from "@/features/baskets/BasketShareMenu";
 import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
-import { getBasket, getBasketSeries } from "@/services/catalog";
-import { heldValue } from "@/services/portfolio";
+import { useBasket, useBasketSeries } from "@/services/catalog";
+import { useHeldValue } from "@/services/portfolio";
 
 // Figma basket page: header, return chart, the web's What's inside / Feed tabs, and the docked actions.
 export default function BasketScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const basket = getBasket(id);
+  const basket = useBasket(id);
+  const held = useHeldValue(id);
+  const series = useBasketSeries(id);
   if (!basket) return null;
-  const held = heldValue(basket.id);
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
 
   return (
@@ -57,7 +58,7 @@ export default function BasketScreen() {
       }
     >
       <BasketHero basket={basket} />
-      <BasketChart series={getBasketSeries(basket)} />
+      <BasketChart series={series} />
       <BasketTabs basket={basket} />
     </Screen>
   );

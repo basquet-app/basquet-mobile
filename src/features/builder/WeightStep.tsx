@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
-import { stockName } from "@/services/catalog";
+import { builderStockName } from "@/services/builder";
 import type { AllocationItem } from "@/types/stock";
 import { weightPct } from "./draft";
 
@@ -24,7 +24,7 @@ export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudg
           <StockIcon ticker={it.label} color={it.color} size={40} />
           <View className="min-w-0 flex-1">
             <Text numberOfLines={1} className="text-lead font-semibold">
-              {stockName(it.label)}
+              {builderStockName(it.label)}
             </Text>
             <Text className="text-small font-semibold tracking-ticker text-ink-3">{it.label}</Text>
           </View>

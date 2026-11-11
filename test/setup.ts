@@ -29,6 +29,11 @@ jest.mock("react-native-reanimated", () => {
   };
 });
 
+// Privy needs its native modules; tests only need a signed-in user and a token getter.
+jest.mock("@privy-io/expo", () => ({
+  usePrivy: () => ({ user: { id: "privy-1", linked_accounts: [] }, isReady: true, getAccessToken: async () => "test-token", logout: jest.fn() }),
+}));
+
 // Haptics and navigation have no native side in tests; stub them so components render and presses can be checked.
 jest.mock("expo-haptics", () => ({
   selectionAsync: jest.fn(),

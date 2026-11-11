@@ -7,7 +7,7 @@ import { SETTINGS_SECTIONS } from "@/constants/settings";
 import { SettingsRow } from "@/features/settings/SettingsRow";
 import { SettingsSection } from "@/features/settings/SettingsSection";
 import { ProfileHead } from "@/features/settings/ProfileHead";
-import { getCurrentUser } from "@/services/session";
+import { useCurrentUser } from "@/services/session";
 
 const SETTINGS = SETTINGS_SECTIONS.filter((s) => s.key !== "help");
 const HELP = SETTINGS_SECTIONS.filter((s) => s.key === "help");
@@ -16,7 +16,7 @@ const HELP = SETTINGS_SECTIONS.filter((s) => s.key === "help");
 export default function MenuScreen() {
   const router = useRouter();
   const { logout } = usePrivy();
-  const me = getCurrentUser();
+  const me = useCurrentUser();
   return (
     <Screen backdrop header={<AppBar left={<BackButton />} />} bottom="none" className="gap-8 px-4">
       <ProfileHead me={me} />

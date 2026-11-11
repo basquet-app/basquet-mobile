@@ -1,68 +1,68 @@
-import { allocation, BASKETS } from "@/data/baskets";
-import { CHIP_RESULTS, SEARCH_TAGS, STOCKS } from "@/data/stocks";
-import { fitToEnd, priceWalk, smoothWalk } from "@/data/walk";
-import { hashString } from "@/lib/identity";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
+import { toBasket, toStock } from "@/api/mappers";
+import type { BasketDto, HistoryDto, StockDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
-import type { Stock, StockColor } from "@/types/stock";
+import type { Stock } from "@/types/stock";
 
-// Sync over dummy data; swap for API calls later.
-export function listBaskets(): Basket[] {
-  return BASKETS;
+const NONE: Basket[] = [];
+const NO_STOCKS: Record<string, Stock> = {};
+const SERIES_PERIODS = ["1M", "6M", "1Y"] as const;
+
+export const basketsQuery = {
+  queryKey: ["baskets"],
+  queryFn: async () => (await api<{ baskets: BasketDto[] }>("/baskets")).baskets.map(toBasket),
+};
+
+export const stocksQuery = {
+  queryKey: ["stocks"],
+  queryFn: async () => Object.fromEntries((await api<{ stocks: StockDto[] }>("/stocks")).stocks.map((s) => [s.ticker, toStock(s)])),
+};
+
+export function useBaskets(): Basket[] {
+  return useQuery(basketsQuery).data ?? NONE;
 }
 
-export function getBasket(id: string): Basket | undefined {
-  return BASKETS.find((b) => b.id === id);
+// From the list when it's loaded (it always is after sign-in); otherwise fetched on its own.
+export function useBasket(id: string): Basket | undefined {
+  const listed = useBaskets().find((b) => b.id === id);
+  const single = useQuery({
+    queryKey: ["basket", id],
+    queryFn: async () => toBasket((await api<{ basket: BasketDto }>(`/baskets/${id}`)).basket),
+    enabled: !listed && !!id,
+  });
+  return listed ?? single.data;
 }
 
-export function listBasketsBy(handle: string): Basket[] {
-  return BASKETS.filter((b) => b.curator.handle === handle);
+export function useStocks(): Record<string, Stock> {
+  return useQuery(stocksQuery).data ?? NO_STOCKS;
 }
 
-export function getBasketByName(name: string): Basket | undefined {
-  return BASKETS.find((b) => b.name === name);
+// Each period's growth of $100, for the basket chart: the backend sends an index that starts at 1.
+export function useBasketSeries(id: string): Record<string, number[]> {
+  const results = useQueries({
+    queries: SERIES_PERIODS.map((period) => ({
+      queryKey: ["basket-history", id, period],
+      queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`),
+    })),
+  });
+  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, (results[i].data?.points ?? []).map((p) => Number(p.value) * 100)]));
 }
+
+export const basketsBy = (baskets: Basket[], handle: string) => baskets.filter((b) => b.curator.handle === handle);
+
+export const basketsByIds = (baskets: Basket[], ids: string[]) => ids.flatMap((id) => baskets.find((b) => b.id === id) ?? []);
 
 // Most-held baskets first, skipping any the caller already owns.
-export function listTrendingBaskets(limit: number, exclude: string[] = []): Basket[] {
-  return BASKETS.filter((b) => !exclude.includes(b.id))
+export const trendingBaskets = (baskets: Basket[], limit: number, exclude: string[] = []) =>
+  baskets
+    .filter((b) => !exclude.includes(b.id))
     .sort((a, b) => b.holders - a.holders)
     .slice(0, limit);
+
+// The basket's stocks with today's price and move, coloured by their place in the basket.
+export function basketStocks(basket: Basket, stocks: Record<string, Stock>): Stock[] {
+  return basket.allocation.flatMap((item) => (stocks[item.label] ? [{ ...stocks[item.label], color: item.color ?? 1 }] : []));
 }
 
-export function getBasketsByIds(ids: string[]): Basket[] {
-  return ids.flatMap((id) => BASKETS.find((b) => b.id === id) ?? []);
-}
-
-export function getBasketStocks(basket: Basket): Stock[] {
-  return basket.allocation.flatMap((item) => {
-    const stock = STOCKS[item.label];
-    return stock ? [{ ...stock, color: item.color ?? 1 }] : [];
-  });
-}
-
-// Every stock for the basket picker, with the given tickers first.
-export function listStockPool(first: string[]): Stock[] {
-  const order = [...first, ...Object.keys(STOCKS).filter((t) => !first.includes(t))];
-  return order.flatMap((ticker, i) => (STOCKS[ticker] ? [{ ...STOCKS[ticker], color: ((i % 6) + 1) as StockColor }] : []));
-}
-
-export function getBasketSeries(basket: Basket) {
-  const seed = hashString(basket.id) % 97;
-  const drift = basket.returnPct / 9000;
-  const fit = (length: number, offset: number, share: number) => {
-    const walk = smoothWalk(priceWalk(length, seed + offset, drift));
-    return fitToEnd(walk, walk[0] * (1 + (basket.returnPct * share) / 100));
-  };
-  return { "1M": fit(30, 1, 1 / 12), "6M": fit(60, 2, 1 / 2), "1Y": fit(90, 3, 1) };
-}
-
-export function getBuilderSeed() {
-  const items = allocation([["NVDA", 35], ["MSFT", 25], ["GOOGL", 20], ["MU", 20]]);
-  const picked = items.map((s) => s.label);
-  const suggested = CHIP_RESULTS.filter(([t]) => !picked.includes(t)).map(([t]) => t);
-  return { items, pool: listStockPool(picked), suggested, tags: SEARCH_TAGS };
-}
-
-export function stockName(ticker: string) {
-  return STOCKS[ticker]?.name ?? ticker;
-}
+export const stockName = (stocks: Record<string, Stock>, ticker: string) => stocks[ticker]?.name ?? ticker;

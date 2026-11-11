@@ -25,7 +25,7 @@ export function SearchHitRow({ hit }: { hit: SearchHit }) {
           {hit.caption}
         </Text>
       </View>
-      <Delta value={hit.change} size="sm" />
+      {hit.change !== undefined ? <Delta value={hit.change} size="sm" /> : null}
     </Pressable>
   );
 }

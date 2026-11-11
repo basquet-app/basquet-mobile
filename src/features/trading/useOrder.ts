@@ -1,19 +1,36 @@
 import { useState } from "react";
-import { simulateRequest } from "@/lib/simulate";
+import type { OrderDto } from "@/api/types";
+import { usePlaceOrder, useStartRecurring } from "@/services/orders";
 
-type OrderOptions = { balance: number; minAmount: number; initialAmount?: string };
+type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string };
 
-// One buy or sell: the amount, how often, and the form → processing → done steps.
-export function useOrder({ balance, minAmount, initialAmount = "25" }: OrderOptions) {
-  const [step, setStep] = useState<"form" | "processing" | "done">("form");
+const CADENCE: Record<string, "weekly" | "monthly"> = { Monday: "weekly", "1st of the month": "monthly" };
+
+// One buy or sell: the amount, how often, and the form → processing → done (or failed) steps, against the backend.
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "25" }: OrderOptions) {
+  const [step, setStep] = useState<"form" | "processing" | "done" | "failed">("form");
   const [amount, setAmount] = useState(initialAmount);
   const [frequency, setFrequency] = useState("once");
+  const [result, setResult] = useState<OrderDto | undefined>();
+  const [error, setError] = useState<string | undefined>();
+  const place = usePlaceOrder();
+  const startRecurring = useStartRecurring();
   const value = parseFloat(amount) || 0;
 
   async function submit() {
     setStep("processing");
-    await simulateRequest(2200);
-    setStep("done");
+    try {
+      // Selling everything you hold sends "all", so rounding never leaves dust behind.
+      const all = side === "Sell" && Math.abs(value - balance) < 0.01;
+      const order = await place({ kind: side === "Sell" ? "sell" : "buy", basketId, amount: all ? "all" : value });
+      setResult(order);
+      if (order.status === "failed") throw new Error(order.failureReason ?? "The order didn’t go through.");
+      if (side === "Buy" && CADENCE[frequency]) await startRecurring({ basketId, amount: value, cadence: CADENCE[frequency] });
+      setStep("done");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The order didn’t go through.");
+      setStep("failed");
+    }
   }
 
   return {
@@ -23,9 +40,12 @@ export function useOrder({ balance, minAmount, initialAmount = "25" }: OrderOpti
     frequency,
     setFrequency,
     value,
+    result,
+    error,
     invalid: value < minAmount || value > balance,
     repeats: frequency === "once" ? undefined : frequency,
     submit,
+    retry: () => setStep("form"),
   };
 }
 
