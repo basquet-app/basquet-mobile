@@ -1,0 +1,44 @@
+// Animations run on native worklets; the libraries ship JS mocks for tests.
+jest.mock("react-native-worklets", () => require("react-native-worklets/src/mock"));
+// Reanimated's own mock still boots the native module, so a tiny stand-in: plain Views and values that don't animate.
+jest.mock("react-native-reanimated", () => {
+  const { View } = require("react-native");
+  const id = (v: unknown) => v;
+  // Builder-style animations (ZoomIn.duration(180).springify()...) return themselves at every step.
+  const enter: Record<string, unknown> = new Proxy({}, { get: () => () => enter });
+  return {
+    __esModule: true,
+    default: { View, createAnimatedComponent: id },
+    View,
+    createAnimatedComponent: id,
+    useSharedValue: (v: unknown) => ({ value: v, get: () => v, set: () => undefined }),
+    useAnimatedStyle: () => ({}),
+    withTiming: id,
+    withSpring: id,
+    withRepeat: id,
+    withSequence: (...v: unknown[]) => v[v.length - 1],
+    Easing: { out: id, in: id, inOut: id, ease: id, cubic: id },
+    ReduceMotion: { System: "system", Always: "always", Never: "never" },
+    SlideInUp: enter,
+    SlideOutUp: enter,
+    FadeIn: enter,
+    FadeOut: enter,
+    ZoomIn: enter,
+    LinearTransition: enter,
+    interpolate: (v: number) => v,
+  };
+});
+
+// Haptics and navigation have no native side in tests; stub them so components render and presses can be checked.
+jest.mock("expo-haptics", () => ({
+  selectionAsync: jest.fn(),
+  impactAsync: jest.fn(),
+  notificationAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Success: "success" },
+}));
+
+export const mockPush = jest.fn();
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }), Link: ({ children }: { children: unknown }) => children }));
+
+beforeEach(() => mockPush.mockClear());
