@@ -8,7 +8,8 @@ import type { Reaction, SubjectPreview } from "@/types/social";
 export type BasketDto = Omit<Basket, "minAmount" | "curator" | "tags"> & { minAmount: string; curator: Person | null; tags: BasketTag[] };
 export type StockDto = { ticker: string; name: string; price: string; change: number };
 
-export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string };
+// eligible, xHandle and alerts are newer fields; an older backend leaves them out.
+export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean };
 
 export type PortfolioDto = {
   cash: string;
@@ -70,3 +71,13 @@ export type RecurringDto = { id: string; basketId: string; amount: string; caden
 
 export type SearchHitDto = { id: string; kind: "basket" | "stock"; title: string; caption: string; href: string; change?: number; items?: AllocationItem[] };
 export type SearchDto = { baskets: SearchHitDto[]; stocks: SearchHitDto[]; people: Person[] };
+
+export type ActivityDto = {
+  id: string;
+  kind: "buy" | "sell" | "rebalance" | "deposit" | "gift_sent" | "gift_received" | "gift_claimed";
+  title: string;
+  detail: string;
+  amount: string | null;
+  href: string | null;
+  createdAt: string;
+};

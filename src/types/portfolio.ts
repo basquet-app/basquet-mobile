@@ -12,6 +12,8 @@ export type ActivityItem = {
   icon: IconName;
   title: string;
   detail: string;
+  amount?: number;
+  href?: string;
 };
 
 export type RecurringBuy = {
@@ -30,6 +32,5 @@ export type Portfolio = {
   changePct: number;
   balance: number;
   positions: PortfolioPosition[];
-  activity: ActivityItem[];
   recurring: RecurringBuy[];
 };

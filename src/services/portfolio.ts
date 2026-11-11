@@ -23,7 +23,6 @@ export function usePortfolio(): Portfolio {
     changePct: dto?.changePct ?? 0,
     balance: toMoney(dto?.cash),
     positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight })),
-    activity: [],
     recurring,
   };
 }

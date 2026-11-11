@@ -4,10 +4,10 @@ import { isToday, shortDay, timeAgo } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
 import type { AppNotification } from "@/types/notification";
 import type { Person } from "@/types/person";
-import type { RecurringBuy } from "@/types/portfolio";
+import type { ActivityItem, RecurringBuy } from "@/types/portfolio";
 import type { Post } from "@/types/social";
 import type { Stock } from "@/types/stock";
-import type { BasketDto, NotificationDto, PostDto, RecurringDto, StockDto } from "./types";
+import type { ActivityDto, BasketDto, NotificationDto, PostDto, RecurringDto, StockDto } from "./types";
 
 // Someone whose account was removed still renders, as "Someone".
 const UNKNOWN: Person = { name: "Someone", handle: "unknown" };
@@ -35,4 +35,25 @@ export function toNotification(dto: NotificationDto): AppNotification {
 
 export function toRecurring(dto: RecurringDto): RecurringBuy {
   return { id: dto.id, basketId: dto.basketId, amount: toMoney(dto.amount), cadence: `every ${dto.cadence === "weekly" ? "week" : "month"}`, nextBuy: shortDay(dto.nextRunAt), buys: dto.buys, paused: dto.status === "paused" };
+}
+
+const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
+  buy: "plus",
+  sell: "arrow-up",
+  rebalance: "swap",
+  deposit: "arrow-down-left",
+  gift_sent: "gift",
+  gift_received: "gift",
+  gift_claimed: "gift",
+};
+
+export function toActivity(dto: ActivityDto): ActivityItem {
+  return {
+    id: dto.id,
+    icon: ACTIVITY_ICONS[dto.kind] ?? "swap",
+    title: dto.title,
+    detail: [dto.detail, timeAgo(dto.createdAt)].filter(Boolean).join(" · "),
+    amount: dto.amount ? toMoney(dto.amount) : undefined,
+    href: dto.href ?? undefined,
+  };
 }
