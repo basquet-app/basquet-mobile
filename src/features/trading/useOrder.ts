@@ -4,12 +4,12 @@ import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
 import { usePlaceOrder, useStartRecurring } from "@/services/orders";
 
-type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string };
+type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
 
 const CADENCE: Record<string, "weekly" | "monthly"> = { Monday: "weekly", "1st of the month": "monthly" };
 
-// One buy or sell: the amount, how often, and the form → processing → done (or failed) steps, against the backend.
-export function useOrder({ basketId, side, balance, minAmount, initialAmount = "25" }: OrderOptions) {
+// One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done (or failed) steps, against the backend.
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "25", ticker }: OrderOptions) {
   const [step, setStep] = useState<"form" | "processing" | "done" | "failed">("form");
   const [amount, setAmount] = useState(initialAmount);
   const [frequency, setFrequency] = useState("once");
@@ -25,7 +25,9 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
     try {
       // Selling everything you hold sends "all", so rounding never leaves dust behind.
       const all = side === "Sell" && Math.abs(value - balance) < 0.01;
-      const order = await place({ kind: side === "Sell" ? "sell" : "buy", basketId, amount: all ? "all" : value });
+      // A ticker sells just that stock's units in this basket.
+      const kind = side === "Buy" ? "buy" : ticker ? "sell_stock" : "sell";
+      const order = await place({ kind, basketId, ticker, amount: all ? "all" : value });
       setResult(order);
       if (order.status === "failed") throw new Error(order.failureReason ?? "The order didn’t go through.");
       if (side === "Buy" && CADENCE[frequency]) await startRecurring({ basketId, amount: value, cadence: CADENCE[frequency] });

@@ -15,10 +15,10 @@ import { formatUsd, formatUsdShort } from "@/lib/format";
 import type { Basket } from "@/types/basket";
 import type { Order } from "./useOrder";
 
-type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; balance: number };
+type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; balance: number; ticker?: string };
 
-// Figma Buy screen: amount, how often, when the next buy lands, what pays, and the action docked at the bottom. Sell keeps only the amount.
-export function OrderForm({ basket, order, side, balance }: OrderFormProps) {
+// Figma Buy screen: amount, how often, when the next buy lands, what pays, and the action docked at the bottom. Sell keeps only the amount; with a ticker it sells that one stock.
+export function OrderForm({ basket, order, side, balance, ticker }: OrderFormProps) {
   const [source, setSource] = useState<PaymentMethodId>("balance");
   const stocks = basket.allocation.length;
   const sell = side === "Sell";
@@ -29,7 +29,7 @@ export function OrderForm({ basket, order, side, balance }: OrderFormProps) {
   const cta = sell ? `Sell ${formatUsdShort(order.value)}` : `Buy ${formatUsdShort(order.value)} ${frequencyCta(order.frequency)}`.trim();
   return (
     <Screen
-      header={<AppBar left={<BackButton />} title={`${side} ${basket.name}`} />}
+      header={<AppBar left={<BackButton />} title={`${side} ${ticker ?? basket.name}`} />}
       footer={
         <Dock>
           <SwipeButton tone={sell ? "danger" : "primary"} disabled={order.invalid} onConfirm={order.submit} label={`Swipe to ${cta.charAt(0).toLowerCase()}${cta.slice(1)}`} />
@@ -45,7 +45,7 @@ export function OrderForm({ basket, order, side, balance }: OrderFormProps) {
           quick={sell ? [25, 100, 500] : [5, 25, 100, 250]}
           balance={balance}
           min={basket.minAmount}
-          note={sell ? `You hold ${formatUsd(balance)}. Gas-free, sold across ${stocks} stocks by weight.` : `Gas-free. Spread across ${stocks} stocks by weight.`}
+          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. Gas-free; the rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. Gas-free, sold across ${stocks} stocks by weight.` : `Gas-free. Spread across ${stocks} stocks by weight.`}
         />
         {sell ? null : (
           <>

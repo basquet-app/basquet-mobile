@@ -17,10 +17,10 @@ import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { ShareCardImage } from "./ShareCardImage";
 
-type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; amount: number; repeats?: string; orderId?: string; onClose: () => void };
+type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; amount: number; repeats?: string; orderId?: string; onClose: () => void };
 
 // Figma Bought screen: big check, what happened, the lime share card, an optional note (a web addition), Share to X / Done.
-export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: OrderDoneProps) {
+export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onClose }: OrderDoneProps) {
   const [note, setNote] = useState("");
   const shareTrade = useShareTrade();
   const me = useCurrentUser();
@@ -55,7 +55,7 @@ export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: O
         <View className="size-18 items-center justify-center rounded-full bg-lime">
           <Icon name="check" size={32} strokeWidth={2} className="text-on-lime" />
         </View>
-        <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${basket.name}` : `You own ${basket.name}`}</Text>
+        <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
         <Text className="text-center text-lead text-ink-2">
           {sold ? "The cash is back in your balance." : `${formatUsd(amount)} bought across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
         </Text>

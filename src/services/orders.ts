@@ -8,13 +8,13 @@ const MAX_POLLS = 50;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type PlaceOrder = { kind: "buy" | "sell" | "rebalance"; basketId: string; amount?: number | "all" };
+type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; amount?: number | "all" };
 
 // Places the order (one idempotency key per tap, so a retry can't buy twice), then polls until it fills or fails.
 export function usePlaceOrder() {
   const client = useQueryClient();
-  return async ({ kind, basketId, amount }: PlaceOrder): Promise<OrderDto> => {
-    const body = { kind, basketId, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
+  return async ({ kind, basketId, ticker, amount }: PlaceOrder): Promise<OrderDto> => {
+    const body = { kind, basketId, ticker, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
     let { order } = await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey: newIdempotencyKey() });
     for (let i = 0; i < MAX_POLLS && (order.status === "created" || order.status === "submitted"); i++) {
       await wait(POLL_MS);

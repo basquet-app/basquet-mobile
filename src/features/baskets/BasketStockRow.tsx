@@ -1,12 +1,15 @@
 import { View } from "react-native";
 import { StockIcon } from "@/components/market/StockIcon";
+import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import type { Stock } from "@/types/stock";
 
-// The web BasketStockRow (phone): logo, name over ticker and weight, then price over today's move.
-export function BasketStockRow({ stock, weight }: { stock: Stock; weight: number }) {
+type BasketStockRowProps = { stock: Stock; weight: number; onSell?: () => void };
+
+// The web BasketStockRow (phone): logo, name over ticker and weight, price over today's move, and a small Sell when you own the basket.
+export function BasketStockRow({ stock, weight, onSell }: BasketStockRowProps) {
   return (
     <View className="flex-row items-center gap-3 py-3.5">
       <StockIcon ticker={stock.ticker} color={stock.color} size={40} />
@@ -22,6 +25,11 @@ export function BasketStockRow({ stock, weight }: { stock: Stock; weight: number
         <Text className="font-semibold">{formatUsd(stock.price)}</Text>
         <Delta value={stock.change} size="sm" />
       </View>
+      {onSell ? (
+        <Button variant="tertiary" size="sm" label={`Sell ${stock.ticker}`} onPress={onSell} className="h-7 px-3">
+          Sell
+        </Button>
+      ) : null}
     </View>
   );
 }

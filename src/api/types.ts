@@ -57,7 +57,7 @@ export type GiftDto = {
 
 export type OrderDto = {
   id: string;
-  kind: "buy" | "sell" | "rebalance";
+  kind: "buy" | "sell" | "rebalance" | "sell_stock";
   basketId: string;
   amount: string;
   filled: string | null;
