@@ -6,6 +6,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly reasons: string[] = [],
   ) {
     super(message);
   }
@@ -35,8 +36,8 @@ export async function api<T>(path: string, { method = "GET", body, idempotencyKe
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = (data as { error?: { code?: string; message?: string } }).error;
-    throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`);
+    const error = (data as { error?: { code?: string; message?: string; reasons?: string[] } }).error;
+    throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`, error?.reasons ?? []);
   }
   return data as T;
 }
