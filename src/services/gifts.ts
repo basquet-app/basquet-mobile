@@ -7,6 +7,7 @@ import type { Basket } from "@/types/basket";
 import type { Person } from "@/types/person";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { useBaskets } from "./catalog";
+import { track } from "@/lib/observability/analytics";
 
 // A gift sent as a link has no recipient until someone claims it.
 const LINK: Person = { name: "Anyone with the link", handle: "" };
@@ -60,6 +61,7 @@ export function useSendGift() {
       idempotencyKey: newIdempotencyKey(),
       body: { basketId: gift.basketId, amount: gift.amount.toFixed(2), toHandle: gift.toHandle || undefined, message: gift.message || undefined },
     });
+    track("gift_sent", { basket_id: gift.basketId, to_handle: !!gift.toHandle });
     client.invalidateQueries({ queryKey: ["gifts"] });
     client.invalidateQueries({ queryKey: ["portfolio"] });
     client.invalidateQueries({ queryKey: ["me"] });
@@ -72,6 +74,7 @@ export function useClaimGift() {
   const client = useQueryClient();
   return async (code: string) => {
     const { order } = await api<{ order: OrderDto }>(`/gifts/${code}/claim`, { method: "POST" });
+    track("gift_claimed");
     client.invalidateQueries({ queryKey: ["gifts"] });
     client.invalidateQueries({ queryKey: ["portfolio"] });
     return order;

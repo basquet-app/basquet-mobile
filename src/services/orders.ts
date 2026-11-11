@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { api, newIdempotencyKey } from "@/api/client";
 import type { OrderDto } from "@/api/types";
+import { track } from "@/lib/observability/analytics";
 
 const POLL_MS = 1200;
 // Stop waiting after about a minute; the order keeps settling in the background and shows up in Portfolio.
@@ -20,6 +21,7 @@ export function usePlaceOrder() {
       await wait(POLL_MS);
       ({ order } = await api<{ order: OrderDto }>(`/orders/${order.id}`));
     }
+    track(`order_${order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
     for (const key of ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings"]) client.invalidateQueries({ queryKey: [key] });
     return order;
   };

@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { toBasket } from "@/api/mappers";
 import type { BasketDto } from "@/api/types";
 import type { Stock, StockColor } from "@/types/stock";
+import { track } from "@/lib/observability/analytics";
 
 export type NewBasket = { name: string; description?: string; weights: { ticker: string; weight: number }[] };
 
@@ -24,11 +25,19 @@ function useSaveBasket() {
 // Your own basket, curated by you; weights are whole percents that add up to 100.
 export function useCreateBasket() {
   const save = useSaveBasket();
-  return (draft: NewBasket) => save("/baskets", { ...draft, description: draft.description || undefined });
+  return async (draft: NewBasket) => {
+    const basket = await save("/baskets", { ...draft, description: draft.description || undefined });
+    track("basket_created", { basket_id: basket.id });
+    return basket;
+  };
 }
 
 // A copy of someone's basket with the same weights, curated by you.
 export function useCopyBasket() {
   const save = useSaveBasket();
-  return (basketId: string) => save(`/baskets/${basketId}/copy`, {});
+  return async (basketId: string) => {
+    const basket = await save(`/baskets/${basketId}/copy`, {});
+    track("basket_copied", { from_basket_id: basketId });
+    return basket;
+  };
 }
