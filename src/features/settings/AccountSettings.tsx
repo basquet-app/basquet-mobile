@@ -5,13 +5,13 @@ import { TextField } from "@/components/forms/TextField";
 import { useToast } from "@/components/toasts/toast-context";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 import { atHandle, shortAddress } from "@/lib/identity";
 import { updateProfile, useAccountEmail, useCurrentUser, useWalletAddress } from "@/services/session";
 import { useQueryClient } from "@tanstack/react-query";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
+import { XAccountRow } from "./XAccountRow";
 
 // Profile fields with save, then the connected X account and Base wallet.
 export function AccountSettings() {
@@ -63,7 +63,7 @@ export function AccountSettings() {
         </View>
       </SettingsSection>
       <SettingsSection title="Connected" description="Your X account and the wallet that holds your stocks.">
-        <SettingsRow icon="x-logo" title="X" detail={atHandle(me.handle)} end={<Tag tone="up">Connected</Tag>} />
+        <XAccountRow />
         <SettingsRow
           icon="wallet"
           title="Base wallet"
