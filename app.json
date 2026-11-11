@@ -37,7 +37,14 @@
       ],
       "expo-secure-store",
       "expo-web-browser",
-      "react-native-quick-crypto"
+      "react-native-quick-crypto",
+      [
+        "expo-notifications",
+        {
+          "color": "#d4f36b",
+          "defaultChannel": "default"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
