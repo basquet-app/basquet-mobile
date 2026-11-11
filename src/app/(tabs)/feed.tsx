@@ -19,17 +19,27 @@ export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
   const [person, setPerson] = useState<string | null>(null);
   const following = useFollowing();
+  // Who Following lists is fixed until you switch tabs, so unfollowing from a post doesn't pull posts out from under you.
+  const [listed, setListed] = useState(following);
   const me = getCurrentUser().handle;
   const posts = [...useMyPosts(), ...listPosts()].filter((p) => {
     if (person) return p.author.handle === person;
-    return tab !== TABS[0] || p.author.handle === me || following.includes(p.author.handle);
+    return tab !== TABS[0] || p.author.handle === me || listed.includes(p.author.handle);
   });
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
     <Screen header={<MainAppBar title="Feed" />} className="gap-5">
       <FollowingStrip people={listPeopleByHandle(following)} selected={person} onSelect={setPerson} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4">
-        <SegmentedControl options={TABS} value={tab} onChange={setTab} className="flex-nowrap" />
+        <SegmentedControl
+          options={TABS}
+          value={tab}
+          onChange={(next) => {
+            setTab(next);
+            setListed(following);
+          }}
+          className="flex-nowrap"
+        />
       </ScrollView>
       <View className="gap-3 px-4">
         {visible.map((p) => (

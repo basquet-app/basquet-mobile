@@ -9,21 +9,19 @@ import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { atHandle } from "@/lib/identity";
 import { getBasket } from "@/services/catalog";
-import { useFollowing } from "@/services/follows";
 import { getCurrentUser } from "@/services/session";
 import type { Post } from "@/types/social";
 import { FollowButton } from "./FollowButton";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
 
-// A post: who (tap for their profile), what they did and when, Follow if you don't yet, their note, the basket inset, reactions.
+// A post: who (tap for their profile), what they did and when, Follow or Following, their note, the basket inset, reactions.
 export function PostCard({ post }: { post: Post }) {
   const router = useRouter();
-  const following = useFollowing();
   const handle = atHandle(post.author.handle);
   const a = POST_ACTIONS[post.action] ?? POST_ACTIONS.Copied;
   const spark = post.subject.type === "basket" ? getBasket(post.subject.id)?.spark : undefined;
-  const stranger = post.author.handle !== getCurrentUser().handle && !following.includes(post.author.handle);
+  const other = post.author.handle !== getCurrentUser().handle;
   return (
     <Glass className="gap-3.5 p-4">
       <View className="flex-row items-center gap-3">
@@ -50,7 +48,7 @@ export function PostCard({ post }: { post: Post }) {
             </Text>
           </View>
         </Pressable>
-        {stranger ? <FollowButton person={post.author} /> : null}
+        {other ? <FollowButton person={post.author} /> : null}
       </View>
       {post.body ? <Text className="text-lead">{post.body}</Text> : null}
       {post.preview ? <PostSubject subject={post.subject} preview={post.preview} spark={spark} /> : null}
