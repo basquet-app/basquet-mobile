@@ -23,6 +23,7 @@ export default function MenuScreen() {
       <SettingsSection title="Explore">
         <SettingsRow icon="swap" title="Activity" detail="Buys, sells, gifts and deposits" href="/activity" />
         <SettingsRow icon="gift" title="Gifts" detail="Send baskets and claim yours" href="/gifts" />
+        <SettingsRow icon="sparkle" title="Learn" detail="How baskets, buying and gifting work" href="/learn" />
       </SettingsSection>
       <SettingsSection title="Settings">
         {SETTINGS.map((s) => (
