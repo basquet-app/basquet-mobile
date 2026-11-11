@@ -16,6 +16,7 @@ import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/constants/env";
 import { STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
 import { AuthBridge } from "@/features/auth/AuthBridge";
+import { MissingConfig } from "@/features/auth/MissingConfig";
 import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
 
@@ -35,6 +36,8 @@ const INTER = [
 ];
 
 export default function RootLayout() {
+  // Without a Privy App ID the SDK never becomes ready; say how to fix it instead of an endless splash.
+  if (!PRIVY_APP_ID) return <MissingConfig />;
   return (
     <PrivyProvider appId={PRIVY_APP_ID} clientId={PRIVY_CLIENT_ID} config={{ embedded: { ethereum: { createOnLogin: "users-without-wallets" } } }}>
       <QueryClientProvider client={queryClient}>
