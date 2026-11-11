@@ -47,3 +47,12 @@ export const mockPush = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }), Link: ({ children }: { children: unknown }) => children }));
 
 beforeEach(() => mockPush.mockClear());
+
+// Observability SDKs need native modules; tests only check that the app calls them safely.
+jest.mock("@sentry/react-native", () => ({
+  init: jest.fn(),
+  wrap: (c: unknown) => c,
+  captureException: jest.fn(),
+  setUser: jest.fn(),
+}));
+jest.mock("posthog-react-native", () => jest.fn());

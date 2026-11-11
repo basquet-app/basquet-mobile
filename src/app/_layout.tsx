@@ -20,7 +20,10 @@ import { MissingConfig } from "@/features/auth/MissingConfig";
 import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
 import { PushBridge } from "@/features/push/PushBridge";
+import { ScreenTracker } from "@/lib/observability/ScreenTracker";
+import { initSentry, Sentry } from "@/lib/observability/sentry";
 
+initSentry();
 SplashScreen.preventAutoHideAsync();
 
 // One Inter family so fontWeight picks the face, like the web.
@@ -36,7 +39,7 @@ const INTER = [
   },
 ];
 
-export default function RootLayout() {
+function RootLayout() {
   // Without a Privy App ID the SDK never becomes ready; say how to fix it instead of an endless splash.
   if (!PRIVY_APP_ID) return <MissingConfig />;
   return (
@@ -70,6 +73,7 @@ function App() {
     <GestureHandlerRootView className="flex-1">
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
+      <ScreenTracker />
       <ToastProvider>
       {signedIn && named ? <PushBridge /> : null}
       <Stack screenOptions={STACK}>
@@ -92,3 +96,6 @@ function App() {
     </GestureHandlerRootView>
   );
 }
+
+// Catches render crashes and reports them with the screen they happened on.
+export default Sentry.wrap(RootLayout);

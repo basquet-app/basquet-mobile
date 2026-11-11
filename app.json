@@ -44,6 +44,14 @@
           "color": "#d4f36b",
           "defaultChannel": "default"
         }
+      ],
+      [
+        "@sentry/react-native",
+        {
+          "organization": "basquet",
+          "project": "basquet-mobile",
+          "url": "https://sentry.io/"
+        }
       ]
     ],
     "experiments": {

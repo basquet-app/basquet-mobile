@@ -1,7 +1,8 @@
-const { getDefaultConfig } = require("expo/metro-config");
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 const { withUniwindConfig } = require("uniwind/metro");
 
-const config = getDefaultConfig(__dirname);
+// Sentry's Expo config is Expo's default plus debug IDs, so uploaded source maps match crashes.
+const config = getSentryExpoConfig(__dirname);
 
 // Privy's dependencies need these resolution tweaks: isows and zustand break with package exports on, jose needs its browser build.
 config.resolver.resolveRequest = (context, moduleName, platform) => {

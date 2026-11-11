@@ -2,6 +2,7 @@ import { usePrivy } from "@privy-io/expo";
 import { useEffect } from "react";
 import { api, setTokenGetter } from "@/api/client";
 import { queryClient } from "@/api/query-client";
+import { setObservedUser } from "@/lib/observability/identity";
 
 // Connects Privy to the API client: requests carry a fresh token, the wallet is synced once per sign-in, and signing out clears cached data.
 export function AuthBridge() {
@@ -11,6 +12,7 @@ export function AuthBridge() {
     setTokenGetter(getAccessToken);
   }, [getAccessToken]);
   useEffect(() => {
+    setObservedUser(userId);
     if (!userId) {
       queryClient.clear();
       return;
