@@ -19,7 +19,7 @@ The app talks to `basquet-backend`. Start that first (see its README): `npm run 
 
    After the first build, `npx expo start` is enough until native dependencies change. `LANG` stops CocoaPods failing on a non-UTF-8 shell.
 
-Add funds uses the backend's dev funding (`ENABLE_DEV_FUNDING=true`), which credits test USDC; production refuses it.
+Add funds opens Coinbase Onramp (`POST /onramp/session`) in an in-app browser; while the backend has no CDP keys it falls back to dev funding (`ENABLE_DEV_FUNDING=true`), which credits test USDC and which production refuses.
 
 ## What's live and what isn't
 
@@ -32,7 +32,12 @@ Add funds uses the backend's dev funding (`ENABLE_DEV_FUNDING=true`), which cred
 | Feed, posts, profiles, follows, bookmarks | Backend social routes |
 | Gifts (send, claim, history) | Backend gifts |
 | Notifications | Backend inbox |
-| Build a basket, Ask, Leaderboard (parked), Activity | Local data or empty: no backend endpoint yet |
+| Activity, holders, holdings, build and copy, report and block, push devices and alerts, Ask, eligibility, Connect X, on-ramp, sell one stock | v2 endpoints (`.claude/api-contract-v2.md`); each shows its empty state on 404 until the backend ships it |
+| Leaderboard | Parked (not routed), local data |
+
+## Builds with EAS
+
+`eas.json` has `development` (dev client, internal), `preview` (internal) and `production` profiles, each reading the EAS environment of the same name. Before the first build: run `npx eas-cli@latest init` to create the project (it writes `extra.eas.projectId` to the app config, which push notifications need), then set `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_PRIVY_APP_ID` and `EXPO_PUBLIC_PRIVY_CLIENT_ID` in each EAS environment. Until there's a projectId the app skips push registration and logs why.
 
 ## Commands
 
