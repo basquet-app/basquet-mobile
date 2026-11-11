@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/brand/LogoMark";
 import { TextField } from "@/components/forms/TextField";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { LegalNote } from "@/features/auth/LegalNote";
 
 // Sign in with an email code through Privy; a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
@@ -33,7 +34,7 @@ export default function SignInScreen() {
         <View className="gap-3">
           <LogoMark size={44} />
           <Text className="text-heading font-semibold">{sent ? "Check your email" : "Sign in to Basquet"}</Text>
-          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of real stocks on Base. We’ll email you a code, no password."}</Text>
+          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of tokenized stocks on Base. We’ll email you a code, no password."}</Text>
         </View>
         {sent ? (
           <View className="gap-4">
@@ -51,6 +52,7 @@ export default function SignInScreen() {
             <Button size="lg" loading={busy} disabled={!email.includes("@")} onPress={send}>
               Continue
             </Button>
+            <LegalNote />
           </View>
         )}
       </View>
