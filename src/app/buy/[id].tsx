@@ -8,16 +8,16 @@ import { useOrder } from "@/features/trading/useOrder";
 import { useBasket } from "@/services/catalog";
 import { useHeldValue, usePortfolio } from "@/services/portfolio";
 
-// Buy or sell one basket (?side=sell): the order screen, then processing while the backend fills it, then the result.
+// Buy or sell one basket (?side=sell, ?amount=5 prefills): the order screen, then processing while the backend fills it, then the result.
 export default function OrderScreen() {
   const router = useRouter();
-  const { id, side: param } = useLocalSearchParams<{ id: string; side?: string }>();
+  const { id, side: param, amount } = useLocalSearchParams<{ id: string; side?: string; amount?: string }>();
   const basket = useBasket(id);
   const side = param === "sell" ? "Sell" : "Buy";
   const held = useHeldValue(id) ?? 0;
   const cash = usePortfolio().balance;
   const balance = side === "Sell" ? held : cash;
-  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1 });
+  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount });
   if (!basket) return null;
   const close = () => router.back();
 

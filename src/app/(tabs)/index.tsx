@@ -10,19 +10,22 @@ import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
 import { LiveTrades } from "@/features/home/LiveTrades";
+import { StartCard } from "@/features/home/StartCard";
 import { formatUsd } from "@/lib/format";
 import { trendingBaskets, useBaskets } from "@/services/catalog";
 import { useRebalanceAll } from "@/services/orders";
 import { usePortfolio, usePositions } from "@/services/portfolio";
 
-// Home is the daily glance: balance, actions, your baskets, friends, trending. The detail lives on Portfolio.
+// Home is the daily glance: balance, actions, your baskets (or a $5 start), live trades, trending. The detail lives on Portfolio.
 export default function HomeScreen() {
   const router = useRouter();
   const toast = useToast();
   const portfolio = usePortfolio();
   const positions = usePositions();
   const rebalance = useRebalanceAll();
-  const trending = trendingBaskets(useBaskets(), 3, positions.map((p) => p.basketId));
+  const baskets = useBaskets();
+  const trending = trendingBaskets(baskets, 3, positions.map((p) => p.basketId));
+  const featured = baskets.find((b) => b.featured) ?? baskets[0];
   return (
     <Screen header={<MainAppBar />} backdrop>
       <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
@@ -41,13 +44,17 @@ export default function HomeScreen() {
           },
         ]}
       />
-      <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
-        <Carousel>
-          {positions.map((p) => (
-            <BasketMiniCard key={p.basketId} basket={p.basket} headline={formatUsd(p.value)} detail={<Delta value={p.returnPct} period="all time" size="sm" />} />
-          ))}
-        </Carousel>
-      </Section>
+      {positions.length ? (
+        <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
+          <Carousel>
+            {positions.map((p) => (
+              <BasketMiniCard key={p.basketId} basket={p.basket} headline={formatUsd(p.value)} detail={<Delta value={p.returnPct} period="all time" size="sm" />} />
+            ))}
+          </Carousel>
+        </Section>
+      ) : featured ? (
+        <StartCard basket={featured} />
+      ) : null}
       <LiveTrades />
       <TrendingBaskets baskets={trending} />
     </Screen>
