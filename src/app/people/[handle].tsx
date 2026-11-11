@@ -3,6 +3,7 @@ import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { ProfileCard } from "@/features/people/ProfileCard";
+import { ProfileMenu } from "@/features/people/ProfileMenu";
 import { ProfileTabs } from "@/features/people/ProfileTabs";
 import { basketsBy, useBaskets } from "@/services/catalog";
 import { useHoldings } from "@/services/holders";
@@ -20,7 +21,7 @@ export default function PersonScreen() {
   if (!profile) return null;
   const { person } = profile;
   return (
-    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} />}>
+    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={handle === me.handle ? undefined : <ProfileMenu person={person} />} />}>
       <ProfileCard
         person={person}
         stats={[

@@ -13,10 +13,11 @@ import { useFollowing } from "@/services/follows";
 import { useCurrentUser } from "@/services/session";
 import type { Post } from "@/types/social";
 import { FollowButton } from "./FollowButton";
+import { PostMenu } from "./PostMenu";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
 
-// A post: who (tap for their profile), what they did and when, Follow if you don't yet, their note, the basket inset, reactions.
+// A post: who (tap for their profile), what they did and when, Follow if you don't yet, ⋯ to report or block, their note, the basket inset, reactions.
 export function PostCard({ post }: { post: Post }) {
   const router = useRouter();
   const handle = atHandle(post.author.handle);
@@ -25,7 +26,8 @@ export function PostCard({ post }: { post: Post }) {
   const spark = basket?.spark;
   const me = useCurrentUser().handle;
   const following = useFollowing();
-  const stranger = post.author.handle !== me && !following.includes(post.author.handle);
+  const mine = post.author.handle === me;
+  const stranger = !mine && !following.includes(post.author.handle);
   return (
     <Glass className="gap-3.5 p-4">
       <View className="flex-row items-center gap-3">
@@ -53,6 +55,7 @@ export function PostCard({ post }: { post: Post }) {
           </View>
         </Pressable>
         {stranger ? <FollowButton person={post.author} /> : null}
+        {mine ? null : <PostMenu post={post} />}
       </View>
       {post.body ? <Text className="text-lead">{post.body}</Text> : null}
       {post.preview ? <PostSubject subject={post.subject} preview={post.preview} spark={spark} /> : null}
