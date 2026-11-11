@@ -1,4 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
 import { usePlaceOrder, useStartRecurring } from "@/services/orders";
 
@@ -13,6 +15,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
   const [frequency, setFrequency] = useState("once");
   const [result, setResult] = useState<OrderDto | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const client = useQueryClient();
   const place = usePlaceOrder();
   const startRecurring = useStartRecurring();
   const value = parseFloat(amount) || 0;
@@ -28,6 +31,8 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
       if (side === "Buy" && CADENCE[frequency]) await startRecurring({ basketId, amount: value, cadence: CADENCE[frequency] });
       setStep("done");
     } catch (e) {
+      // Refreshing your account flips the screen to the not-eligible state.
+      if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
       setError(e instanceof Error ? e.message : "The order didn’t go through.");
       setStep("failed");
     }
