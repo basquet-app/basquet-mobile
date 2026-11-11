@@ -19,7 +19,7 @@ export function toBasket(dto: BasketDto): Basket {
 }
 
 export function toStock(dto: StockDto): Stock {
-  return { ticker: dto.ticker, name: dto.name, price: toMoney(dto.price), change: dto.change, color: 1 };
+  return { ticker: dto.ticker, name: dto.name, price: toMoney(dto.price), change: dto.change, color: 1, tradable: dto.tradable ?? true };
 }
 
 export function toPost(dto: PostDto): Post {

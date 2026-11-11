@@ -12,6 +12,8 @@ export type Stock = {
   color: StockColor;
   price: number;
   change: number;
+  // False when it can't be bought on Base right now; the backend still lists it because a basket holds it.
+  tradable?: boolean;
 };
 
 export type Holding = Stock & {

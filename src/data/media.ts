@@ -11,4 +11,5 @@ export const AVATAR_PHOTOS: Record<string, string> = {
   "Zoe Chen": "https://randomuser.me/api/portraits/women/44.jpg",
 };
 
-export const STOCK_LOGO_HOST = "https://assets.parqet.com/logos/symbol";
+// Coinbase's Tokenized Stocks API serves each stock token's logo by its symbol (the ticker plus "c").
+export const STOCK_LOGO_HOST = "https://api.coinbase.com/v1/tokenized-stocks/images";

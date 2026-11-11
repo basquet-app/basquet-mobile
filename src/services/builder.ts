@@ -9,7 +9,8 @@ export type NewBasket = { name: string; description?: string; weights: { ticker:
 
 // Every live stock for the picker, with the given tickers first; colours follow the order.
 export function stockPool(stocks: Record<string, Stock>, first: string[]): Stock[] {
-  const order = [...first, ...Object.keys(stocks).filter((t) => !first.includes(t))];
+  // Only what can be bought on Base; a basket can't be saved with anything else.
+  const order = [...first, ...Object.keys(stocks).filter((t) => !first.includes(t) && stocks[t]?.tradable !== false)];
   return order.flatMap((ticker, i) => (stocks[ticker] ? [{ ...stocks[ticker], color: ((i % 6) + 1) as StockColor }] : []));
 }
 
