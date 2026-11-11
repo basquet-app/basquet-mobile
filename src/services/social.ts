@@ -78,10 +78,21 @@ export function listBasketIdsHeldBy(handle: string): string[] {
   return Object.keys(FRIENDS_HOLDING).filter((id) => FRIENDS_HOLDING[id]?.some((p) => p.handle === handle));
 }
 
-// Recent posts from people you follow (not your own), for the Home strip.
-export function listFriendMoves(limit = 3): Post[] {
+const MINUTES = { m: 1, h: 60, d: 1440, w: 10080 } as const;
+
+// "5h" or "2d" as minutes ago, so trades can be ordered newest first.
+function ageMinutes(time: string) {
+  const n = Number.parseInt(time, 10);
+  return n * (MINUTES[time.slice(-1) as keyof typeof MINUTES] ?? 1);
+}
+
+// The latest basket buys and copies by other people, newest first, for Live on Home (each can be copied).
+export function listLiveTrades(limit = 4): Post[] {
   const me = getCurrentUser().handle;
-  return listPosts().filter((p) => p.author.handle !== me).slice(0, limit);
+  return listPosts()
+    .filter((p) => p.author.handle !== me && p.subject.type === "basket" && p.action !== "Sold")
+    .sort((a, b) => ageMinutes(a.time) - ageMinutes(b.time))
+    .slice(0, limit);
 }
 
 // Everyone the app knows, once each: post authors and friends who hold baskets.

@@ -9,7 +9,7 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
-import { FriendsMoves } from "@/features/home/FriendsMoves";
+import { LiveTrades } from "@/features/home/LiveTrades";
 import { formatUsd } from "@/lib/format";
 import { listTrendingBaskets } from "@/services/catalog";
 import { getPortfolio, getPositions } from "@/services/portfolio";
@@ -39,7 +39,7 @@ export default function HomeScreen() {
           ))}
         </Carousel>
       </Section>
-      <FriendsMoves />
+      <LiveTrades />
       <TrendingBaskets baskets={trending} />
     </Screen>
   );

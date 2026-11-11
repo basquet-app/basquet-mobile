@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 
 type SectionProps = {
   title?: string;
+  /** Small mark right after the title, e.g. the Live dot. */
+  badge?: ReactNode;
   /** Text link at the right of the title, e.g. "See all". */
   action?: { label: string; onPress: () => void; icon?: IconName };
   /** Quiet count or status at the right when there is no action, e.g. "13 stocks". */
@@ -15,12 +17,15 @@ type SectionProps = {
   className?: string;
 };
 
-export function Section({ title, action, meta, children, className }: SectionProps) {
+export function Section({ title, badge, action, meta, children, className }: SectionProps) {
   return (
     <View className={cn("gap-3", className)}>
       {title ? (
         <View className="flex-row items-baseline justify-between gap-3 px-4">
-          <Text className="text-title font-semibold">{title}</Text>
+          <View className="flex-row items-center gap-2">
+            <Text className="text-title font-semibold">{title}</Text>
+            {badge}
+          </View>
           {action ? (
             action.icon ? (
               <Pressable
