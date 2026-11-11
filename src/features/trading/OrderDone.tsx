@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
+import { enablePush } from "@/services/devices";
 import { useCurrentUser } from "@/services/session";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
@@ -22,6 +23,10 @@ export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: O
   const shareTrade = useShareTrade();
   const me = useCurrentUser();
   const sold = side === "Sell";
+  // Right after a first buy is when updates matter (recurring buys, gifts, big moves), so that's when we ask; it never re-prompts.
+  useEffect(() => {
+    enablePush().catch((error) => console.info("Push: couldn't turn on", error));
+  }, []);
   const close = () => {
     // Only a written note becomes a post; the backend ties it to this filled order.
     if (note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);

@@ -1,5 +1,5 @@
 import { usePrivy } from "@privy-io/expo";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { toMoney } from "@/api/mappers";
 import type { MeDto } from "@/api/types";
@@ -34,6 +34,26 @@ export function useAccountEmail() {
   return email && "address" in email ? email.address : "";
 }
 
-export async function updateProfile(changes: { handle?: string; name?: string }) {
+export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean }) {
   return (await api<{ user: MeDto }>("/me", { method: "PATCH", body: changes })).user;
+}
+
+// Price-move alerts are on unless you turned them off (an older backend doesn't say).
+export function useAlerts() {
+  return useMe()?.alerts ?? true;
+}
+
+// Flips price-move alerts straight away and rolls back if the server says no.
+export function useSetAlerts() {
+  const client = useQueryClient();
+  return async (alerts: boolean) => {
+    const before = client.getQueryData<MeDto>(meQuery.queryKey);
+    if (before) client.setQueryData(meQuery.queryKey, { ...before, alerts });
+    try {
+      await updateProfile({ alerts });
+    } catch (error) {
+      client.setQueryData(meQuery.queryKey, before);
+      throw error;
+    }
+  };
 }

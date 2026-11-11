@@ -3,9 +3,9 @@ import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
-import { NOTIFICATION_PREFS } from "@/constants/notification-prefs";
 import { findSettingsSection, type SettingsSectionKey } from "@/constants/settings";
 import { AccountSettings } from "@/features/settings/AccountSettings";
+import { NotificationSettings } from "@/features/settings/NotificationSettings";
 import { HelpSettings, PaymentsSettings, PreferencesSettings, SecuritySettings } from "@/features/settings/OtherSettings";
 import { ToggleList, type ToggleItem } from "@/features/settings/ToggleList";
 
@@ -16,7 +16,7 @@ const PRIVACY: ToggleItem[] = [
 
 const SECTIONS: Record<SettingsSectionKey, () => ReactNode> = {
   account: () => <AccountSettings />,
-  notifications: () => <ToggleList title="Push notifications" description="Choose what we send to your phone." items={NOTIFICATION_PREFS} />,
+  notifications: () => <NotificationSettings />,
   preferences: () => <PreferencesSettings />,
   privacy: () => <ToggleList title="Privacy" description="Control what other people can see." items={PRIVACY} />,
   payments: () => <PaymentsSettings />,

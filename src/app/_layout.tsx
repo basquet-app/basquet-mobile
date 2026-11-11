@@ -19,6 +19,7 @@ import { AuthBridge } from "@/features/auth/AuthBridge";
 import { MissingConfig } from "@/features/auth/MissingConfig";
 import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
+import { PushBridge } from "@/features/push/PushBridge";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -70,6 +71,7 @@ function App() {
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
       <ToastProvider>
+      {signedIn && named ? <PushBridge /> : null}
       <Stack screenOptions={STACK}>
         <Stack.Protected guard={signedIn && named}>
           <Stack.Screen name="(tabs)" />
