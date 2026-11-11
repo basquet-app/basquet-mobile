@@ -1,3 +1,4 @@
+import { usePrivy } from "@privy-io/expo";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
@@ -14,6 +15,7 @@ const HELP = SETTINGS_SECTIONS.filter((s) => s.key === "help");
 // The avatar opens this: the Figma profile header, then (a web change) the pages that aren't tabs, settings, help and sign out.
 export default function MenuScreen() {
   const router = useRouter();
+  const { logout } = usePrivy();
   const me = getCurrentUser();
   return (
     <Screen backdrop header={<AppBar left={<BackButton />} />} bottom="none" className="gap-8 px-4">
@@ -31,7 +33,15 @@ export default function MenuScreen() {
         {HELP.map((s) => (
           <SettingsRow key={s.key} icon={s.icon} title={s.label} detail={s.detail} href={{ pathname: "/settings/[section]", params: { section: s.key } }} />
         ))}
-        <SettingsRow icon="log-out" title="Sign out" danger onPress={() => router.dismissAll()} />
+        <SettingsRow
+          icon="log-out"
+          title="Sign out"
+          danger
+          onPress={() => {
+            router.dismissAll();
+            logout();
+          }}
+        />
       </SettingsSection>
     </Screen>
   );

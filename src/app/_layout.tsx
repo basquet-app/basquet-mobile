@@ -1,4 +1,6 @@
 import "@/global.css";
+import { PrivyProvider, usePrivy } from "@privy-io/expo";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -8,9 +10,12 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
+import { queryClient } from "@/api/query-client";
 import { ToastProvider } from "@/components/toasts/ToastProvider";
+import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/constants/env";
 import { STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
+import { AuthBridge } from "@/features/auth/AuthBridge";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,11 +33,25 @@ const INTER = [
 ];
 
 export default function RootLayout() {
+  return (
+    <PrivyProvider appId={PRIVY_APP_ID} clientId={PRIVY_CLIENT_ID} config={{ embedded: { ethereum: { createOnLogin: "users-without-wallets" } } }}>
+      <QueryClientProvider client={queryClient}>
+        <AuthBridge />
+        <App />
+      </QueryClientProvider>
+    </PrivyProvider>
+  );
+}
+
+// Waits for fonts and Privy's stored session, then shows the app if you're signed in or the sign-in screen if not.
+function App() {
   const [loaded] = useFonts(INTER);
+  const { isReady, user } = usePrivy();
+  const ready = loaded && isReady;
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
-  if (!loaded) return null;
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
@@ -41,11 +60,16 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <ToastProvider>
       <Stack screenOptions={STACK}>
-        <Stack.Screen name="(tabs)" />
-        {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
-        {["buy/[id]", "gift", "deposit"].map((name) => (
-          <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
-        ))}
+        <Stack.Protected guard={!!user}>
+          <Stack.Screen name="(tabs)" />
+          {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
+          {["buy/[id]", "gift", "deposit"].map((name) => (
+            <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
+          ))}
+        </Stack.Protected>
+        <Stack.Protected guard={!user}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
       </Stack>
       </ToastProvider>
     </SafeAreaListener>

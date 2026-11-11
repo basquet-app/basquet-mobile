@@ -1,0 +1,47 @@
+import { API_URL } from "@/constants/env";
+
+// A failed request, with the backend's message so screens can show it.
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+type TokenGetter = () => Promise<string | null>;
+let getToken: TokenGetter = async () => null;
+
+// The auth bridge hands over Privy's token getter once the SDK is ready; every request asks it for a fresh token.
+export function setTokenGetter(getter: TokenGetter) {
+  getToken = getter;
+}
+
+type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; idempotencyKey?: string };
+
+export async function api<T>(path: string, { method = "GET", body, idempotencyKey }: RequestOptions = {}): Promise<T> {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = (data as { error?: { code?: string; message?: string } }).error;
+    throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+// One key per user action, so a retried tap never places a second order or gift.
+export function newIdempotencyKey() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
