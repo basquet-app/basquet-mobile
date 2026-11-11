@@ -8,8 +8,12 @@
     "scheme": "basquet",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
-      "bundleIdentifier": "app.basquet.mobile"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "app.basquet.mobile",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -52,7 +56,8 @@
           "project": "basquet-mobile",
           "url": "https://sentry.io/"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
