@@ -22,7 +22,7 @@ export const PORTFOLIO: Portfolio = {
   recurring: [{ id: "r1", basketId: "chip-kings", amount: 25, cadence: "every Monday", nextBuy: "Mon, Nov 10", buys: 12 }],
 };
 
-export const EXPOSURE = allocation([["NVDA", 24], ["MSFT", 14], ["TSM", 12], ["AAPL", 11], ["AVGO", 9], ["Other", 30]]).map(
+export const EXPOSURE = allocation([["NVDA", 34], ["MU", 21], ["MSFT", 13], ["AMZN", 13], ["AAPL", 12], ["Other", 7]]).map(
   (item, i) => (i === 5 ? { ...item, color: "other" as const } : item),
 );
 
@@ -35,6 +35,6 @@ export const PORTFOLIO_SERIES = {
 
 export const HOLDINGS: Holding[] = [
   { ticker: "NVDA", name: "NVIDIA", color: 1, shares: 24.312, price: 182.4, change: 2.31 },
-  { ticker: "TSM", name: "Taiwan Semiconductor", color: 2, shares: 12.807, price: 214.07, change: -0.84 },
-  { ticker: "AVGO", name: "Broadcom", color: 3, shares: 6.552, price: 341.9, change: 1.12 },
+  { ticker: "MU", name: "Micron", color: 2, shares: 12.807, price: 118.4, change: 1.6 },
+  { ticker: "MSFT", name: "Microsoft", color: 3, shares: 6.552, price: 498.35, change: 0.62 },
 ];

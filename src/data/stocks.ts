@@ -35,4 +35,5 @@ export const STOCKS: Record<string, Omit<Stock, "color">> = {
 
 export const SEARCH_TAGS = ["AI", "Chips", "Cloud", "Energy", "Payments"];
 
-export const CHIP_RESULTS: [string, StockColor][] = [["AMD", 4], ["AVGO", 3], ["SMCI", 6], ["ORCL", 5], ["MU", 2]];
+// Stocks the builder suggests: only ones with a token and real liquidity on Base, so a built basket can be bought.
+export const CHIP_RESULTS: [string, StockColor][] = [["MU", 2], ["AAPL", 3], ["AMZN", 4], ["META", 5], ["TSLA", 6]];

@@ -57,7 +57,7 @@ export function getBasketSeries(basket: Basket) {
 }
 
 export function getBuilderSeed() {
-  const items = allocation([["NVDA", 30], ["MSFT", 25], ["VRT", 20], ["ANET", 15], ["CEG", 10]]);
+  const items = allocation([["NVDA", 35], ["MSFT", 25], ["GOOGL", 20], ["MU", 20]]);
   const picked = items.map((s) => s.label);
   const suggested = CHIP_RESULTS.filter(([t]) => !picked.includes(t)).map(([t]) => t);
   return { items, pool: listStockPool(picked), suggested, tags: SEARCH_TAGS };
