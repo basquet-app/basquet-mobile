@@ -42,7 +42,7 @@ export function LiveTrades() {
                 </View>
               </View>
             </Pressable>
-            <Button size="sm" variant="tertiary" icon="copy" label={`Copy ${t.subject.name}`} onPress={() => router.push({ pathname: "/buy/[id]", params: { id: t.subject.id } })}>
+            <Button size="sm" variant="tertiary" icon="copy-trade" label={`Copy ${t.subject.name}`} onPress={() => router.push({ pathname: "/buy/[id]", params: { id: t.subject.id } })}>
               Copy
             </Button>
           </View>
