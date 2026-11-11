@@ -4,7 +4,6 @@ import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
-import { ShareCard } from "@/components/market/ShareCard";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +15,7 @@ import { enablePush } from "@/services/devices";
 import { useCurrentUser } from "@/services/session";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
+import { ShareCardImage } from "./ShareCardImage";
 
 type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; amount: number; repeats?: string; orderId?: string; onClose: () => void };
 
@@ -61,7 +61,7 @@ export function OrderDone({ side, basket, amount, repeats, orderId, onClose }: O
         </Text>
       </View>
       <View className="gap-5 px-4">
-        {sold ? null : <ShareCard basket={basket} handle={me.handle} />}
+        {sold ? null : <ShareCardImage basket={basket} handle={me.handle} />}
         <TextField
           label={sold ? "Say why you sold" : "Say why you bought"}
           placeholder="Optional · shows on Feed"
