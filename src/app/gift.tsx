@@ -5,11 +5,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { NotEligible } from "@/features/eligibility/NotEligible";
+import { TurnOnTrading } from "@/features/trading/TurnOnTrading";
 import { GiftForm, type SentSummary } from "@/features/gifts/GiftForm";
 import { formatUsd } from "@/lib/format";
 import { giftUrl } from "@/lib/share";
 import { useBaskets } from "@/services/catalog";
 import { useEligible } from "@/services/eligibility";
+import { useTradingOff } from "@/services/trading-on";
 
 // The picker offers the basket you came from, then a few of the most-held.
 const OFFERED = 4;
@@ -21,9 +23,11 @@ function GiftSheet() {
   const [sent, setSent] = useState<SentSummary | null>(null);
   const all = useBaskets();
   const eligible = useEligible();
+  const tradingOff = useTradingOff();
   const baskets = [...all.filter((b) => b.id === basketId), ...[...all].sort((a, b) => b.holders - a.holders).filter((b) => b.id !== basketId)].slice(0, OFFERED);
 
   if (!eligible) return <NotEligible onClose={() => router.back()} />;
+  if (tradingOff) return <TurnOnTrading onClose={() => router.back()} />;
   if (!baskets.length) return null;
   if (!sent) return <GiftForm baskets={baskets} initialBasketId={basketId} initialTo={to} onSent={setSent} />;
   return (

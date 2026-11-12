@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
+import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { useClaimGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -15,6 +16,7 @@ const TABS = ["received", "sent"] as const;
 export function GiftHistory({ sent, received }: { sent: SentGift[]; received: ReceivedGift[] }) {
   const toast = useToast();
   const claimGift = useClaimGift();
+  const allowed = useTradeGuard();
   const [tab, setTab] = useState<(typeof TABS)[number]>(received.some((g) => g.status === "ready") ? "received" : "sent");
   const [claimed, setClaimed] = useState<string[]>([]);
   return (
@@ -45,7 +47,7 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
                   <Button
                     size="sm"
                     onPress={() => {
-                      if (!g.code) return;
+                      if (!g.code || !allowed()) return;
                       setClaimed([...claimed, g.id]);
                       claimGift(g.code)
                         .then(() => toast({ kind: "ok", title: "Gift claimed", description: `${g.basketName} is being added to your portfolio.` }))

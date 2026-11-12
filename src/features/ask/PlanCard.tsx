@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { GasFree } from "@/components/ui/GasFree";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
+import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { formatUsdShort } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { useBasket } from "@/services/catalog";
@@ -21,6 +22,7 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
   const [started, setStarted] = useState(false);
   const basket = useBasket(plan.basketId);
   const startRecurring = useStartRecurring();
+  const allowed = useTradeGuard();
   if (!basket) return null;
   const title = `${formatUsdShort(plan.amount)} ${CADENCE[plan.cadence]}`;
 
@@ -32,6 +34,7 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
       })
       .catch((e: Error) => toast({ kind: "err", title: "Couldn’t start the plan", description: e.message }));
   const review = () =>
+    allowed() &&
     Alert.alert(`Start ${title}?`, `Into ${basket.name}. Paid from your balance, gas-free. Pause or cancel any time in Portfolio.`, [
       { text: "Cancel", style: "cancel" },
       { text: "Start plan", onPress: start },

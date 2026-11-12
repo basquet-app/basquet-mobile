@@ -5,7 +5,6 @@ import { Section } from "@/components/layout/Section";
 import { BasketMiniCard } from "@/components/market/BasketMiniCard";
 import { TrendingBaskets } from "@/components/market/TrendingBaskets";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
-import { useToast } from "@/components/toasts/toast-context";
 import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
@@ -13,16 +12,15 @@ import { LiveTrades } from "@/features/home/LiveTrades";
 import { StartCard } from "@/features/home/StartCard";
 import { formatUsd } from "@/lib/format";
 import { trendingBaskets, useBaskets } from "@/services/catalog";
-import { useRebalanceAll } from "@/services/orders";
+import { useRebalance } from "@/features/portfolio/useRebalance";
 import { usePortfolio, usePositions } from "@/services/portfolio";
 
 // Home is the daily glance: balance, actions, your baskets (or a $5 start), live trades, trending. The detail lives on Portfolio.
 export default function HomeScreen() {
   const router = useRouter();
-  const toast = useToast();
   const portfolio = usePortfolio();
   const positions = usePositions();
-  const rebalance = useRebalanceAll();
+  const rebalance = useRebalance(positions.map((p) => p.basketId));
   const baskets = useBaskets();
   const trending = trendingBaskets(baskets, 3, positions.map((p) => p.basketId));
   const featured = baskets.find((b) => b.featured) ?? baskets[0];
@@ -37,10 +35,7 @@ export default function HomeScreen() {
           {
             icon: "swap",
             label: "Rebalance",
-            onPress: () => {
-              rebalance(positions.map((p) => p.basketId)).catch(() => toast({ kind: "err", title: "Couldn’t rebalance", description: "Try again in a moment." }));
-              toast({ kind: "ok", title: "Rebalancing your baskets", description: "Back to target weights. Gas-free." });
-            },
+            onPress: rebalance,
           },
         ]}
       />
