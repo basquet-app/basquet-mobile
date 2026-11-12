@@ -21,9 +21,27 @@ export function setTokenGetter(getter: TokenGetter) {
   getToken = getter;
 }
 
+type ErrorListener = (error: unknown, request: string) => void;
+let onError: ErrorListener = () => undefined;
+
+// The query client registers one listener: it reports server errors and reacts to the location gate, for reads and writes alike.
+export function setErrorListener(listener: ErrorListener) {
+  onError = listener;
+}
+
 type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; idempotencyKey?: string };
 
-export async function api<T>(path: string, { method = "GET", body, idempotencyKey }: RequestOptions = {}): Promise<T> {
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    // Gift codes are secrets anyone can claim with: keep them out of reports.
+    onError(error, `${options.method ?? "GET"} ${path.replace(/^\/gifts\/[^/]+/, "/gifts/[code]").split("?")[0]}`);
+    throw error;
+  }
+}
+
+async function send<T>(path: string, { method = "GET", body, idempotencyKey }: RequestOptions): Promise<T> {
   const token = await getToken();
   // Guests can browse but not act: a write without a session goes to sign-in, wherever it came from.
   if (!token && method !== "GET") {

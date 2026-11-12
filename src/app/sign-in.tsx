@@ -9,6 +9,7 @@ import { TextField } from "@/components/forms/TextField";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LegalNote } from "@/features/auth/LegalNote";
+import { track } from "@/lib/observability/analytics";
 
 // Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
@@ -30,7 +31,10 @@ function EmailSignIn() {
   };
   const verify = () => {
     setError(undefined);
-    return loginWithCode({ code: code.trim(), email: email.trim() });
+    return loginWithCode({ code: code.trim(), email: email.trim() }).then((user) => {
+      if (user) track("signed_in");
+      return user;
+    });
   };
 
   return (

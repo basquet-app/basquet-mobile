@@ -15,6 +15,7 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Button } from "@/components/ui/Button";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
+import { track } from "@/lib/observability/analytics";
 import { onrampUrl } from "@/services/onramp";
 import { useDevDeposit } from "@/services/orders";
 
@@ -36,9 +37,11 @@ function DepositSheet() {
   async function pay() {
     setStep("paying");
     try {
+      track("deposit_started", { amount: value });
       const url = await onrampUrl(value);
       if (!url) {
         await deposit(value);
+        track("deposit_completed", { amount: value, test: true });
         return setStep("done");
       }
       await WebBrowser.openBrowserAsync(url);
@@ -46,6 +49,7 @@ function DepositSheet() {
       client.invalidateQueries({ queryKey: ["me"] });
       setStep("sent");
     } catch (e) {
+      track("deposit_failed", { amount: value });
       setReason(e instanceof Error ? e.message : undefined);
       setStep("failed");
     }
