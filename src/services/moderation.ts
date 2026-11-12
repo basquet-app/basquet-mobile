@@ -20,6 +20,11 @@ export function useReportPost() {
   return (postId: string) => api(`/posts/${postId}/report`, { method: "POST", body: {} });
 }
 
+// Flags someone's profile (name, photo or behaviour) for review; reporting twice is harmless.
+export function useReportPerson() {
+  return (handle: string) => api(`/users/${handle}/report`, { method: "POST", body: {} });
+}
+
 // Blocking hides each other's posts and unfollows both ways, so every list that shows people or posts reloads.
 export function useSetBlocked() {
   const client = useQueryClient();
