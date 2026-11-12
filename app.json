@@ -53,7 +53,7 @@
         "@sentry/react-native",
         {
           "organization": "basquet",
-          "project": "basquet-mobile",
+          "project": "basquet",
           "url": "https://sentry.io/"
         }
       ],
