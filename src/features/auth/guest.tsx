@@ -1,4 +1,4 @@
-import { usePrivy } from "@privy-io/expo";
+import { usePrivy } from "@/lib/privy";
 import { Redirect } from "expo-router";
 import type { ComponentType } from "react";
 

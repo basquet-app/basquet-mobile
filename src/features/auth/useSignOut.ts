@@ -1,4 +1,4 @@
-import { usePrivy } from "@privy-io/expo";
+import { usePrivy } from "@/lib/privy";
 import { unregisterPush } from "@/services/devices";
 
 // Removes this phone's push token while the session can still authenticate, then signs out of Privy.

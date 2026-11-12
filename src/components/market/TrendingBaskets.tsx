@@ -1,3 +1,4 @@
+import { returnPeriod } from "@/lib/return-period";
 import { useRouter } from "expo-router";
 import { Carousel } from "@/components/layout/Carousel";
 import { Section } from "@/components/layout/Section";
@@ -13,7 +14,7 @@ export function TrendingBaskets({ baskets }: { baskets: Basket[] }) {
     <Section title="Trending baskets" action={{ label: "See all", onPress: () => router.push("/baskets") }}>
       <Carousel>
         {baskets.map((b) => (
-          <BasketMiniCard key={b.id} basket={b} headline={<HoldersHeadline count={b.holders} />} detail={<Delta value={b.returnPct} period={b.period} size="sm" />} />
+          <BasketMiniCard key={b.id} basket={b} headline={<HoldersHeadline count={b.holders} />} detail={<Delta value={b.returnPct} period={returnPeriod(b)} size="sm" />} />
         ))}
       </Carousel>
     </Section>

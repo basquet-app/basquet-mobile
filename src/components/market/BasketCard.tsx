@@ -1,3 +1,4 @@
+import { returnPeriod } from "@/lib/return-period";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkline } from "@/components/charts/Sparkline";
@@ -70,7 +71,7 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
           <Text className={cn("text-section font-semibold", basket.returnPct < 0 ? "text-down" : "text-up")}>
             {basket.returnPct < 0 ? "↓" : "↑"} {formatPct(basket.returnPct)}
           </Text>
-          <Text className="text-small text-ink-2">{basket.period}</Text>
+          <Text className="text-small text-ink-2">{returnPeriod(basket)}</Text>
         </View>
         {basket.swing ? <Tag tone={SWING_TONE[basket.swing]}>{`${basket.swing} swing`}</Tag> : null}
       </View>

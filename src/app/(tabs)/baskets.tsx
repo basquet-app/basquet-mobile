@@ -5,7 +5,6 @@ import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { BasketOfWeek } from "@/features/baskets/BasketOfWeek";
 import { BasketShelf } from "@/features/baskets/BasketShelf";
 import { BuildCard } from "@/features/baskets/BuildCard";
-import { EntryCard } from "@/features/baskets/EntryCard";
 import { filterBaskets, type BasketTab } from "@/features/baskets/filter-baskets";
 import { useBaskets } from "@/services/catalog";
 import { useBookmarks } from "@/services/bookmarks";
@@ -27,7 +26,6 @@ export default function BasketsScreen() {
         {featured ? <BasketOfWeek basket={featured} /> : null}
         <View className="gap-2.5 px-4">
           <BuildCard />
-          <EntryCard icon="sparkle" title="New to baskets?" detail="Learn the basics in a few minutes" href="/learn" />
         </View>
       </View>
       <BasketShelf title="Saved" baskets={all.filter((b) => saved.includes(b.id))} onSeeAll={() => router.push({ pathname: "/collection/[type]", params: { type: "Saved" } })} />

@@ -1,4 +1,5 @@
 import { atHandle } from "@/lib/identity";
+import { returnPeriod } from "@/lib/return-period";
 import type { Basket } from "@/types/basket";
 import type { SubjectPreview } from "@/types/social";
 
@@ -8,7 +9,7 @@ export function basketPreview(basket: Basket): SubjectPreview {
     href: `/basket/${basket.id}`,
     caption: `${basket.allocation.length} stocks · by ${atHandle(basket.curator.handle)}`,
     returnPct: basket.returnPct,
-    period: basket.period,
+    period: returnPeriod(basket),
     items: basket.allocation.slice(0, 3),
   };
 }

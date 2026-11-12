@@ -1,4 +1,5 @@
-import { useLoginWithEmail } from "@privy-io/expo";
+import { GUEST_MODE_ONLY, useLoginWithEmail } from "@/lib/privy";
+import { MissingConfig } from "@/features/auth/MissingConfig";
 import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
@@ -11,6 +12,10 @@ import { LegalNote } from "@/features/auth/LegalNote";
 
 // Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
+  return GUEST_MODE_ONLY ? <MissingConfig /> : <EmailSignIn />;
+}
+
+function EmailSignIn() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);

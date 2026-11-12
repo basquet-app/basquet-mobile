@@ -1,0 +1,23 @@
+import * as Privy from "@privy-io/expo";
+import { DEV_SIGN_IN_AS, PRIVY_APP_ID } from "@/constants/env";
+
+// Without Privy keys, a development build runs as a guest (so every screen can be opened and screenshotted) instead of
+// stopping at "Sign-in isn't set up". Production builds always need the keys. Tests mock Privy itself.
+export const PRIVY_ENABLED = !!PRIVY_APP_ID || process.env.NODE_ENV === "test";
+export const GUEST_MODE_ONLY = !PRIVY_ENABLED && __DEV__;
+
+// A seeded demo person (dev builds with EXPO_PUBLIC_DEV_SIGN_IN_AS), or a guest.
+const demo = GUEST_MODE_ONLY && DEV_SIGN_IN_AS ? { id: `seed:${DEV_SIGN_IN_AS}`, linked_accounts: [] } : null;
+const guest = {
+  user: demo,
+  isReady: true,
+  getAccessToken: async () => (demo ? `dev:${demo.id}` : null),
+  logout: async () => {},
+} as unknown as ReturnType<typeof Privy.usePrivy>;
+const noLink = { link: async () => undefined, state: { status: "initial" } } as unknown as ReturnType<typeof Privy.useLinkWithOAuth>;
+
+// Chosen once at load, so each component always calls the same hook.
+export const usePrivy: typeof Privy.usePrivy = PRIVY_ENABLED ? Privy.usePrivy : () => guest;
+export const useLinkWithOAuth: typeof Privy.useLinkWithOAuth = PRIVY_ENABLED ? Privy.useLinkWithOAuth : () => noLink;
+export const useLoginWithEmail = Privy.useLoginWithEmail;
+export const PrivyProvider = Privy.PrivyProvider;

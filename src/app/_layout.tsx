@@ -1,5 +1,5 @@
 import "@/global.css";
-import { PrivyProvider, usePrivy } from "@privy-io/expo";
+import { GUEST_MODE_ONLY, PrivyProvider, usePrivy } from "@/lib/privy";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { useFonts } from "expo-font";
@@ -7,6 +7,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
@@ -42,7 +43,15 @@ const INTER = [
 ];
 
 function RootLayout() {
-  // Without a Privy App ID the SDK never becomes ready; say how to fix it instead of an endless splash.
+  // No Privy keys in a development build: browse as a guest. In production, say how to fix it instead of an endless splash.
+  if (GUEST_MODE_ONLY) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <AuthBridge />
+        <App />
+      </QueryClientProvider>
+    );
+  }
   if (!PRIVY_APP_ID) return <MissingConfig />;
   return (
     <PrivyProvider appId={PRIVY_APP_ID} clientId={PRIVY_CLIENT_ID} config={{ embedded: { ethereum: { createOnLogin: "users-without-wallets" } } }}>
@@ -54,7 +63,7 @@ function RootLayout() {
   );
 }
 
-// Waits for fonts, Privy's stored session and (once signed in) the core data; then sign-in, welcome or the app.
+// Holds the splash for fonts, Privy's stored session and the core data; then the app (guests too), welcome or sign-in.
 function App() {
   const [loaded] = useFonts(INTER);
   const { isReady, user } = usePrivy();
@@ -63,15 +72,16 @@ function App() {
   const geo = useLocation();
   const ready = loaded && isReady && boot.ready && !geo.isPending;
   const signedIn = !!user;
-  // New accounts have no handle yet; they pick one before the app opens.
-  const named = !!boot.me?.handle;
+  // New accounts have no handle yet; they pick one before the app opens. Until your account has loaded, assume you have one,
+  // so the stack starts on the tabs (it mounts before the data arrives) instead of falling through to another screen.
+  const named = boot.me ? !!boot.me.handle : true;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
-  if (!ready) return null;
-  if (geo.data && !geo.data.allowed) return <Unavailable location={geo.data} onRetry={() => geo.refetch()} />;
+  // The router needs its navigator from the first render, so the stack always mounts; the splash covers it until ready.
+  const blocked = ready && geo.data && !geo.data.allowed ? geo.data : null;
   // Signed in but your account didn't load (no network, or the backend is down): say so instead of showing an empty app.
-  if (signedIn && boot.failed) return <Offline onRetry={boot.retry} />;
+  const offline = ready && signedIn && boot.failed;
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
@@ -97,6 +107,11 @@ function App() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
+      {blocked || offline ? (
+        <View className="absolute inset-0 bg-canvas">
+          {blocked ? <Unavailable location={blocked} onRetry={() => geo.refetch()} /> : <Offline onRetry={boot.retry} />}
+        </View>
+      ) : null}
       </ToastProvider>
     </SafeAreaListener>
     </GestureHandlerRootView>

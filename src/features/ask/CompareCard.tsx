@@ -1,3 +1,4 @@
+import { returnPeriod } from "@/lib/return-period";
 import { View } from "react-native";
 import { Spheres } from "@/components/market/Spheres";
 import { Delta } from "@/components/ui/Delta";
@@ -16,7 +17,7 @@ export function CompareCard({ ids }: { ids: [string, string] }) {
           <Text numberOfLines={1} className="text-control font-semibold">
             {b.name}
           </Text>
-          <Delta value={b.returnPct} size="sm" period="1Y" />
+          <Delta value={b.returnPct} size="sm" period={returnPeriod(b)} />
           <HolderCount count={b.holders} lead={`${b.swing ?? "Medium"} swings`} />
         </View>
       ))}

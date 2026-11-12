@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { errorStatus } from "@/api/optional";
 import { askQuestion } from "@/services/ask";
+import { DEV_SIGN_IN_AS } from "@/constants/env";
+import { GUEST_MODE_ONLY } from "@/lib/privy";
 import type { AskMessage } from "@/types/ask";
+import { DEMO_CHAT } from "./demo-chat";
 
 // Ask isn't set up (503) or not deployed yet (404): say so plainly instead of an error.
 const UNAVAILABLE = [404, 503];
@@ -10,7 +13,8 @@ const note = (text: string): AskMessage => ({ id: `a-${Date.now()}`, role: "assi
 
 // The open conversation with Ask; each question sends the whole chat so follow-ups make sense.
 export function useChat() {
-  const [messages, setMessages] = useState<AskMessage[]>([]);
+  // The dev demo account opens on a sample conversation; everyone else starts empty.
+  const [messages, setMessages] = useState<AskMessage[]>(GUEST_MODE_ONLY && DEV_SIGN_IN_AS ? DEMO_CHAT : []);
   const [thinking, setThinking] = useState(false);
 
   async function send(text: string) {

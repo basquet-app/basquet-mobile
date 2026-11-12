@@ -1,4 +1,4 @@
-import { usePrivy } from "@privy-io/expo";
+import { usePrivy } from "@/lib/privy";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { toMoney } from "@/api/mappers";

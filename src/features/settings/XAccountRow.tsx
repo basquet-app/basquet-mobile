@@ -1,4 +1,4 @@
-import { useLinkWithOAuth, usePrivy } from "@privy-io/expo";
+import { useLinkWithOAuth, usePrivy } from "@/lib/privy";
 import { errorCode, errorStatus } from "@/api/optional";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";

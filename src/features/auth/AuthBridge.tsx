@@ -1,4 +1,4 @@
-import { usePrivy } from "@privy-io/expo";
+import { usePrivy } from "@/lib/privy";
 import { useEffect } from "react";
 import { api, setTokenGetter } from "@/api/client";
 import { queryClient } from "@/api/query-client";
