@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
-import { PRIVY_SIGNER_ID } from "@/constants/env";
+import { PRIVY_POLICY_IDS, PRIVY_SIGNER_ID } from "@/constants/env";
 import { track } from "@/lib/observability/analytics";
 import { Sentry } from "@/lib/observability/sentry";
 import { useSigners } from "@/lib/privy";
@@ -24,7 +24,7 @@ export function useTurnOnTrading() {
     if (!me?.walletAddress) throw new Error("no_wallet");
     track("trading_on_started");
     try {
-      if (!added.current) await addSigners({ address: me.walletAddress, signers: [{ signerId: PRIVY_SIGNER_ID, policyIds: [] }] });
+      if (!added.current) await addSigners({ address: me.walletAddress, signers: [{ signerId: PRIVY_SIGNER_ID, policyIds: PRIVY_POLICY_IDS }] });
       added.current = true;
       await api("/me/wallet/sync", { method: "POST" });
     } catch (error) {
