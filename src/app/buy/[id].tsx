@@ -6,10 +6,12 @@ import { NotEligible } from "@/features/eligibility/NotEligible";
 import { OrderDone } from "@/features/trading/OrderDone";
 import { OrderForm } from "@/features/trading/OrderForm";
 import { OrderProcessing } from "@/features/trading/OrderProcessing";
+import { TurnOnTrading } from "@/features/trading/TurnOnTrading";
 import { useOrder } from "@/features/trading/useOrder";
 import { useBasket } from "@/services/catalog";
 import { useEligible } from "@/services/eligibility";
 import { useHeldValue, usePortfolio } from "@/services/portfolio";
+import { useTradingOff } from "@/services/trading-on";
 
 // Buy or sell one basket (?side=sell, ?amount=5 prefills, ?ticker=NVDA sells one stock): the order screen, then processing while the backend fills it, then the result.
 function OrderScreen() {
@@ -24,9 +26,11 @@ function OrderScreen() {
   const balance = side === "Sell" ? held : cash;
   const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker });
   const eligible = useEligible();
+  const tradingOff = useTradingOff();
   if (!basket) return null;
   const close = () => router.back();
   if (!eligible) return <NotEligible onClose={close} />;
+  if (tradingOff) return <TurnOnTrading onClose={close} />;
 
   if (order.step === "processing")
     return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} stocks={ticker ? 1 : basket.allocation.length} onClose={close} />;

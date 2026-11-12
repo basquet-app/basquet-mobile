@@ -19,5 +19,7 @@ const noLink = { link: async () => undefined, state: { status: "initial" } } as 
 // Chosen once at load, so each component always calls the same hook.
 export const usePrivy: typeof Privy.usePrivy = PRIVY_ENABLED ? Privy.usePrivy : () => guest;
 export const useLinkWithOAuth: typeof Privy.useLinkWithOAuth = PRIVY_ENABLED ? Privy.useLinkWithOAuth : () => noLink;
+const noSigners = { addSigners: async () => ({ user: null }), removeSigners: async () => ({ user: null }) } as unknown as ReturnType<typeof Privy.useSigners>;
+export const useSigners: typeof Privy.useSigners = PRIVY_ENABLED ? Privy.useSigners : () => noSigners;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
 export const PrivyProvider = Privy.PrivyProvider;
