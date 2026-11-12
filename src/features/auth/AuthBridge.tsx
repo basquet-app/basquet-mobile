@@ -21,7 +21,11 @@ export function AuthBridge() {
       return;
     }
     // The backend reads the embedded wallet from Privy itself; a failure here only delays trading, so it's not fatal.
-    api("/me/wallet/sync", { method: "POST" }).catch(() => undefined);
+    // Then look for USDC sent straight to the wallet, so the balance is right when the app opens.
+    api("/me/wallet/sync", { method: "POST" })
+      .then(() => api<{ credited: string }>("/me/wallet/refresh", { method: "POST" }))
+      .then(({ credited }) => (Number(credited) > 0 ? queryClient.invalidateQueries() : undefined))
+      .catch(() => undefined);
   }, [userId]);
   useEffect(() => {
     // Privy makes the wallet at sign-in when it can; this covers anyone it missed, since without one nobody can add funds or trade.
