@@ -18,6 +18,8 @@ export type Basket = {
   allocation: AllocationItem[];
   returnPct: number;
   period: Period;
+  // The day the return history starts, when it's shorter than the period.
+  since?: string | null;
   tags?: BasketTag[];
   spark: number[];
   holders: number;

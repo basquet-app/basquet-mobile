@@ -1,3 +1,4 @@
+import { returnLabel } from "@/lib/return-period";
 import { View } from "react-native";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { Text } from "@/components/ui/Text";
@@ -20,7 +21,7 @@ export function ShareCard({ basket, handle }: { basket: Basket; handle: string }
       </Text>
       <View className="flex-row items-center justify-between">
         <Text className="text-control font-semibold text-on-lime">
-          @{handle} · {basket.period} return
+          @{handle} · {returnLabel(basket)}
         </Text>
         <Text className="text-control font-semibold text-on-lime">basquet.app</Text>
       </View>

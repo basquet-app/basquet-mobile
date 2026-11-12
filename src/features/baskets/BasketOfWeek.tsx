@@ -1,3 +1,4 @@
+import { pastPeriod } from "@/lib/return-period";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Spheres } from "@/components/market/Spheres";
@@ -29,7 +30,7 @@ export function BasketOfWeek({ basket }: { basket: Basket }) {
 
         <View className="gap-1">
           <Delta value={basket.returnPct} size="xl" />
-          <HolderCount count={basket.holders} lead={`past ${basket.period}`} />
+          <HolderCount count={basket.holders} lead={pastPeriod(basket)} />
         </View>
 
         <View className="gap-2">

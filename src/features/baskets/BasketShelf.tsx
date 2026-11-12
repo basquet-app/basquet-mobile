@@ -1,3 +1,4 @@
+import { returnPeriod } from "@/lib/return-period";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Carousel } from "@/components/layout/Carousel";
@@ -19,7 +20,7 @@ function ShelfCard({ basket, className }: { basket: Basket; className?: string }
       basket={basket}
       className={className}
       headline={<HoldersHeadline count={basket.holders} />}
-      detail={<Delta value={basket.returnPct} period={basket.period} size="sm" />}
+      detail={<Delta value={basket.returnPct} period={returnPeriod(basket)} size="sm" />}
       footer={
         <View className="gap-3">
           <Text numberOfLines={2} className="text-small text-ink-2">
