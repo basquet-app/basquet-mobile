@@ -21,7 +21,7 @@ export function BasketFeed({ basket }: { basket: Basket }) {
       <View className="mt-1 flex-row items-center gap-2">
         <View className="flex-row">
           {holders.map((h, i) => (
-            <Avatar key={h.handle} name={h.name} size="sm" className={i ? "-ml-1.5 border-2 border-canvas" : "border-2 border-canvas"} />
+            <Avatar key={h.handle} name={h.name} src={h.avatar} size="sm" className={i ? "-ml-1.5 border-2 border-canvas" : "border-2 border-canvas"} />
           ))}
         </View>
         <HolderCount count={basket.holders} />

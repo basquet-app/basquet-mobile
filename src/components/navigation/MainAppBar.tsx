@@ -40,7 +40,7 @@ export function MainAppBar({ title, mark, action }: MainAppBarProps) {
           <Button size="sm" icon="sparkle" label="Ask" onPress={() => router.push("/ask")} />
           <Button variant="tertiary" size="sm" icon="search" label="Search baskets and stocks" onPress={() => router.push("/search")} />
           <Pressable accessibilityLabel="Menu" onPress={() => router.push("/menu")}>
-            <Avatar name={me.name} size="md" />
+            <Avatar name={me.name} src={me.avatar} size="md" />
           </Pressable>
         </View>
       }

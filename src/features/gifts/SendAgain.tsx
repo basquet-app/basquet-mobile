@@ -22,7 +22,7 @@ export function SendAgain({ people }: { people: Person[] }) {
         </Pressable>
         {people.map((p) => (
           <Pressable key={p.handle} onPress={() => router.push({ pathname: "/gift", params: { to: atHandle(p.handle) } })} className="w-16 items-center gap-1.5">
-            <Avatar name={p.name} size="lg" />
+            <Avatar name={p.name} src={p.avatar} size="lg" />
             <Text numberOfLines={1} className="w-full text-center text-small text-ink-2">
               {p.name.split(" ")[0]}
             </Text>

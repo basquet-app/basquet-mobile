@@ -20,7 +20,7 @@ export function RankingRow({ leader, you }: { leader: Leader; you?: boolean }) {
         <RankBadge rank={leader.rank} />
         <RankMove change={leader.rankChange} />
       </View>
-      <Avatar name={leader.name} size="md" />
+      <Avatar name={leader.name} src={leader.avatar} size="md" />
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-2">
           <Text numberOfLines={1} className="shrink font-semibold">

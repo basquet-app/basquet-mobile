@@ -20,7 +20,7 @@ export function ProfileCard({ person, rank, stats }: ProfileCardProps) {
   return (
     <Glass className="mx-4 gap-4 p-5">
       <View className="flex-row items-center gap-4">
-        <Avatar name={person.name} size="2xl" />
+        <Avatar name={person.name} src={person.avatar} size="2xl" />
         <View className="min-w-0 flex-1 gap-2">
           <View>
             <Text numberOfLines={1} className="text-title font-semibold">

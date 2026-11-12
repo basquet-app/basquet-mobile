@@ -29,7 +29,7 @@ export function LiveTrades() {
               }}
               className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
             >
-              <Avatar name={t.author.name} size="md" />
+              <Avatar name={t.author.name} src={t.author.avatar} size="md" />
               <View className="min-w-0 flex-1 gap-0.5">
                 <Text numberOfLines={1} className="text-control text-ink-2">
                   <Text className="text-control font-semibold">{t.author.name.split(" ")[0]}</Text> {t.action.toLowerCase()}{" "}

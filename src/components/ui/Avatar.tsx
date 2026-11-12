@@ -16,12 +16,14 @@ const SIZES = {
 
 type AvatarProps = {
   name: string;
+  /** Their uploaded or X photo; seeded demo people fall back to a portrait by name. */
+  src?: string;
   size?: keyof typeof SIZES;
   className?: string;
 };
 
-export function Avatar({ name, size = "lg", className }: AvatarProps) {
-  const photo = avatarFor(name);
+export function Avatar({ name, src, size = "lg", className }: AvatarProps) {
+  const photo = src ?? avatarFor(name);
   const lime = hashString(name) % 4 === 0;
   return (
     <View accessibilityLabel={name} className={cn("items-center justify-center overflow-hidden rounded-full", lime ? "bg-lime" : "bg-glass-2", SIZES[size].box, className)}>

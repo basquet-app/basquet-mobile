@@ -43,7 +43,7 @@ export function PostCard({ post }: { post: Post }) {
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
         >
           <View>
-            <Avatar name={post.author.name} size="lg" />
+            <Avatar name={post.author.name} src={post.author.avatar} size="lg" />
             <View className={cn("absolute -right-1 -bottom-1 size-5 items-center justify-center rounded-full border-2 border-surface", a.badge)}>
               <Icon name={a.icon} size={10} strokeWidth={3} className={a.badgeInk} />
             </View>

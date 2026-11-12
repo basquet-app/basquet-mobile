@@ -25,7 +25,7 @@ export function BasketHero({ basket }: { basket: Basket }) {
       <Text className="text-page font-semibold">{basket.name}</Text>
       <Text className="text-lead text-ink-2">{basket.description}</Text>
       <View className="flex-row items-center gap-2">
-        <Avatar name={basket.curator.name} size="sm" />
+        <Avatar name={basket.curator.name} src={basket.curator.avatar} size="sm" />
         <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
       </View>
       <FriendsHolding basketId={basket.id} />

@@ -25,7 +25,7 @@ export function FollowingStrip({ people, selected, onSelect }: FollowingStripPro
             className={cn("items-center gap-1.5", selected && !on && "opacity-50")}
           >
             <View className={cn("rounded-full border-2 p-0.5", on ? "border-lime" : "border-transparent")}>
-              <Avatar name={p.name} size="xl" />
+              <Avatar name={p.name} src={p.avatar} size="xl" />
             </View>
             <Text numberOfLines={1} className={cn("w-16 text-center text-caption", on ? "font-semibold text-ink" : "text-ink-2")}>
               {p.name.split(" ")[0]}

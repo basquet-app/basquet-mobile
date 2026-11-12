@@ -21,5 +21,7 @@ export const usePrivy: typeof Privy.usePrivy = PRIVY_ENABLED ? Privy.usePrivy : 
 export const useLinkWithOAuth: typeof Privy.useLinkWithOAuth = PRIVY_ENABLED ? Privy.useLinkWithOAuth : () => noLink;
 const noSigners = { addSigners: async () => ({ user: null }), removeSigners: async () => ({ user: null }) } as unknown as ReturnType<typeof Privy.useSigners>;
 export const useSigners: typeof Privy.useSigners = PRIVY_ENABLED ? Privy.useSigners : () => noSigners;
+const noWallet = { wallets: [], create: async () => undefined } as unknown as ReturnType<typeof Privy.useEmbeddedEthereumWallet>;
+export const useEmbeddedEthereumWallet: typeof Privy.useEmbeddedEthereumWallet = PRIVY_ENABLED ? Privy.useEmbeddedEthereumWallet : () => noWallet;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
 export const PrivyProvider = Privy.PrivyProvider;

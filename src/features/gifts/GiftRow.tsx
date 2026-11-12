@@ -25,7 +25,7 @@ export function GiftRow({ person, headline, basketName, items, when, amount, val
   const gain = value != null ? ((value - amount) / amount) * 100 : null;
   return (
     <View className="flex-row items-center gap-3 py-3.5">
-      <Avatar name={person.name} />
+      <Avatar name={person.name} src={person.avatar} />
       <View className="min-w-0 flex-1">
         <Text numberOfLines={1} className="text-control font-semibold">
           {headline}

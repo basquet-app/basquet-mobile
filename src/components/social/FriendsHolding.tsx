@@ -17,7 +17,7 @@ export function FriendsHolding({ basketId, className, textClassName = "text-ink-
     <View accessibilityLabel={label} className={cn("flex-row items-center gap-2", className)}>
       <View className="flex-row">
         {friends.slice(0, SHOWN).map((f, i) => (
-          <Avatar key={f.handle} name={f.name} size="sm" className={i ? "-ml-2 border-2 border-surface" : "border-2 border-surface"} />
+          <Avatar key={f.handle} name={f.name} src={f.avatar} size="sm" className={i ? "-ml-2 border-2 border-surface" : "border-2 border-surface"} />
         ))}
       </View>
       <Text numberOfLines={1} className={cn("shrink text-small", textClassName)}>

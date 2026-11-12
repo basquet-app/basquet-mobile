@@ -32,7 +32,12 @@ jest.mock("react-native-reanimated", () => {
 // Privy needs its native modules; tests only need a signed-in user and a token getter.
 jest.mock("@privy-io/expo", () => ({
   usePrivy: () => ({ user: { id: "privy-1", linked_accounts: [] }, isReady: true, getAccessToken: async () => "test-token", logout: jest.fn() }),
+  useEmbeddedEthereumWallet: () => ({ wallets: [], create: async () => undefined }),
 }));
+
+// The photo picker and resizer are native; tests never open them.
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: [] })) }));
+jest.mock("expo-image-manipulator", () => ({ ImageManipulator: { manipulate: jest.fn() }, SaveFormat: { JPEG: "jpeg" } }));
 
 // Haptics and navigation have no native side in tests; stub them so components render and presses can be checked.
 jest.mock("expo-haptics", () => ({

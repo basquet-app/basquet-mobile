@@ -8,7 +8,7 @@ import type { Person } from "@/types/person";
 export function ProfileHead({ me }: { me: Person }) {
   return (
     <View className="flex-row items-center gap-4">
-      <Avatar name={me.name} size="xl" />
+      <Avatar name={me.name} src={me.avatar} size="xl" />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text className="text-title font-semibold">{me.name}</Text>
         <Text className="text-small text-ink-2">

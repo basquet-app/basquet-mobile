@@ -10,6 +10,7 @@ import { errorCode } from "@/api/optional";
 import { atHandle, shortAddress } from "@/lib/identity";
 import { updateProfile, useAccountEmail, useCurrentUser, useWalletAddress } from "@/services/session";
 import { useQueryClient } from "@tanstack/react-query";
+import { useChangePhoto } from "@/services/photo";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 import { XAccountRow } from "./XAccountRow";
@@ -20,6 +21,18 @@ const HANDLE_HINT = "3 to 20 letters, numbers or underscores";
 // Profile fields with save (only what changed is sent), then the connected X account and Base wallet.
 export function AccountSettings() {
   const toast = useToast();
+  const pickPhoto = useChangePhoto();
+  const [changingPhoto, setChangingPhoto] = useState(false);
+  async function changePhoto() {
+    setChangingPhoto(true);
+    try {
+      if (await pickPhoto()) toast({ kind: "ok", title: "Photo updated" });
+    } catch {
+      toast({ kind: "err", title: "Couldn’t use that photo. Try another." });
+    } finally {
+      setChangingPhoto(false);
+    }
+  }
   const me = useCurrentUser();
   // Privy creates the wallet on first sign-in; until the backend has synced it, there's nothing to copy.
   const wallet = useWalletAddress() ?? "";
@@ -49,8 +62,8 @@ export function AccountSettings() {
         <View className="gap-6 p-4">
           <View className="flex-row items-center gap-4">
             <View>
-              <Avatar name={me.name} size="xl" />
-              <Button size="sm" icon="pencil" label="Change photo" onPress={() => toast({ kind: "ok", title: "Photo picker is coming soon" })} className="absolute -right-1 -bottom-1 size-7 border-2 border-canvas" />
+              <Avatar name={me.name} src={me.avatar} size="xl" />
+              <Button size="sm" icon="pencil" label="Change photo" loading={changingPhoto} onPress={changePhoto} className="absolute -right-1 -bottom-1 size-7 border-2 border-canvas" />
             </View>
             <View className="min-w-0 flex-1">
               <Text numberOfLines={1} className="text-lead font-semibold">
