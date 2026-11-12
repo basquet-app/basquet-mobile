@@ -1,4 +1,9 @@
-const SITE = "https://basquet.app";
+import { APP_URL } from "@/constants/env";
+
+const SITE = APP_URL;
+const HOST = SITE.replace(/^https?:\/\//, "");
+// What share cards print: the domain once there is one, the name alone while the app is on a hosting address.
+export const SITE_LABEL = HOST.endsWith(".railway.app") || HOST.startsWith("localhost") ? "basquet" : HOST;
 
 export const basketUrl = (basketId: string) => `${SITE}/baskets/${basketId}`;
 

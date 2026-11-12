@@ -10,5 +10,9 @@ export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN ?? "";
 export const POSTHOG_KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY ?? "";
 export const POSTHOG_HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
 export const APP_ENV = process.env.EXPO_PUBLIC_APP_ENV ?? "development";
+// The web app: basket and gift links shared from the phone open here. Defaults to the live address until a domain is set.
+export const APP_URL = (process.env.EXPO_PUBLIC_APP_URL ?? "https://web-production-691e3ee6.up.railway.app").replace(/\/$/, "");
 // The marketing site, which hosts the Privacy policy and Terms.
-export const LANDING_URL = process.env.EXPO_PUBLIC_LANDING_URL ?? "https://basquet.app";
+export const LANDING_URL = (process.env.EXPO_PUBLIC_LANDING_URL ?? "https://landing-production-61387103.up.railway.app").replace(/\/$/, "");
+// One setting, changed together with the domain. The default is a placeholder on a domain we don't own yet: set this before launch.
+export const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? "help@basquet.app";

@@ -1,5 +1,4 @@
-export const SUPPORT_EMAIL = "help@basquet.app";
-export const STATUS_HOST = "status.basquet.app";
+export { SUPPORT_EMAIL } from "./env";
 export const RANGES = ["1M", "6M", "1Y", "ALL"] as const;
 export const HIDDEN_AMOUNT = "******";
 
