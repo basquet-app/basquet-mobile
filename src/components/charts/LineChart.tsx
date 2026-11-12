@@ -27,7 +27,7 @@ type LineChartProps = {
   onScrub?: (index: number | null) => void;
 };
 
-// The web LineChart: dashed grid, lime (or red) fade, white line, lime guide, dot and price tag, dates below; drag to read any point.
+// The web LineChart: dashed grid, and a green line with a green fade, guide, dot and price tag (red when the range is down); dates below; drag to read any point.
 export function LineChart({ values, className = "h-42.5", tip, labels, formatValue, down, onScrub }: LineChartProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState<number | null>(null);
@@ -78,7 +78,7 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
               <Line key={f} x1={0} x2={box.w} y1={Math.round(box.h * f) + 0.5} y2={Math.round(box.h * f) + 0.5} stroke={COLORS.line} strokeDasharray="3 5" />
             ))}
             <Path d={areaPath(line, box.w - INSET, box.h)} fill="url(#area)" />
-            <Path d={line} stroke={COLORS.ink} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <Path d={line} stroke={accent} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
             {point ? <Line x1={point[0]} x2={point[0]} y1={point[1]} y2={box.h} stroke={accent} strokeWidth={1.5} strokeDasharray="3 4" /> : null}
             {point ? <Circle cx={point[0]} cy={point[1]} r={5} fill={accent} stroke={COLORS.canvas} strokeWidth={2} /> : null}
             {point && text ? (

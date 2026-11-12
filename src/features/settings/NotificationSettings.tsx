@@ -28,9 +28,11 @@ export function NotificationSettings() {
         end={
           permission === "granted" ? (
             <Tag tone="up">On</Tag>
+          ) : permission === "denied" ? (
+            <Button variant="tertiary" size="sm" icon="sliders" label="Open Settings" onPress={turnOn} />
           ) : permission ? (
             <Button variant="tertiary" size="sm" onPress={turnOn}>
-              {permission === "denied" ? "Settings" : "Turn on"}
+              Turn on
             </Button>
           ) : null
         }
