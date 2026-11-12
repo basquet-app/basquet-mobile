@@ -5,10 +5,12 @@ import { Composer } from "@/components/forms/Composer";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { ASK_NOTE, ASK_SUGGESTIONS } from "@/constants/copy";
 import { Text } from "@/components/ui/Text";
 import { AskAnswer } from "@/features/ask/AskAnswer";
 import { AskBubble } from "@/features/ask/AskBubble";
-import { AskMark } from "@/features/ask/AskMark";
+import { AskIllustration } from "@/features/ask/AskIllustration";
 import { CompareCard } from "@/features/ask/CompareCard";
 import { PlanCard } from "@/features/ask/PlanCard";
 import { useChat } from "@/features/ask/useChat";
@@ -22,10 +24,18 @@ function AskScreen() {
       <AppBar left={<BackButton />} title="Ask" right={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
       <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-40" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
         {empty ? (
-          <View className="items-center gap-4 px-4 pt-20">
-            <AskMark />
+          <View className="items-center gap-4 px-4 pt-10">
+            <AskIllustration />
             <Text className="text-title font-semibold">What do you want to know?</Text>
             <Text className="text-center text-ink-2">Ask about any basket, stock or your portfolio.</Text>
+            <View className="flex-row flex-wrap justify-center gap-2 pt-2">
+              {ASK_SUGGESTIONS.map((s) => (
+                <Chip key={s} onPress={() => chat.send(s)}>
+                  {s}
+                </Chip>
+              ))}
+            </View>
+            <Text className="text-caption text-ink-3">{ASK_NOTE}</Text>
           </View>
         ) : (
           chat.messages.map((m) => (

@@ -10,14 +10,15 @@ import { totalReactions } from "@/lib/reactions";
 import { useFollowingPeople } from "@/services/follows";
 import { useFeed } from "@/services/social";
 
-const TABS = ["Following", "Everyone", "Top this week"];
+// Everyone first: a new account follows nobody, so Following would open empty.
+const TABS = ["Everyone", "Following", "Top this week"];
 
 // Feed: people you follow as faces (tap one to see only them), view pills, then posts. Following shows you and the people you follow.
 export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
   const [person, setPerson] = useState<string | null>(null);
   const people = useFollowingPeople();
-  const feed = useFeed(tab === TABS[0] ? "following" : "everyone");
+  const feed = useFeed(tab === "Following" ? "following" : "everyone");
   const posts = person ? feed.filter((p) => p.author.handle === person) : feed;
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
