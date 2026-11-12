@@ -29,6 +29,9 @@ export function setErrorListener(listener: ErrorListener) {
   onError = listener;
 }
 
+// Long enough for a slow network, short enough that a dead one fails and the screen can say so.
+const TIMEOUT_MS = 15_000;
+
 type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; idempotencyKey?: string };
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -56,6 +59,7 @@ async function send<T>(path: string, { method = "GET", body, idempotencyKey }: R
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

@@ -65,7 +65,9 @@ function RootLayout() {
 
 // Holds the splash for fonts, Privy's stored session and the core data; then the app (guests too), welcome or sign-in.
 function App() {
-  const [loaded] = useFonts(INTER);
+  // If the fonts fail to load the app opens in the system font instead of sitting on the splash.
+  const [fontsLoaded, fontError] = useFonts(INTER);
+  const loaded = fontsLoaded || !!fontError;
   const { isReady, user } = usePrivy();
   const boot = useBootData(!!user);
   // A failed location check (offline) doesn't hold the app up; the backend still checks every signed-in request.

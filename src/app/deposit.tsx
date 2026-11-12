@@ -14,6 +14,7 @@ import { PaymentMethodList } from "@/components/forms/PaymentMethodList";
 import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Button } from "@/components/ui/Button";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-methods";
+import { APP_ENV } from "@/constants/env";
 import { formatUsd, formatUsdShort } from "@/lib/format";
 import { track } from "@/lib/observability/analytics";
 import { onrampUrl } from "@/services/onramp";
@@ -40,6 +41,8 @@ function DepositSheet() {
       track("deposit_started", { amount: value });
       const url = await onrampUrl(value);
       if (!url) {
+        // No on-ramp configured: test funds stand in everywhere except production, where that would only be a false "added".
+        if (APP_ENV === "production") throw new Error("Adding funds isn’t available yet. Try again soon.");
         await deposit(value);
         track("deposit_completed", { amount: value, test: true });
         return setStep("done");
