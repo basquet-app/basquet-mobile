@@ -1,9 +1,13 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/api/client";
 import { Sentry } from "@/lib/observability/sentry";
+import { GEO_KEY, blockedLocation } from "@/services/geo";
 
 // 4xx answers are expected (not found, not eligible); only crashes and server errors are worth an alert.
 function report(error: unknown) {
+  // The location gate said no: switch the whole app to the "not available here" screen.
+  const blocked = blockedLocation(error);
+  if (blocked) queryClient.setQueryData(GEO_KEY, blocked);
   if (error instanceof ApiError && error.status < 500) return;
   Sentry.captureException(error);
 }

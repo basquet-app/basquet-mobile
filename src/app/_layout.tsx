@@ -19,7 +19,9 @@ import { AuthBridge } from "@/features/auth/AuthBridge";
 import { MissingConfig } from "@/features/auth/MissingConfig";
 import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
+import { Unavailable } from "@/features/geo/Unavailable";
 import { PushBridge } from "@/features/push/PushBridge";
+import { useLocation } from "@/services/geo";
 import { ScreenTracker } from "@/lib/observability/ScreenTracker";
 import { initSentry, Sentry } from "@/lib/observability/sentry";
 
@@ -57,7 +59,9 @@ function App() {
   const [loaded] = useFonts(INTER);
   const { isReady, user } = usePrivy();
   const boot = useBootData(!!user);
-  const ready = loaded && isReady && boot.ready;
+  // A failed location check (offline) doesn't hold the app up; the backend still checks every signed-in request.
+  const geo = useLocation();
+  const ready = loaded && isReady && boot.ready && !geo.isPending;
   const signedIn = !!user;
   // New accounts have no handle yet; they pick one before the app opens.
   const named = !!boot.me?.handle;
@@ -65,6 +69,7 @@ function App() {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
   if (!ready) return null;
+  if (geo.data && !geo.data.allowed) return <Unavailable location={geo.data} onRetry={() => geo.refetch()} />;
   // Signed in but your account didn't load (no network, or the backend is down): say so instead of showing an empty app.
   if (signedIn && boot.failed) return <Offline onRetry={boot.retry} />;
 
