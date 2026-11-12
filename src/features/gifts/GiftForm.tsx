@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorCode } from "@/api/optional";
+import { intentKeys } from "@/lib/intent-keys";
 import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
@@ -31,6 +32,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const sendGift = useSendGift();
+  const [keys] = useState(intentKeys);
   const client = useQueryClient();
   const basket = baskets.find((b) => b.id === basketId) ?? baskets[0];
 
@@ -40,7 +42,9 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
     setSending(true);
     setError(undefined);
     try {
-      const gift = await sendGift({ basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() });
+      const request = { basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() };
+      const gift = await sendGift(request, keys.for(JSON.stringify(request)));
+      keys.settled();
       onSent({ to: handle ? `@${handle}` : "a link", amount, basketName: basket.name, code: gift.code });
     } catch (e) {
       // Refreshing your account flips the sheet to the not-eligible state.

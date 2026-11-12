@@ -53,6 +53,20 @@ function OrderScreen() {
         }
       />
     );
+  if (order.step === "pending")
+    return (
+      <StatusView
+        kind="ok"
+        icon="repeat"
+        title={`Still ${side === "Sell" ? "selling" : "buying"} ${ticker ?? basket.name}`}
+        description="It’s taking longer than usual. It will show in your portfolio when it’s done, and we’ll notify you. No need to try again."
+        actions={
+          <Button size="lg" onPress={close}>
+            Done
+          </Button>
+        }
+      />
+    );
   if (order.step === "done") return <OrderDone side={side} basket={basket} ticker={ticker} amount={order.value} repeats={order.repeats} orderId={order.result?.id} onClose={close} />;
   return <OrderForm basket={basket} order={order} side={side} balance={balance} ticker={ticker} />;
 }

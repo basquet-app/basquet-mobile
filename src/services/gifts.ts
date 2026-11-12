@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, newIdempotencyKey } from "@/api/client";
+import { api } from "@/api/client";
 import { toMoney } from "@/api/mappers";
 import type { GiftDto, OrderDto } from "@/api/types";
 import { timeAgo } from "@/lib/time-ago";
@@ -53,12 +53,13 @@ export function useReceivedGifts(): ReceivedGift[] {
 }
 
 // Send a gift from your cash; to a handle, or as a link anyone can claim. Held in escrow until claimed or expired.
+// The caller owns the key, so sending the same gift again after a dropped connection can't send it twice.
 export function useSendGift() {
   const client = useQueryClient();
-  return async (gift: { basketId: string; amount: number; toHandle?: string; message?: string }) => {
+  return async (gift: { basketId: string; amount: number; toHandle?: string; message?: string }, idempotencyKey: string) => {
     const sent = await api<{ gift: GiftDto }>("/gifts", {
       method: "POST",
-      idempotencyKey: newIdempotencyKey(),
+      idempotencyKey,
       body: { basketId: gift.basketId, amount: gift.amount.toFixed(2), toHandle: gift.toHandle || undefined, message: gift.message || undefined },
     });
     track("gift_sent", { basket_id: gift.basketId, to_handle: !!gift.toHandle });

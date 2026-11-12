@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { api, newIdempotencyKey } from "@/api/client";
 import type { OrderDto } from "@/api/types";
+import { intentKeys } from "@/lib/intent-keys";
 import { track } from "@/lib/observability/analytics";
+import { useState } from "react";
 
 const POLL_MS = 1200;
 // Stop waiting after about a minute; the order keeps settling in the background and shows up in Portfolio.
@@ -11,17 +13,22 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; amount?: number | "all" };
 
-// Places the order (one idempotency key per tap, so a retry can't buy twice), then polls until it fills or fails.
+export const isPending = (order: OrderDto) => order.status === "created" || order.status === "submitted";
+
+// Places the order, then polls until it fills or fails. The caller owns the key: trying the same order again after a dropped
+// connection reuses it and can't buy twice. A failed status check isn't a failed order, so it waits for the next one; an order
+// still pending at the end is returned as pending.
 export function usePlaceOrder() {
   const client = useQueryClient();
-  return async ({ kind, basketId, ticker, amount }: PlaceOrder): Promise<OrderDto> => {
+  return async ({ kind, basketId, ticker, amount }: PlaceOrder, idempotencyKey: string): Promise<OrderDto> => {
     const body = { kind, basketId, ticker, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
-    let { order } = await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey: newIdempotencyKey() });
-    for (let i = 0; i < MAX_POLLS && (order.status === "created" || order.status === "submitted"); i++) {
+    track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
+    let { order } = await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey });
+    for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
       await wait(POLL_MS);
-      ({ order } = await api<{ order: OrderDto }>(`/orders/${order.id}`));
+      order = (await api<{ order: OrderDto }>(`/orders/${order.id}`).catch(() => ({ order }))).order;
     }
-    track(`order_${order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
+    track(`order_${order.status === "created" ? "submitted" : order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
     for (const key of ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings"]) client.invalidateQueries({ queryKey: [key] });
     return order;
   };
@@ -32,15 +39,21 @@ export function useStartRecurring() {
   const client = useQueryClient();
   return async ({ basketId, amount, cadence }: { basketId: string; amount: number; cadence: "weekly" | "monthly" }) => {
     await api("/recurring", { method: "POST", body: { basketId, amount: amount.toFixed(2), cadence } });
+    track("recurring_started", { basket_id: basketId, cadence });
     client.invalidateQueries({ queryKey: ["recurring"] });
   };
 }
 
+// Shows the change at once in the cached list; if the backend refuses, the list is fetched again so it shows what's true.
 export function useSetRecurringPaused() {
   const client = useQueryClient();
   return async (id: string, paused: boolean) => {
-    await api(`/recurring/${id}`, { method: "PATCH", body: { status: paused ? "paused" : "active" } });
-    client.invalidateQueries({ queryKey: ["recurring"] });
+    client.setQueryData<{ id: string; paused?: boolean }[]>(["recurring"], (list) => list?.map((plan) => (plan.id === id ? { ...plan, paused } : plan)));
+    try {
+      await api(`/recurring/${id}`, { method: "PATCH", body: { status: paused ? "paused" : "active" } });
+    } finally {
+      await client.invalidateQueries({ queryKey: ["recurring"] });
+    }
   };
 }
 
@@ -55,7 +68,14 @@ export function useDevDeposit() {
 }
 
 // Rebalance every basket you hold back to its target weights; each runs as its own order in the background.
+// Every basket is tried; if some fail, trying again reuses the keys, so the ones already queued aren't queued twice.
 export function useRebalanceAll() {
   const place = usePlaceOrder();
-  return (basketIds: string[]) => Promise.all(basketIds.map((basketId) => place({ kind: "rebalance", basketId })));
+  const [keys] = useState(intentKeys);
+  return async (basketIds: string[]) => {
+    const results = await Promise.allSettled(basketIds.map((basketId) => place({ kind: "rebalance", basketId }, keys.for(`rebalance:${basketId}`))));
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) throw failed.reason;
+    keys.settled();
+  };
 }

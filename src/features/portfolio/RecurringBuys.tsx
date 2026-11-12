@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useRouter } from "expo-router";
 import { GlassList } from "@/components/layout/GlassList";
 import { GlassRow } from "@/components/layout/GlassRow";
@@ -17,23 +16,17 @@ export function RecurringBuys({ items }: { items: RecurringBuy[] }) {
   const toast = useToast();
   const baskets = useBaskets();
   const setRecurringPaused = useSetRecurringPaused();
-  // Shows the change at once; the server is told in the background and the list refreshes after.
-  const [flipped, setFlipped] = useState<string[]>([]);
   return (
     <Section title="Recurring buys" action={{ label: "New", onPress: () => router.push("/baskets") }}>
       <GlassList radius="lg" className="mx-4">
         {items.map((plan) => {
           const basket = baskets.find((b) => b.id === plan.basketId);
           const name = basket?.name ?? plan.basketId;
-          const off = Boolean(plan.paused) !== flipped.includes(plan.id);
+          const off = Boolean(plan.paused);
           const toggle = () => {
-            setFlipped((list) => (list.includes(plan.id) ? list.filter((id) => id !== plan.id) : [...list, plan.id]));
-            setRecurringPaused(plan.id, !off).catch(() => toast({ kind: "err", title: "Couldn’t update the recurring buy" }));
-            toast({
-              kind: "ok",
-              title: off ? "Recurring buy resumed" : "Recurring buy paused",
-              description: `${formatUsdShort(plan.amount)} ${plan.cadence} · ${name}`,
-            });
+            setRecurringPaused(plan.id, !off)
+              .then(() => toast({ kind: "ok", title: off ? "Recurring buy resumed" : "Recurring buy paused", description: `${formatUsdShort(plan.amount)} ${plan.cadence} · ${name}` }))
+              .catch(() => toast({ kind: "err", title: "Couldn’t update the recurring buy" }));
           };
           return (
             <GlassRow
