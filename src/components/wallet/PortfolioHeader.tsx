@@ -5,17 +5,21 @@ import { Money } from "@/components/ui/Money";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
 import { BalanceChange } from "./BalanceChange";
+import { LoadFailed } from "./LoadFailed";
 
 type PortfolioHeaderProps = {
   label?: string;
   value: number;
   change: number;
   changePct: number;
+  /** Set when the balance couldn't be loaded: shows that instead of a $0.00 that isn't true. */
+  onRetry?: () => void;
 };
 
 // The top of Home and Portfolio: total with dimmed cents, an eye to hide it, and the change as on the web (trend icon and percent, dollar change muted).
-export function PortfolioHeader({ label = "Total balance", value, change, changePct }: PortfolioHeaderProps) {
+export function PortfolioHeader({ label = "Total balance", value, change, changePct, onRetry }: PortfolioHeaderProps) {
   const [hidden, setHidden] = useState(false);
+  if (onRetry) return <LoadFailed label={label} onRetry={onRetry} />;
   return (
     <View className="gap-2 px-4">
       <View className="flex-row items-center gap-1">

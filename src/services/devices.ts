@@ -25,6 +25,11 @@ export async function enablePush() {
   return permission;
 }
 
+// After account deletion the backend has already removed this phone; just drop the local token.
+export function forgetPush() {
+  registered = null;
+}
+
 export async function unregisterPush() {
   if (!registered) return;
   await api("/me/devices", { method: "DELETE", body: { token: registered } });

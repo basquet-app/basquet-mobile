@@ -33,4 +33,6 @@ export type Portfolio = {
   balance: number;
   positions: PortfolioPosition[];
   recurring: RecurringBuy[];
+  /** The first load failed, so the zeros aren't real; call it to try again. */
+  retry?: () => void;
 };

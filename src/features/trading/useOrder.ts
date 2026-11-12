@@ -3,12 +3,11 @@ import { useState } from "react";
 import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
 import { useToast } from "@/components/toasts/toast-context";
+import { CADENCE } from "@/constants/frequencies";
 import { intentKeys } from "@/lib/intent-keys";
 import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
 
 type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
-
-const CADENCE: Record<string, "weekly" | "monthly"> = { Monday: "weekly", "1st of the month": "monthly" };
 
 // One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done, still processing, or failed steps, against the backend.
 export function useOrder({ basketId, side, balance, minAmount, initialAmount = "25", ticker }: OrderOptions) {

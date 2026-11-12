@@ -26,7 +26,7 @@ export default function HomeScreen() {
   const featured = baskets.find((b) => b.featured) ?? baskets[0];
   return (
     <Screen header={<MainAppBar />} backdrop>
-      <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} />
+      <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} onRetry={portfolio.retry} />
       <ActionRow
         items={[
           { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },

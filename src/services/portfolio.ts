@@ -15,7 +15,7 @@ export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<Port
 export const recurringQuery = { queryKey: ["recurring"], queryFn: async () => (await api<{ recurring: RecurringDto[] }>("/recurring")).recurring.map(toRecurring) };
 
 export function usePortfolio(): Portfolio {
-  const dto = useQuery(portfolioQuery).data;
+  const { data: dto, isError, refetch } = useQuery(portfolioQuery);
   const recurring = useQuery(recurringQuery).data ?? [];
   return {
     value: toMoney(dto?.total),
@@ -24,6 +24,7 @@ export function usePortfolio(): Portfolio {
     balance: toMoney(dto?.cash),
     positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight })),
     recurring,
+    retry: isError && !dto ? () => void refetch() : undefined,
   };
 }
 

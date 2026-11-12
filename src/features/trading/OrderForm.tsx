@@ -9,9 +9,11 @@ import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
-import { FREQUENCIES, frequencyCta } from "@/constants/frequencies";
+import { CADENCE, FREQUENCIES, frequencyCta } from "@/constants/frequencies";
 import type { PaymentMethod, PaymentMethodId } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
+import { nextRun } from "@/lib/next-run";
+import { shortDay } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
 import type { Order } from "./useOrder";
 
@@ -50,7 +52,7 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
         {sell ? null : (
           <>
             <SegmentedControl block options={FREQUENCIES} value={order.frequency} onChange={order.setFrequency} />
-            {order.repeats ? <Text className="text-center text-small text-ink-2">Next buy Monday, Nov 10. Pause or cancel any time.</Text> : null}
+            {order.repeats ? <Text className="text-center text-small text-ink-2">Next buy {shortDay(nextRun(CADENCE[order.frequency] ?? "weekly").toISOString())}. Pause or cancel any time.</Text> : null}
             <PaymentMethodList methods={sources} value={source} onChange={setSource} />
           </>
         )}

@@ -29,7 +29,7 @@ export default function PortfolioScreen() {
         label="Total value"
         value={portfolio.value}
         change={portfolio.change}
-        changePct={portfolio.changePct}
+        changePct={portfolio.changePct} onRetry={portfolio.retry}
       />
       <TodayMovers />
       <BalanceChart series={series} />
