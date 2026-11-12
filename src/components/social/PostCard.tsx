@@ -13,11 +13,12 @@ import { useFollowing } from "@/services/follows";
 import { useCurrentUser } from "@/services/session";
 import type { Post } from "@/types/social";
 import { FollowButton } from "./FollowButton";
-import { PostMenu } from "./PostMenu";
 import { PostSubject } from "./PostSubject";
 import { Reactions } from "./Reactions";
+import { usePostOptions } from "./usePostOptions";
 
-// A post: who (tap for their profile), what they did and when, Follow if you don't yet, ⋯ to report or block, their note, the basket inset, reactions.
+// Press and hold someone else's post to report it or block them.
+// A post: who (tap for their profile), what they did and when, Follow if you don't yet, their note, the basket inset, reactions.
 export function PostCard({ post }: { post: Post }) {
   const router = useRouter();
   const handle = atHandle(post.author.handle);
@@ -28,6 +29,7 @@ export function PostCard({ post }: { post: Post }) {
   const following = useFollowing();
   const mine = post.author.handle === me;
   const stranger = !mine && !following.includes(post.author.handle);
+  const options = usePostOptions(post);
   return (
     <Glass className="gap-3.5 p-4">
       <View className="flex-row items-center gap-3">
@@ -37,6 +39,7 @@ export function PostCard({ post }: { post: Post }) {
             tap();
             router.push({ pathname: "/people/[handle]", params: { handle: post.author.handle } });
           }}
+          onLongPress={mine ? undefined : options}
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
         >
           <View>
@@ -55,9 +58,12 @@ export function PostCard({ post }: { post: Post }) {
           </View>
         </Pressable>
         {stranger ? <FollowButton person={post.author} /> : null}
-        {mine ? null : <PostMenu post={post} />}
       </View>
-      {post.body ? <Text className="text-lead">{post.body}</Text> : null}
+      {post.body ? (
+        <Text className="text-lead" onLongPress={mine ? undefined : options} suppressHighlighting>
+          {post.body}
+        </Text>
+      ) : null}
       {post.preview ? <PostSubject subject={post.subject} preview={post.preview} spark={spark} /> : null}
       <Reactions initial={post.reactions} />
     </Glass>

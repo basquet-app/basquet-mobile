@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { Alert } from "react-native";
 import { api } from "@/api/client";
 import { PostCard } from "@/components/social/PostCard";
 import { blockedQuery, useReportPost, useSetBlocked } from "@/services/moderation";
@@ -35,13 +36,14 @@ describe("report and block", () => {
     await expect(blockedQuery.queryFn()).resolves.toEqual([]);
   });
 
-  it("puts ⋯ on other people's posts, not yours", async () => {
+  it("opens report and block when you press and hold someone else's post, and nothing on your own", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await renderWithData(<PostCard post={post("leowatches")} />);
-    expect(await screen.findByRole("button", { name: "Post options" })).toBeOnTheScreen();
-  });
-
-  it("leaves ⋯ off your own posts", async () => {
+    fireEvent(await screen.findByText("Leo Park"), "longPress");
+    expect(alert).toHaveBeenCalledWith("Post options", undefined, expect.arrayContaining([expect.objectContaining({ text: "Report post" }), expect.objectContaining({ text: "Block @leowatches" })]));
+    alert.mockClear();
     await renderWithData(<PostCard post={post("nia")} />);
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Post options" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Post options" })).toBeNull();
+    expect(alert).not.toHaveBeenCalled();
   });
 });
