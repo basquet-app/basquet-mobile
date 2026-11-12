@@ -3,6 +3,7 @@ import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { SETTINGS_SECTIONS } from "@/constants/settings";
+import { useIsGuest } from "@/features/auth/guest";
 import { useSignOut } from "@/features/auth/useSignOut";
 import { SettingsRow } from "@/features/settings/SettingsRow";
 import { SettingsSection } from "@/features/settings/SettingsSection";
@@ -17,6 +18,7 @@ export default function MenuScreen() {
   const router = useRouter();
   const signOut = useSignOut();
   const me = useCurrentUser();
+  const guest = useIsGuest();
   return (
     <Screen backdrop header={<AppBar left={<BackButton />} />} bottom="none" className="gap-8 px-4">
       <ProfileHead me={me} />
@@ -34,15 +36,19 @@ export default function MenuScreen() {
         {HELP.map((s) => (
           <SettingsRow key={s.key} icon={s.icon} title={s.label} detail={s.detail} href={{ pathname: "/settings/[section]", params: { section: s.key } }} />
         ))}
-        <SettingsRow
-          icon="log-out"
-          title="Sign out"
-          danger
-          onPress={() => {
-            router.dismissAll();
-            signOut();
-          }}
-        />
+        {guest ? (
+          <SettingsRow icon="log-out" title="Sign in" detail="Buy, gift and follow" onPress={() => router.push("/sign-in")} />
+        ) : (
+          <SettingsRow
+            icon="log-out"
+            title="Sign out"
+            danger
+            onPress={() => {
+              router.dismissAll();
+              signOut();
+            }}
+          />
+        )}
       </SettingsSection>
     </Screen>
   );

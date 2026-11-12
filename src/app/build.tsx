@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -21,7 +22,7 @@ import { useStocks } from "@/services/catalog";
 import type { Stock } from "@/types/stock";
 
 // Figma New basket: name, idea, how it splits, each stock with its weight, add more; Create is docked and opens the new basket.
-export default function BuildScreen() {
+function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
   const stocks = useStocks();
@@ -80,3 +81,5 @@ export default function BuildScreen() {
     </Screen>
   );
 }
+
+export default guestGated(BuildScreen);

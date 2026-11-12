@@ -5,7 +5,7 @@ import { toMoney } from "@/api/mappers";
 import type { MeDto } from "@/api/types";
 import type { Person } from "@/types/person";
 
-const NOBODY: Person = { name: "", handle: "" };
+const NOBODY: Person = { name: "Guest", handle: "" };
 
 export const meQuery = { queryKey: ["me"], queryFn: async () => (await api<{ user: MeDto }>("/me")).user };
 

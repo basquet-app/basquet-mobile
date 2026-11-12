@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { View } from "react-native";
 import { Dock } from "@/components/layout/Dock";
@@ -16,7 +17,7 @@ import { useDeleteAccount } from "@/services/account";
 const WORD = "DELETE";
 
 // Typing DELETE is the confirmation; there's no undo, so it shouldn't happen by accident.
-export default function DeleteAccountScreen() {
+function DeleteAccountScreen() {
   const remove = useDeleteAccount();
   const signOut = useSignOut();
   const [typed, setTyped] = useState("");
@@ -64,3 +65,5 @@ export default function DeleteAccountScreen() {
     </Screen>
   );
 }
+
+export default guestGated(DeleteAccountScreen);

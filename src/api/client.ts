@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { API_URL } from "@/constants/env";
 
 // A failed request, with the backend's message so screens can show it.
@@ -24,6 +25,11 @@ type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; bo
 
 export async function api<T>(path: string, { method = "GET", body, idempotencyKey }: RequestOptions = {}): Promise<T> {
   const token = await getToken();
+  // Guests can browse but not act: a write without a session goes to sign-in, wherever it came from.
+  if (!token && method !== "GET") {
+    router.push("/sign-in");
+    throw new ApiError(401, "sign_in_required", "Sign in to do that");
+  }
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: {

@@ -82,7 +82,8 @@ function App() {
       <ToastProvider>
       {signedIn && named ? <PushBridge /> : null}
       <Stack screenOptions={STACK}>
-        <Stack.Protected guard={signedIn && named}>
+        {/* Signed out you can browse everything; action screens send guests to sign-in (guestGated). */}
+        <Stack.Protected guard={!signedIn || named}>
           <Stack.Screen name="(tabs)" />
           {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
           {["buy/[id]", "gift", "deposit"].map((name) => (

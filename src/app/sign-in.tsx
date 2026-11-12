@@ -1,4 +1,5 @@
 import { useLoginWithEmail } from "@privy-io/expo";
+import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
 import { Backdrop } from "@/components/brand/Backdrop";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LegalNote } from "@/features/auth/LegalNote";
 
-// Sign in with an email code through Privy; a wallet on Base is created for new people behind the scenes.
+// Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -51,6 +52,9 @@ export default function SignInScreen() {
             <TextField placeholder="you@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus error={error} />
             <Button size="lg" loading={busy} disabled={!email.includes("@")} onPress={send}>
               Continue
+            </Button>
+            <Button variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
+              Keep browsing
             </Button>
             <LegalNote />
           </View>

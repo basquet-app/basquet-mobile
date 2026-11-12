@@ -44,9 +44,21 @@ jest.mock("expo-haptics", () => ({
 }));
 
 export const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }), Link: ({ children }: { children: unknown }) => children }));
+export const mockRedirect = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  router: { push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => false },
+  Link: ({ children }: { children: unknown }) => children,
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
+}));
 
-beforeEach(() => mockPush.mockClear());
+beforeEach(() => {
+  mockPush.mockClear();
+  mockRedirect.mockClear();
+});
 
 // Observability SDKs need native modules; tests only check that the app calls them safely.
 jest.mock("@sentry/react-native", () => ({

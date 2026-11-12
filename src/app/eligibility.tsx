@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
@@ -13,7 +14,7 @@ import { errorCode } from "@/api/optional";
 import { canTrade, useConfirmEligibility } from "@/services/eligibility";
 
 // Opened from the blocked state on Buy or Gift: confirm where you live to start trading.
-export default function EligibilityScreen() {
+function EligibilityScreen() {
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirmEligibility();
@@ -54,3 +55,5 @@ export default function EligibilityScreen() {
     </Screen>
   );
 }
+
+export default guestGated(EligibilityScreen);

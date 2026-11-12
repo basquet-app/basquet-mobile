@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
@@ -21,7 +22,7 @@ const MIN_DEPOSIT = 5;
 
 // Figma Add funds: amount and method with the action docked, then added, on the way, or declined.
 // Pays through Coinbase Onramp in an in-app browser; without on-ramp keys it credits test USDC through dev funding (refused in production).
-export default function DepositSheet() {
+function DepositSheet() {
   const router = useRouter();
   const [step, setStep] = useState<"amount" | "paying" | "done" | "sent" | "failed">("amount");
   const client = useQueryClient();
@@ -97,3 +98,5 @@ export default function DepositSheet() {
     </Screen>
   );
 }
+
+export default guestGated(DepositSheet);

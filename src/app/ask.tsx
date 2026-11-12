@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useRef, type ComponentRef } from "react";
 import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { Composer } from "@/components/forms/Composer";
@@ -12,7 +13,7 @@ import { CompareCard } from "@/features/ask/CompareCard";
 import { PlanCard } from "@/features/ask/PlanCard";
 import { useChat } from "@/features/ask/useChat";
 
-export default function AskScreen() {
+function AskScreen() {
   const chat = useChat();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const empty = chat.messages.length === 0;
@@ -48,3 +49,5 @@ export default function AskScreen() {
     </KeyboardAvoidingView>
   );
 }
+
+export default guestGated(AskScreen);

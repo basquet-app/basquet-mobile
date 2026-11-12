@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { Share } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -14,7 +15,7 @@ import { useEligible } from "@/services/eligibility";
 const OFFERED = 4;
 
 // Send-a-gift sheet, opened from anywhere (?basketId, ?to prefill it), then the sent screen in the same sheet.
-export default function GiftSheet() {
+function GiftSheet() {
   const router = useRouter();
   const { basketId, to } = useLocalSearchParams<{ basketId?: string; to?: string }>();
   const [sent, setSent] = useState<SentSummary | null>(null);
@@ -48,3 +49,5 @@ export default function GiftSheet() {
     />
   );
 }
+
+export default guestGated(GiftSheet);

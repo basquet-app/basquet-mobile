@@ -1,3 +1,4 @@
+import { guestGated } from "@/features/auth/guest";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +12,7 @@ import { useEligible } from "@/services/eligibility";
 import { useHeldValue, usePortfolio } from "@/services/portfolio";
 
 // Buy or sell one basket (?side=sell, ?amount=5 prefills, ?ticker=NVDA sells one stock): the order screen, then processing while the backend fills it, then the result.
-export default function OrderScreen() {
+function OrderScreen() {
   const router = useRouter();
   const { id, side: param, amount, ticker } = useLocalSearchParams<{ id: string; side?: string; amount?: string; ticker?: string }>();
   const basket = useBasket(id);
@@ -51,3 +52,5 @@ export default function OrderScreen() {
   if (order.step === "done") return <OrderDone side={side} basket={basket} ticker={ticker} amount={order.value} repeats={order.repeats} orderId={order.result?.id} onClose={close} />;
   return <OrderForm basket={basket} order={order} side={side} balance={balance} ticker={ticker} />;
 }
+
+export default guestGated(OrderScreen);
