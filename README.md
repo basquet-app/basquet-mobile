@@ -39,6 +39,17 @@ Add funds opens Coinbase Onramp (`POST /onramp/session`) in an in-app browser; w
 
 `eas.json` has `development` (dev client, internal), `preview` (internal) and `production` profiles, each reading the EAS environment of the same name. Before the first build: run `npx eas-cli@latest init` to create the project (it writes `extra.eas.projectId` to the app config, which push notifications need), then set `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_PRIVY_APP_ID` and `EXPO_PUBLIC_PRIVY_CLIENT_ID` in each EAS environment. Until there's a projectId the app skips push registration and logs why.
 
+## Observability
+
+- **Sentry** (`src/lib/observability/sentry.ts`): crashes, render errors (the root layout is wrapped), and failed queries or mutations. 4xx answers aren't reported. It's tagged with the Privy user ID only. Set `EXPO_PUBLIC_SENTRY_DSN` to turn it on. To get readable stack traces, add `SENTRY_AUTH_TOKEN` as a secret in each EAS environment and remove `SENTRY_DISABLE_AUTO_UPLOAD` from `eas.json` (it's on so builds pass without a token); the config plugin then uploads source maps (org `basquet`, project `basquet-mobile` in `app.json`).
+- **PostHog** (`src/lib/observability/analytics.ts`): screen views by route, app lifecycle, and the product events `order_filled`, `order_failed`, `gift_sent`, `gift_claimed`, `basket_created` and `basket_copied`. Set `EXPO_PUBLIC_POSTHOG_KEY` (and `EXPO_PUBLIC_POSTHOG_HOST` if you're not on US cloud).
+- With neither key set (local runs and tests), nothing is sent.
+
+## CI and releases
+
+- `.github/workflows/ci.yml` runs typecheck, lint and Jest on every push and pull request.
+- `.github/workflows/release.yml` is run by hand from the Actions tab. It builds a `preview` or `production` profile on EAS, and can auto-submit production builds. It needs an `EXPO_TOKEN` repository secret (expo.dev, Access tokens).
+
 ## Commands
 
 ```bash
