@@ -63,6 +63,17 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0b0c09"
+    "backgroundColor": "#0b0c09",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "989a0625-47d3-4f87-a66d-c1b48e2c1230"
+      }
+    },
+    "owner": "deeksharungta"
   }
 }
