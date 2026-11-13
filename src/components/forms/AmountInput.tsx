@@ -15,10 +15,12 @@ type AmountInputProps = {
   /** White instead of lime for the picked quick amount, next to a red Sell. */
   neutral?: boolean;
   side?: "Buy" | "Sell";
+  /** Adds a "Max" quick amount that fills in this figure (everything you can send or sell). */
+  max?: number;
 };
 
 // The web AmountInput: big dollar figure you type into, quick amounts, and a hint or error.
-export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, min, note, neutral, side }: AmountInputProps) {
+export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, min, note, neutral, side, max }: AmountInputProps) {
   const hint = amountHint({ value, balance, min, note, side });
   const n = parseFloat(value) || 0;
   return (
@@ -42,6 +44,11 @@ export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, mi
             {`$${q}`}
           </Chip>
         ))}
+        {max ? (
+          <Chip selected={n === max} neutral={neutral} onPress={() => onChange(max.toFixed(2))}>
+            Max
+          </Chip>
+        ) : null}
       </View>
       {hint ? <Text className={cn("text-center text-small", hint.error ? "text-down" : "text-ink-2")}>{hint.text}</Text> : null}
     </View>

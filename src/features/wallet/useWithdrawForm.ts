@@ -43,5 +43,5 @@ export function useWithdrawForm(cash: number) {
     }
   }
 
-  return { step, setStep, to, setTo, address, amount, setAmount: (text: string) => setAmount(text.replace(/[^0-9.]/g, "")), setMax: () => setAmount(cash.toFixed(2)), value, addressError, amountError, ready, send, result, error };
+  return { step, setStep, to, setTo, address, amount, setAmount, value, addressError, amountError, ready, send, result, error };
 }
