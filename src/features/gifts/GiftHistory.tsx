@@ -14,7 +14,7 @@ import { GiftRow } from "./GiftRow";
 const TABS = ["received", "sent"] as const;
 
 // Received and sent gifts under text tabs; opens on Received when something is waiting to be claimed.
-export function GiftHistory({ sent, received }: { sent: SentGift[]; received: ReceivedGift[] }) {
+export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; received: ReceivedGift[]; loading?: boolean }) {
   const toast = useToast();
   const claimGift = useClaimGift();
   const declineGift = useDeclineGift();
@@ -105,7 +105,7 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
               }
             />
           ))}
-      {(tab === "received" ? received : sent).length ? null : (
+      {(tab === "received" ? received : sent).length || loading ? null : (
         <EmptyState
           size="card"
           className="mx-0"

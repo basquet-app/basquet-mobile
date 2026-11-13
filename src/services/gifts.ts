@@ -17,6 +17,13 @@ const itemsOf = (baskets: Basket[], id: string) => baskets.find((b) => b.id === 
 const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / DAY));
 const fetchGifts = (path: string) => async () => (await api<{ gifts: GiftDto[] }>(path)).gifts;
 
+// True until both lists have answered once, so Gifts can tell "still loading" from "none yet".
+export function useGiftsPending() {
+  const sent = useQuery({ queryKey: ["gifts", "sent"], queryFn: fetchGifts("/gifts/sent") }).isPending;
+  const received = useQuery({ queryKey: ["gifts", "received"], queryFn: fetchGifts("/gifts/received") }).isPending;
+  return sent || received;
+}
+
 export function useSentGifts(): SentGift[] {
   const baskets = useBaskets();
   const gifts = useQuery({ queryKey: ["gifts", "sent"], queryFn: fetchGifts("/gifts/sent") }).data ?? [];

@@ -14,13 +14,14 @@ import { GiftHistory } from "@/features/gifts/GiftHistory";
 import { SendAgain } from "@/features/gifts/SendAgain";
 import { formatUsdShort } from "@/lib/format";
 import { trendingBaskets, useBaskets } from "@/services/catalog";
-import { useReceivedGifts, useSentGifts } from "@/services/gifts";
+import { useGiftsPending, useReceivedGifts, useSentGifts } from "@/services/gifts";
 
 // The web phone Gifts page: your gifting story, send again, history and gift ideas.
 export default function GiftsScreen() {
   const router = useRouter();
   const sent = useSentGifts();
   const received = useReceivedGifts();
+  const loading = useGiftsPending();
   const popular = trendingBaskets(useBaskets(), 3);
   const total = sent.reduce((sum, g) => sum + g.amount, 0);
   const waiting = sent.filter((g) => g.status === "pending").length;
@@ -30,17 +31,17 @@ export default function GiftsScreen() {
       <View className="mx-4 gap-2 rounded-lg border border-glass-line bg-glass p-5">
         <Kicker>Your gifts</Kicker>
         <Text className="text-heading font-semibold">
-          {sent.length ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}
+          {sent.length || loading ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}
         </Text>
         <Text className="text-control text-ink-2">
-          {!sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
+          {loading ? " " : !sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
         </Text>
         <Button icon="gift" className="mt-3 self-start" onPress={() => router.push("/gift")}>
           New gift
         </Button>
       </View>
       <SendAgain people={people} />
-      <GiftHistory sent={sent} received={received} />
+      <GiftHistory sent={sent} received={received} loading={loading} />
       <Section title="Popular to gift">
         <View>
           {popular.map((b) => (

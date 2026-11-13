@@ -9,6 +9,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { Button } from "@/components/ui/Button";
 import { guestGated } from "@/features/auth/guest";
 import { AddressField } from "@/features/wallet/AddressField";
+import { RecentWithdrawals } from "@/features/wallet/RecentWithdrawals";
 import { MIN_WITHDRAWAL, useWithdrawForm } from "@/features/wallet/useWithdrawForm";
 import { WithdrawReview } from "@/features/wallet/WithdrawReview";
 import { formatUsd, formatUsdShort } from "@/lib/format";
@@ -63,6 +64,7 @@ function WithdrawScreen() {
       <View className="gap-5 px-4">
         <AmountInput value={w.amount} onChange={w.setAmount} quick={[10, 50, 100].filter((q) => q <= cash)} max={cash >= MIN_WITHDRAWAL ? cash : undefined} balance={cash} min={MIN_WITHDRAWAL} neutral note={`${formatUsd(cash)} available · Gas-free`} />
         <AddressField value={w.to} onChange={w.setTo} valid={!!w.address && !w.addressError} error={w.addressError} />
+        <RecentWithdrawals onPick={w.setTo} />
       </View>
     </Screen>
   );

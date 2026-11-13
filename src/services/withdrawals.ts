@@ -1,7 +1,15 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 
 export type Withdrawal = { id: string; to: string; amount: string; status: "created" | "sent" | "failed"; failureReason: string | null; txHash: string | null };
+
+export type PastWithdrawal = Withdrawal & { createdAt: string };
+const NONE: PastWithdrawal[] = [];
+
+// Your latest withdrawals, newest first.
+export function useWithdrawals(): PastWithdrawal[] {
+  return useQuery({ queryKey: ["withdrawals"], queryFn: async () => (await api<{ withdrawals: PastWithdrawal[] }>("/withdrawals")).withdrawals }).data ?? NONE;
+}
 
 const POLL_MS = 1500;
 // About a minute of waiting; after that the send carries on in the background and a notification says how it ended.
@@ -19,7 +27,7 @@ export function useWithdraw() {
       await wait(POLL_MS);
       withdrawal = (await api<{ withdrawal: Withdrawal }>(`/withdrawals/${withdrawal.id}`).catch(() => ({ withdrawal }))).withdrawal;
     }
-    for (const key of ["portfolio", "me", "notifications"]) client.invalidateQueries({ queryKey: [key] });
+    for (const key of ["portfolio", "me", "notifications", "withdrawals", "activity"]) client.invalidateQueries({ queryKey: [key] });
     return withdrawal;
   };
 }

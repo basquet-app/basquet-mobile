@@ -13,6 +13,11 @@ export function useFeed(scope: "everyone" | "following" = "everyone"): Post[] {
   return useQuery({ queryKey: ["feed", scope], queryFn: posts(`/feed?scope=${scope}`) }).data ?? NO_POSTS;
 }
 
+// True until the first answer arrives, so a screen can tell "still loading" from "nothing here".
+export function useFeedPending(scope: "everyone" | "following" = "everyone") {
+  return useQuery({ queryKey: ["feed", scope], queryFn: posts(`/feed?scope=${scope}`) }).isPending;
+}
+
 export function useBasketPosts(basketId: string): Post[] {
   return useQuery({ queryKey: ["posts", "basket", basketId], queryFn: posts(`/baskets/${basketId}/posts`) }).data ?? NO_POSTS;
 }

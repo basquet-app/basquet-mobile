@@ -8,7 +8,7 @@ import { PostCard } from "@/components/social/PostCard";
 import { FollowingStrip } from "@/features/feed/FollowingStrip";
 import { totalReactions } from "@/lib/reactions";
 import { useFollowingPeople } from "@/services/follows";
-import { useFeed } from "@/services/social";
+import { useFeed, useFeedPending } from "@/services/social";
 
 // Everyone first: a new account follows nobody, so Following would open empty.
 const TABS = ["Everyone", "Following", "Top this week"];
@@ -18,7 +18,9 @@ export default function FeedScreen() {
   const [tab, setTab] = useState(TABS[0]);
   const [person, setPerson] = useState<string | null>(null);
   const people = useFollowingPeople();
-  const feed = useFeed(tab === "Following" ? "following" : "everyone");
+  const scope = tab === "Following" ? "following" : "everyone";
+  const feed = useFeed(scope);
+  const pending = useFeedPending(scope);
   const posts = person ? feed.filter((p) => p.author.handle === person) : feed;
   const visible = tab === TABS[2] ? [...posts].sort((a, b) => totalReactions(b.reactions) - totalReactions(a.reactions)) : posts;
   return (
@@ -31,7 +33,7 @@ export default function FeedScreen() {
         {visible.map((p) => (
           <PostCard key={p.id} post={p} />
         ))}
-        {visible.length ? null : person ? (
+        {visible.length || pending ? null : person ? (
           <EmptyState icon="send" title="No posts yet" line={`Nothing from @${person} here. Tap their face again to see everyone.`} action={{ label: "Show everyone", onPress: () => setPerson(null) }} />
         ) : tab === "Following" ? (
           <EmptyState icon="users" title="Nobody to show yet" line="Follow people and their trades and notes show up here." action={{ label: "See everyone", onPress: () => setTab(TABS[0]) }} />
