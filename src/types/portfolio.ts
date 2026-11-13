@@ -14,6 +14,7 @@ export type ActivityItem = {
   detail: string;
   amount?: number;
   href?: string;
+  txUrl?: string;
 };
 
 export type RecurringBuy = {

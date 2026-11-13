@@ -1,4 +1,5 @@
 import { useRouter, type Href } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { GlassList } from "@/components/layout/GlassList";
 import { GlassRow } from "@/components/layout/GlassRow";
 import { Screen } from "@/components/layout/Screen";
@@ -9,7 +10,7 @@ import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { useActivity } from "@/services/activity";
 
-// Everything that moved your money, opened from the Menu; a row with a link opens what it's about.
+// Everything that moved your money, opened from the Menu; a row opens its Base transaction, or what it's about.
 export default function ActivityScreen() {
   const router = useRouter();
   const { items, loading } = useActivity();
@@ -23,7 +24,8 @@ export default function ActivityScreen() {
               icon={<IconChip icon={item.icon} />}
               title={item.title}
               detail={item.detail}
-              onPress={item.href ? () => router.push(item.href as Href) : undefined}
+              // Anything that moved on Base opens its transaction on the block explorer; the rest opens what it's about.
+              onPress={item.txUrl ? () => void WebBrowser.openBrowserAsync(item.txUrl as string) : item.href ? () => router.push(item.href as Href) : undefined}
               end={item.amount !== undefined ? <Text className="text-control font-semibold tabular-nums">{formatUsd(item.amount)}</Text> : undefined}
             />
           ))}

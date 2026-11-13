@@ -45,6 +45,7 @@ const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   gift_sent: "gift",
   gift_received: "gift",
   gift_claimed: "gift",
+  withdrawal: "arrow-up",
 };
 
 export function toActivity(dto: ActivityDto): ActivityItem {
@@ -55,5 +56,6 @@ export function toActivity(dto: ActivityDto): ActivityItem {
     detail: [dto.detail, timeAgo(dto.createdAt)].filter(Boolean).join(" · "),
     amount: dto.amount ? toMoney(dto.amount) : undefined,
     href: dto.href ?? undefined,
+    txUrl: dto.txHash ? `https://basescan.org/tx/${dto.txHash}` : undefined,
   };
 }

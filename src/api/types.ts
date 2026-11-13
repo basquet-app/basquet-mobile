@@ -74,7 +74,8 @@ export type SearchDto = { baskets: SearchHitDto[]; stocks: SearchHitDto[]; peopl
 
 export type ActivityDto = {
   id: string;
-  kind: "buy" | "sell" | "rebalance" | "deposit" | "gift_sent" | "gift_received" | "gift_claimed";
+  kind: "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed";
+  txHash?: string | null;
   title: string;
   detail: string;
   amount: string | null;
