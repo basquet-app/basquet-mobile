@@ -21,6 +21,11 @@ export const ICON_TONES: Partial<Record<IconName, [string, string]>> = {
   zap: ["bg-up-soft", "text-lime"],
   pie: ["bg-up-soft", "text-lime"],
   bell: ["bg-gold-soft", "text-gold"],
+  "trend-down": ["bg-down-soft", "text-down"],
+  alert: ["bg-down-soft", "text-down"],
+  "smile-plus": ["bg-gold-soft", "text-gold"],
+  check: ["bg-up-soft", "text-up"],
+  "copy-trade": ["bg-sky-soft", "text-sky"],
   help: ["bg-sky-soft", "text-sky"],
   "log-out": ["bg-down-soft", "text-down"],
 };
