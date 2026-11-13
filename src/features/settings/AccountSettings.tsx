@@ -1,6 +1,5 @@
 import { useState } from "react";
 import * as Clipboard from "expo-clipboard";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { useToast } from "@/components/toasts/toast-context";
@@ -22,7 +21,6 @@ const HANDLE_HINT = "3 to 20 letters, numbers or underscores";
 // Profile fields with save (only what changed is sent), then the connected X account and Base wallet.
 export function AccountSettings() {
   const toast = useToast();
-  const router = useRouter();
   const pickPhoto = useChangePhoto();
   const [changingPhoto, setChangingPhoto] = useState(false);
   async function changePhoto() {
@@ -96,14 +94,9 @@ export function AccountSettings() {
           title="Base wallet"
           detail={wallet ? shortAddress(wallet) : "Setting up…"}
           end={
-            <View className="flex-row items-center gap-2">
-              <Button variant="tertiary" size="sm" icon="arrow-up" onPress={() => router.push("/withdraw")} className="h-6.5 px-2.5">
-                Withdraw
-              </Button>
-              <Button variant="tertiary" size="sm" icon="copy" onPress={() => (Clipboard.setStringAsync(wallet), toast({ kind: "ok", title: "Wallet address copied" }))} className="h-6.5 px-2.5">
-                Copy
-              </Button>
-            </View>
+            <Button variant="tertiary" size="sm" icon="copy" onPress={() => (Clipboard.setStringAsync(wallet), toast({ kind: "ok", title: "Wallet address copied" }))} className="h-6.5 px-2.5">
+              Copy
+            </Button>
           }
         />
       </SettingsSection>

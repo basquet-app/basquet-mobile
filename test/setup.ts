@@ -51,7 +51,7 @@ jest.mock("expo-haptics", () => ({
 export const mockPush = jest.fn();
 export const mockRedirect = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
   router: { push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => false },
   Link: ({ children }: { children: unknown }) => children,
   Redirect: ({ href }: { href: string }) => {

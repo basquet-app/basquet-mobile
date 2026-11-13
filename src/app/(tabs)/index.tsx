@@ -31,6 +31,7 @@ export default function HomeScreen() {
         items={[
           { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
           { icon: "arrow-down-left", label: "Deposit", onPress: () => router.push("/deposit") },
+          { icon: "arrow-up", label: "Withdraw", onPress: () => router.push("/withdraw") },
           { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
           {
             icon: "swap",

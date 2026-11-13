@@ -1,6 +1,6 @@
+import { useGoBack } from "@/hooks/useGoBack";
 import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
@@ -15,7 +15,7 @@ import { canTrade, useConfirmEligibility } from "@/services/eligibility";
 
 // Opened from the blocked state on Buy or Gift: confirm where you live to start trading.
 function EligibilityScreen() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const toast = useToast();
   const confirm = useConfirmEligibility();
   const [country, setCountry] = useState<string | undefined>();
@@ -29,7 +29,7 @@ function EligibilityScreen() {
     try {
       await confirm(country);
       toast({ kind: "ok", title: "You’re all set", description: "Buying and gifts are open." });
-      router.back();
+      goBack();
     } catch (e) {
       toast({ kind: "err", title: errorCode(e) === "not_eligible" ? "Trading isn’t available for US persons" : "Couldn’t save that", description: e instanceof Error ? e.message : undefined });
       setSaving(false);

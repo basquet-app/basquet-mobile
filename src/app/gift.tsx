@@ -1,7 +1,8 @@
+import { useGoBack } from "@/hooks/useGoBack";
 import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { Share } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { NotEligible } from "@/features/eligibility/NotEligible";
@@ -18,7 +19,7 @@ const OFFERED = 4;
 
 // Send-a-gift sheet, opened from anywhere (?basketId, ?to prefill it), then the sent screen in the same sheet.
 function GiftSheet() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { basketId, to } = useLocalSearchParams<{ basketId?: string; to?: string }>();
   const [sent, setSent] = useState<SentSummary | null>(null);
   const all = useBaskets();
@@ -26,8 +27,8 @@ function GiftSheet() {
   const tradingOff = useTradingOff();
   const baskets = [...all.filter((b) => b.id === basketId), ...[...all].sort((a, b) => b.holders - a.holders).filter((b) => b.id !== basketId)].slice(0, OFFERED);
 
-  if (!eligible) return <NotEligible onClose={() => router.back()} />;
-  if (tradingOff) return <TurnOnTrading onClose={() => router.back()} />;
+  if (!eligible) return <NotEligible onClose={goBack} />;
+  if (tradingOff) return <TurnOnTrading onClose={goBack} />;
   if (!baskets.length) return null;
   if (!sent) return <GiftForm baskets={baskets} initialBasketId={basketId} initialTo={to} onSent={setSent} />;
   return (
@@ -45,7 +46,7 @@ function GiftSheet() {
           <Button size="lg" icon="share" onPress={() => Share.share({ message: `A gift of ${formatUsd(sent.amount)} of ${sent.basketName} on Basquet`, url: giftUrl(sent.code) })}>
             Share gift link
           </Button>
-          <Button size="lg" variant="tertiary" onPress={() => router.back()}>
+          <Button size="lg" variant="tertiary" onPress={goBack}>
             Done
           </Button>
         </>

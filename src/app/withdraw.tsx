@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useGoBack } from "@/hooks/useGoBack";
 import { View } from "react-native";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { AmountInput } from "@/components/forms/AmountInput";
@@ -17,7 +17,7 @@ import { usePortfolio } from "@/services/portfolio";
 
 // Send USDC out of your Basquet wallet to any Base address: amount and address, a review you swipe to confirm, then the result.
 function WithdrawScreen() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const cash = usePortfolio().balance;
   const w = useWithdrawForm(cash);
   const amount = formatUsd(w.value);
@@ -34,7 +34,7 @@ function WithdrawScreen() {
           { label: "Network", value: "Base" },
           { label: "Fee", value: "$0.00" },
         ]}
-        actions={<Button size="lg" onPress={() => router.back()}>Done</Button>}
+        actions={<Button size="lg" onPress={goBack}>Done</Button>}
       />
     );
   if (w.step === "failed")

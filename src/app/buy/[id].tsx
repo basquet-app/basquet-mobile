@@ -1,5 +1,6 @@
+import { useGoBack } from "@/hooks/useGoBack";
 import { guestGated } from "@/features/auth/guest";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { NotEligible } from "@/features/eligibility/NotEligible";
@@ -15,7 +16,7 @@ import { useTradingOff } from "@/services/trading-on";
 
 // Buy or sell one basket (?side=sell, ?amount=5 prefills, ?ticker=NVDA sells one stock): the order screen, then processing while the backend fills it, then the result.
 function OrderScreen() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { id, side: param, amount, ticker } = useLocalSearchParams<{ id: string; side?: string; amount?: string; ticker?: string }>();
   const basket = useBasket(id);
   const side = param === "sell" ? "Sell" : "Buy";
@@ -28,7 +29,7 @@ function OrderScreen() {
   const eligible = useEligible();
   const tradingOff = useTradingOff();
   if (!basket) return null;
-  const close = () => router.back();
+  const close = goBack;
   if (!eligible) return <NotEligible onClose={close} />;
   if (tradingOff) return <TurnOnTrading onClose={close} />;
 

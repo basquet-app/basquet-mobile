@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useConfirmBlock } from "@/components/social/useConfirmBlock";
 import { useToast } from "@/components/toasts/toast-context";
 import { GlassMenu } from "@/components/ui/GlassMenu";
@@ -8,7 +8,7 @@ import type { Person } from "@/types/person";
 
 // ⋯ on someone's profile: report it, block them (then leave the profile), or unblock if you already did.
 export function ProfileMenu({ person }: { person: Person }) {
-  const router = useRouter();
+  const goBack = useGoBack();
   const toast = useToast();
   const blocked = useBlocked().includes(person.handle);
   const setBlocked = useSetBlocked();
@@ -30,7 +30,7 @@ export function ProfileMenu({ person }: { person: Person }) {
         { label: "Report profile", icon: "alert", onPress: report },
         blocked
           ? { label: `Unblock ${atHandle(person.handle)}`, icon: "lock", onPress: unblock }
-          : { label: `Block ${atHandle(person.handle)}`, icon: "lock", danger: true, onPress: () => confirmBlock(person, () => router.back()) },
+          : { label: `Block ${atHandle(person.handle)}`, icon: "lock", danger: true, onPress: () => confirmBlock(person, goBack) },
       ]}
     />
   );

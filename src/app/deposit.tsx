@@ -1,8 +1,8 @@
+import { useGoBack } from "@/hooks/useGoBack";
 import { guestGated } from "@/features/auth/guest";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
@@ -25,7 +25,7 @@ const MIN_DEPOSIT = 5;
 // Figma Add funds: amount and method with the action docked, then added, on the way, or declined.
 // Pays through Coinbase Onramp in an in-app browser; without on-ramp keys it credits test USDC through dev funding (refused in production).
 function DepositSheet() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const [step, setStep] = useState<"amount" | "paying" | "done" | "sent" | "failed">("amount");
   const client = useQueryClient();
   const [amount, setAmount] = useState("100");
@@ -66,7 +66,7 @@ function DepositSheet() {
         title={`${formatUsd(value)} added`}
         description="It’s ready to buy any basket."
         details={[{ label: "Paid with", value: method.title }, { label: "Fee", value: "$0.00" }]}
-        actions={<Button size="lg" onPress={() => router.back()}>Done</Button>}
+        actions={<Button size="lg" onPress={goBack}>Done</Button>}
       />
     );
   if (step === "sent")
@@ -76,7 +76,7 @@ function DepositSheet() {
         icon="arrow-down-left"
         title="Funds on the way"
         description="If you finished paying with Coinbase, your USDC shows in your balance within a few minutes."
-        actions={<Button size="lg" onPress={() => router.back()}>Done</Button>}
+        actions={<Button size="lg" onPress={goBack}>Done</Button>}
       />
     );
   if (step === "failed")
