@@ -49,7 +49,7 @@ export type GiftDto = {
   basketId: string;
   basketName: string;
   message: string | null;
-  status: "pending" | "claimed" | "expired" | "cancelled";
+  status: "pending" | "claimed" | "expired" | "cancelled" | "declined";
   expiresAt: string;
   createdAt: string;
   orderId: string | null;

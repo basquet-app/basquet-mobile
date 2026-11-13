@@ -1,9 +1,9 @@
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
-import { useClaimGift } from "@/services/gifts";
+import { useClaimGift, useDeclineGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
@@ -17,6 +17,22 @@ const TABS = ["received", "sent"] as const;
 export function GiftHistory({ sent, received }: { sent: SentGift[]; received: ReceivedGift[] }) {
   const toast = useToast();
   const claimGift = useClaimGift();
+  const declineGift = useDeclineGift();
+  // Stock tokens aren't available everywhere; someone who can't hold them returns the money instead of leaving it to expire.
+  const decline = (g: ReceivedGift) =>
+    Alert.alert("Return this gift?", `$${g.amount} goes back to ${g.from.name.split(" ")[0]} now.`, [
+      { text: "Keep it", style: "cancel" },
+      {
+        text: "Return it",
+        style: "destructive",
+        onPress: () => {
+          if (!g.code) return;
+          declineGift(g.code)
+            .then(() => toast({ kind: "ok", title: "Gift returned", description: `${g.from.name.split(" ")[0]} has been told.` }))
+            .catch((e: Error) => toast({ kind: "err", title: "Couldn’t return the gift", description: e.message }));
+        },
+      },
+    ]);
   const allowed = useTradeGuard();
   const [tab, setTab] = useState<(typeof TABS)[number]>(received.some((g) => g.status === "ready") ? "received" : "sent");
   const [claimed, setClaimed] = useState<string[]>([]);
@@ -45,6 +61,10 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
               value={g.value}
               action={
                 g.status === "ready" && !claimed.includes(g.id) ? (
+                  <View className="flex-row items-center gap-2">
+                  <Button size="sm" variant="tertiary" onPress={() => decline(g)}>
+                    Decline
+                  </Button>
                   <Button
                     size="sm"
                     onPress={() => {
@@ -60,6 +80,7 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
                   >
                     Claim
                   </Button>
+                  </View>
                 ) : undefined
               }
             />
