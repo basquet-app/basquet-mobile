@@ -34,7 +34,9 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
       },
     ]);
   const allowed = useTradeGuard();
-  const [tab, setTab] = useState<(typeof TABS)[number]>(received.some((g) => g.status === "ready") ? "received" : "sent");
+  // Until you pick a tab it follows the data, so a gift that arrives after the screen opens still brings Received forward.
+  const [picked, setTab] = useState<(typeof TABS)[number] | null>(null);
+  const tab = picked ?? (received.some((g) => g.status === "ready") ? "received" : "sent");
   const [claimed, setClaimed] = useState<string[]>([]);
   return (
     <View className="gap-2 px-4">
