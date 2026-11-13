@@ -32,7 +32,7 @@ export function XAccountRow() {
     <SettingsRow
       icon="x-logo"
       title="X"
-      detail={xHandle ? atHandle(xHandle) : "Show your X handle on your profile"}
+      detail={xHandle ? atHandle(xHandle) : "Show it on your profile"}
       end={
         xHandle ? (
           <Tag tone="up">Connected</Tag>

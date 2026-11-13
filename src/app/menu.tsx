@@ -24,6 +24,7 @@ export default function MenuScreen() {
       <ProfileHead me={me} />
       <SettingsSection title="Explore">
         <SettingsRow icon="swap" title="Activity" detail="Buys, sells, gifts and deposits" href="/activity" />
+        <SettingsRow icon="arrow-up" title="Withdraw" detail="Send USDC to a wallet or exchange" href="/withdraw" />
         <SettingsRow icon="gift" title="Gifts" detail="Send baskets and claim yours" href="/gifts" />
         <SettingsRow icon="sparkle" title="Learn" detail="How baskets, buying and gifting work" href="/learn" />
       </SettingsSection>
