@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { View } from "react-native";
 import { SearchField } from "@/components/forms/SearchField";
@@ -17,13 +18,13 @@ export default function SearchScreen() {
       <View className="px-4 pb-3">
         <SearchField value={query} onChange={setQuery} placeholder="Search baskets and stocks" autoFocus />
       </View>
-      <Text className="px-4 pb-1 text-small font-semibold text-ink-3">{query ? "Results" : "Trending"}</Text>
+      {hits.length ? <Text className="px-4 pb-1 text-small font-semibold text-ink-3">{query ? "Results" : "Trending"}</Text> : null}
       <View>
         {hits.map((h) => (
           <SearchHitRow key={h.id} hit={h} />
         ))}
       </View>
-      {query && !hits.length && !loading ? <Text className="px-4 py-10 text-center text-ink-2">Nothing matches “{query}”.</Text> : null}
+      {query && !hits.length && !loading ? <EmptyState icon="search" title="No matches" line={`Nothing matches “${query}”. Try a ticker like NVDA or a basket name.`} /> : null}
     </Screen>
   );
 }

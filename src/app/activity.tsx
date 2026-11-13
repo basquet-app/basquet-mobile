@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useRouter, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { GlassList } from "@/components/layout/GlassList";
@@ -31,7 +32,7 @@ export default function ActivityScreen() {
           ))}
         </GlassList>
       ) : loading ? null : (
-        <Text className="py-10 text-center text-ink-2">Your buys, sells, gifts and deposits will show up here.</Text>
+        <EmptyState size="page" icon="swap" title="No activity yet" line="Your buys, sells, gifts, deposits and withdrawals will show up here." action={{ label: "Add funds", onPress: () => router.push("/deposit") }} />
       )}
     </Screen>
   );

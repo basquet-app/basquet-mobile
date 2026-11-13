@@ -1,8 +1,5 @@
-import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Button } from "@/components/ui/Button";
-import { Glyph } from "@/components/ui/Glyph";
-import { Text } from "@/components/ui/Text";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { IconName } from "@/constants/icons";
 
 type Copy = { icon: IconName; title: string; line: string; action?: { label: string; href: Href } };
@@ -28,18 +25,5 @@ export function ProfileEmpty({ tab, mine, first }: { tab: ProfileTab; mine: bool
   const router = useRouter();
   const c = copyFor(tab, mine, first);
   const action = c.action;
-  return (
-    <View className="items-center gap-2 px-8 pb-8 pt-6">
-      <View className="mb-2 size-16 items-center justify-center rounded-full bg-glass-2">
-        <Glyph icon={c.icon} size={30} className="text-lime" />
-      </View>
-      <Text className="text-section font-semibold">{c.title}</Text>
-      <Text className="text-center text-control text-ink-2">{c.line}</Text>
-      {action ? (
-        <Button size="sm" variant="tertiary" className="mt-3" onPress={() => router.push(action.href)}>
-          {action.label}
-        </Button>
-      ) : null}
-    </View>
-  );
+  return <EmptyState icon={c.icon} title={c.title} line={c.line} action={action ? { label: action.label, onPress: () => router.push(action.href) } : undefined} />;
 }

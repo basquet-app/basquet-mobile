@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
@@ -83,6 +84,15 @@ export function GiftHistory({ sent, received }: { sent: SentGift[]; received: Re
               }
             />
           ))}
+      {(tab === "received" ? received : sent).length ? null : (
+        <EmptyState
+          size="card"
+          className="mx-0"
+          icon="gift"
+          title={tab === "received" ? "No gifts received yet" : "No gifts sent yet"}
+          line={tab === "received" ? "When someone sends you a basket, you claim it here." : "Gifts you send show up here until they are claimed."}
+        />
+      )}
     </View>
   );
 }

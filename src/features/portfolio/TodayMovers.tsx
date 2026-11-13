@@ -10,6 +10,7 @@ import { useTodaysMovers } from "@/services/portfolio";
 export function TodayMovers() {
   const router = useRouter();
   const movers = useTodaysMovers();
+  if (!movers.length) return null;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4">
       {movers.map((s) => (

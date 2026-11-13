@@ -30,9 +30,11 @@ export default function GiftsScreen() {
       <View className="mx-4 gap-2 rounded-lg border border-glass-line bg-glass p-5">
         <Kicker>Your gifts</Kicker>
         <Text className="text-heading font-semibold">
-          {formatUsdShort(total)} gifted to {people.length} {people.length === 1 ? "friend" : "friends"}
+          {sent.length ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}
         </Text>
-        <Text className="text-control text-ink-2">{waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}</Text>
+        <Text className="text-control text-ink-2">
+          {!sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
+        </Text>
         <Button icon="gift" className="mt-3 self-start" onPress={() => router.push("/gift")}>
           New gift
         </Button>

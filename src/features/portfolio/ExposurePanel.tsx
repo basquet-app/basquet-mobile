@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { View } from "react-native";
 import { AllocationDonut } from "@/components/charts/AllocationDonut";
@@ -24,6 +25,12 @@ export function ExposurePanel({ items, stockCount }: { items: AllocationItem[]; 
     setSelected(label);
   };
 
+  if (!items.length)
+    return (
+      <Section title="By stock">
+        <EmptyState size="card" icon="pie" title="No stocks yet" line="Once you own a basket, the stocks inside it show up here by weight." />
+      </Section>
+    );
   return (
     <Section title="By stock">
       <Glass className="mx-4 flex-row items-center gap-3 py-3 pl-4 pr-2">

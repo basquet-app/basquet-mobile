@@ -1,3 +1,5 @@
+import { useRouter } from "expo-router";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { View } from "react-native";
 import { Carousel } from "@/components/layout/Carousel";
 import { Screen } from "@/components/layout/Screen";
@@ -17,6 +19,7 @@ import { useExposure, usePortfolio, usePortfolioSeries, usePositions } from "@/s
 
 // Portfolio is the detail: total, today's movers, the chart, each basket, recurring buys and the by-stock split.
 export default function PortfolioScreen() {
+  const router = useRouter();
   const portfolio = usePortfolio();
   const positions = usePositions();
   const rebalance = useRebalance(positions.map((p) => p.basketId));
@@ -41,21 +44,25 @@ export default function PortfolioScreen() {
           onPress: rebalance,
         }}
       >
-        <Carousel>
-          {positions.map((p) => (
-            <BasketMiniCard
-              key={p.basketId}
-              basket={p.basket}
-              headline={formatUsd(p.value)}
-              detail={
-                <View className="gap-0.5">
-                  <Delta value={p.returnPct} period="all time" size="sm" />
-                  <Text className="text-small text-ink-3">{p.weight}% of portfolio</Text>
-                </View>
-              }
-            />
-          ))}
-        </Carousel>
+        {positions.length ? (
+          <Carousel>
+            {positions.map((p) => (
+              <BasketMiniCard
+                key={p.basketId}
+                basket={p.basket}
+                headline={formatUsd(p.value)}
+                detail={
+                  <View className="gap-0.5">
+                    <Delta value={p.returnPct} period="all time" size="sm" />
+                    <Text className="text-small text-ink-3">{p.weight}% of portfolio</Text>
+                  </View>
+                }
+              />
+            ))}
+          </Carousel>
+        ) : (
+          <EmptyState size="card" icon="basket" title="No baskets yet" line="Buy a basket from $5 and it shows up here with its value and return." action={{ label: "Explore baskets", onPress: () => router.push("/baskets") }} />
+        )}
       </Section>
       <RecurringBuys items={portfolio.recurring} />
       <ExposurePanel items={exposure} stockCount={stockCount} />

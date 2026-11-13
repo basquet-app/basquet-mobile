@@ -9,6 +9,7 @@ type FollowingStripProps = { people: Person[]; selected: string | null; onSelect
 
 // People you follow as big faces; tap one to see only their posts, tap again to see everyone.
 export function FollowingStrip({ people, selected, onSelect }: FollowingStripProps) {
+  if (!people.length) return null;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-4 px-4">
       {people.map((p) => {
