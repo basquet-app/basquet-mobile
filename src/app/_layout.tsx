@@ -22,6 +22,7 @@ import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
 import { Unavailable } from "@/features/geo/Unavailable";
 import { PushBridge } from "@/features/push/PushBridge";
+import { PendingGiftBridge } from "@/features/gifts/PendingGiftBridge";
 import { useLocation } from "@/services/geo";
 import { ScreenTracker } from "@/lib/observability/ScreenTracker";
 import { initSentry, Sentry } from "@/lib/observability/sentry";
@@ -93,6 +94,7 @@ function App() {
       <ScreenTracker />
       <ToastProvider>
       {signedIn && named ? <PushBridge /> : null}
+      {signedIn ? <PendingGiftBridge named={named} /> : null}
       <Stack screenOptions={STACK}>
         {/* Signed out you can browse everything; action screens send guests to sign-in (guestGated). */}
         <Stack.Protected guard={!signedIn || named}>

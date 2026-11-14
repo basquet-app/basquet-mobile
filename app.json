@@ -13,7 +13,10 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": [
+        "applinks:app.basquet.trade"
+      ]
     },
     "android": {
       "adaptiveIcon": {
