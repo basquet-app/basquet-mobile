@@ -19,6 +19,7 @@ export function usePortfolio(): Portfolio {
   const recurring = useQuery(recurringQuery).data ?? [];
   return {
     value: toMoney(dto?.total),
+    invested: toMoney(dto?.invested),
     change: toMoney(dto?.change),
     changePct: dto?.changePct ?? 0,
     balance: toMoney(dto?.cash),

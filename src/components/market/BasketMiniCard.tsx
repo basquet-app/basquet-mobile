@@ -15,11 +15,13 @@ type BasketMiniCardProps = {
   detail: ReactNode;
   /** Extra lines under the trend, e.g. the idea, friends and swing on the Baskets page. */
   footer?: ReactNode;
+  /** Colours the trend to match the detail's return rather than the basket's year. */
+  up?: boolean;
   className?: string;
 };
 
 // The Home carousel card: logos and name, one big figure, a detail line, then the trend.
-export function BasketMiniCard({ basket, headline, detail, footer, className }: BasketMiniCardProps) {
+export function BasketMiniCard({ basket, headline, detail, footer, up, className }: BasketMiniCardProps) {
   const router = useRouter();
   return (
     <Pressable
@@ -39,7 +41,7 @@ export function BasketMiniCard({ basket, headline, detail, footer, className }: 
         {typeof headline === "string" ? <Text className="text-title font-semibold">{headline}</Text> : headline}
         {detail}
       </View>
-      <Sparkline values={basket.spark} className="h-10 w-full" />
+      <Sparkline values={basket.spark} up={up} className="h-10 w-full" />
       {footer}
     </Pressable>
   );

@@ -7,14 +7,16 @@ import { areaPath, scalePoints, smoothPath } from "@/lib/chart";
 type SparklineProps = {
   values: number[];
   className?: string;
+  /** Colour by this instead of the line's own direction, when the card shows a different return next to it. */
+  up?: boolean;
 };
 
 // Small trend line with a soft fade under it; lime when up, red when down.
-export function Sparkline({ values, className = "h-10 w-20" }: SparklineProps) {
+export function Sparkline({ values, className = "h-10 w-20", up: upOverride }: SparklineProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   // Each card needs its own gradient id.
   const id = `spark${useId().replace(/:/g, "")}`;
-  const up = values[values.length - 1] >= values[0];
+  const up = upOverride ?? values[values.length - 1] >= values[0];
   const color = up ? COLORS.lime : COLORS.down;
   const line = smoothPath(scalePoints(values, size.w, size.h, 3));
   const onLayout = (e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });

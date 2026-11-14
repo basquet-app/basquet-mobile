@@ -35,7 +35,7 @@ export default function PortfolioScreen() {
         changePct={portfolio.changePct} onRetry={portfolio.retry}
       />
       <TodayMovers />
-      <BalanceChart series={series} current={portfolio.value} />
+      <BalanceChart series={series} current={portfolio.invested} />
       <Section
         title="Baskets"
         action={{
@@ -51,6 +51,7 @@ export default function PortfolioScreen() {
                 key={p.basketId}
                 basket={p.basket}
                 headline={formatUsd(p.value)}
+                up={p.returnPct >= 0}
                 detail={
                   <View className="gap-0.5">
                     <Delta value={p.returnPct} period="all time" size="sm" />

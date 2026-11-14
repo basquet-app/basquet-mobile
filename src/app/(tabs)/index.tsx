@@ -43,7 +43,7 @@ export default function HomeScreen() {
         <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
           <Carousel>
             {positions.map((p) => (
-              <BasketMiniCard key={p.basketId} basket={p.basket} headline={formatUsd(p.value)} detail={<Delta value={p.returnPct} period="all time" size="sm" />} />
+              <BasketMiniCard key={p.basketId} basket={p.basket} headline={formatUsd(p.value)} up={p.returnPct >= 0} detail={<Delta value={p.returnPct} period="all time" size="sm" />} />
             ))}
           </Carousel>
         </Section>

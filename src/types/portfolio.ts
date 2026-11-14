@@ -31,6 +31,8 @@ export type RecurringBuy = {
 
 export type Portfolio = {
   value: number;
+  /** What the baskets are worth, without cash: the balance chart plots this, so deposits don't read as gains. */
+  invested: number;
   change: number;
   changePct: number;
   balance: number;
