@@ -46,8 +46,6 @@ export function PendingGiftMenu({ gift }: { gift: SentGift }) {
     });
 
   return (
-    <Button size="sm" variant="tertiary" onPress={open}>
-      Remind
-    </Button>
+    <Button size="sm" variant="tertiary" icon="more" label="Gift options" onPress={open} />
   );
 }

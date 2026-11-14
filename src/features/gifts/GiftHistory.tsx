@@ -86,7 +86,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
               when={g.when}
               amount={g.amount}
               value={g.value}
-              pendingNote={g.status === "pending" ? (g.expiresIn ? `Waiting · ${g.expiresIn} left` : "Waiting") : undefined}
+              pendingNote={g.status === "pending" ? (g.expiresIn ? `${g.expiresIn} left` : "Waiting") : undefined}
               action={
                 g.status === "pending" ? <PendingGiftMenu gift={g} /> : undefined
               }
