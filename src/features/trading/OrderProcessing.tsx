@@ -12,16 +12,16 @@ type OrderProcessingProps = { side: "Buy" | "Sell"; basketName: string; amount: 
 // Gap between steps ticking over once they've really happened, so a fill that lands all at once still reads in order.
 export const STEP_MS = 110;
 
-// Progress that follows the real order: a stock's step finishes when its trade has filled, Confirming when the order has.
+// Progress that follows the real order in three steps: the stocks step finishes when they have all filled, Confirming when the order has.
 // Steps never run ahead of the backend; they only catch up, one beat apart.
 export function OrderProcessing({ side, basketName, amount, tickers, order, onClose }: OrderProcessingProps) {
   const sell = side === "Sell";
   const filled = order?.status === "filled";
-  const legDone = (t: string) => filled || Boolean(order?.legs?.find((l) => l.ticker === t)?.price);
-  const labels = sell
-    ? [...tickers.map((t) => `Selling ${t}`), "Confirming on Base", `Back in your balance · ${formatUsd(amount)}`]
-    : [`Paid ${formatUsd(amount)}`, ...tickers.map((t) => `Buying ${t}`), "Confirming on Base"];
-  const real = sell ? [...tickers.map(legDone), filled, filled] : [true, ...tickers.map(legDone), filled];
+  // The stocks step finishes once every stock's trade has filled.
+  const traded = filled || (tickers.length > 0 && tickers.every((t) => Boolean(order?.legs?.find((l) => l.ticker === t)?.price)));
+  const what = tickers.length === 1 ? tickers[0] : `${tickers.length} stocks`;
+  const labels = sell ? [`Selling ${what}`, "Confirming on Base", `Back in your balance · ${formatUsd(amount)}`] : [`Paid ${formatUsd(amount)}`, `Buying ${what}`, "Confirming on Base"];
+  const real = sell ? [traded, filled, filled] : [true, traded, filled];
   // How many leading steps have truly finished.
   const target = real.findIndex((done) => !done) === -1 ? real.length : real.findIndex((done) => !done);
   const [shown, setShown] = useState(0);

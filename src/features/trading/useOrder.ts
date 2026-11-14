@@ -8,10 +8,10 @@ import { intentKeys } from "@/lib/intent-keys";
 import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
 import { STEP_MS } from "./OrderProcessing";
 
-type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string; stockCount?: number };
+type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
 
 // One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done, still processing, or failed steps, against the backend.
-export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker, stockCount = 3 }: OrderOptions) {
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker }: OrderOptions) {
   const [step, setStep] = useState<"form" | "processing" | "done" | "pending" | "failed">("form");
   const [keys] = useState(intentKeys);
   const toast = useToast();
@@ -50,7 +50,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
         );
       }
       // Let the fill's last steps finish ticking (they never run ahead of the real fill) before the result shows.
-      const steps = (ticker ? 1 : stockCount) + 2;
+      const steps = 3;
       await new Promise((r) => setTimeout(r, Math.max(0, steps * STEP_MS - (Date.now() - started))));
       setStep(isPending(order) ? "pending" : "done");
     } catch (e) {

@@ -25,7 +25,7 @@ function OrderScreen() {
   const held = Math.floor((useHeldValue(id) ?? 0) * weight * 100) / 100;
   const cash = usePortfolio().balance;
   const balance = side === "Sell" ? held : cash;
-  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker, stockCount: basket?.allocation.length });
+  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker });
   const eligible = useEligible();
   const tradingOff = useTradingOff();
   if (!basket) return null;
