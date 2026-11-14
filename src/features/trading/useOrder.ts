@@ -6,11 +6,12 @@ import { useToast } from "@/components/toasts/toast-context";
 import { CADENCE } from "@/constants/frequencies";
 import { intentKeys } from "@/lib/intent-keys";
 import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
+import { STEP_MS } from "./OrderProcessing";
 
-type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
+type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string; stockCount?: number };
 
 // One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done, still processing, or failed steps, against the backend.
-export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker }: OrderOptions) {
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker, stockCount = 3 }: OrderOptions) {
   const [step, setStep] = useState<"form" | "processing" | "done" | "pending" | "failed">("form");
   const [keys] = useState(intentKeys);
   const toast = useToast();
@@ -29,6 +30,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
 
   async function submit() {
     setStep("processing");
+    const started = Date.now();
     try {
       // Selling everything you hold sends "all", so rounding never leaves dust behind.
       const all = side === "Sell" && Math.abs(value - balance) < 0.01;
@@ -45,6 +47,9 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
           toast({ kind: "err", title: "Couldn’t set up the recurring buy", description: "Your buy went through. Set up the recurring buy again from the basket." }),
         );
       }
+      // Fast fills would skip the progress steps; hold the processing screen until each has had its moment.
+      const steps = (ticker ? 1 : stockCount) + 2;
+      await new Promise((r) => setTimeout(r, Math.max(0, steps * STEP_MS - (Date.now() - started))));
       setStep(isPending(order) ? "pending" : "done");
     } catch (e) {
       // Refreshing your account flips the screen to the not-eligible state.

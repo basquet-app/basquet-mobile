@@ -59,7 +59,7 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
             <Icon name="check" size={32} strokeWidth={2} className="text-on-lime" />
           </View>
         </Pop>
-        <Rise step={1}>
+        <Rise step={1} className="items-center gap-3">
         <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
         <Text className="text-center text-lead text-ink-2">
           {sold ? "The cash is back in your balance." : `Your ${formatUsd(amount)} is spread across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}

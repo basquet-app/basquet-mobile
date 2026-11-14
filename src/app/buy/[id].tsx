@@ -25,7 +25,7 @@ function OrderScreen() {
   const held = Math.floor((useHeldValue(id) ?? 0) * weight * 100) / 100;
   const cash = usePortfolio().balance;
   const balance = side === "Sell" ? held : cash;
-  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker });
+  const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker, stockCount: basket?.allocation.length });
   const eligible = useEligible();
   const tradingOff = useTradingOff();
   if (!basket) return null;
@@ -34,7 +34,7 @@ function OrderScreen() {
   if (tradingOff) return <TurnOnTrading onClose={close} />;
 
   if (order.step === "processing")
-    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} stocks={ticker ? 1 : basket.allocation.length} onClose={close} />;
+    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} onClose={close} />;
   if (order.step === "failed")
     return (
       <StatusView
