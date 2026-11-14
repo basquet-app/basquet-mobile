@@ -20,7 +20,7 @@ export function StartCard({ basket }: { basket: Basket }) {
       <View className="gap-1">
         <Text className="text-title font-semibold">{`Start with ${start}`}</Text>
         <Text className="text-control text-ink-2">
-          Own a slice of {basket.allocation.length} stocks in {basket.name}. Gas-free, and you can sell any time.
+          Buy a small piece of {basket.allocation.length} stocks in {basket.name}. No network fees, and you can sell any time.
         </Text>
       </View>
       <Button onPress={() => router.push({ pathname: "/buy/[id]", params: { id: basket.id, amount: String(START_AMOUNT) } })}>{`Buy ${start} of ${basket.name}`}</Button>

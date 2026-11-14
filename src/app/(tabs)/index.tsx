@@ -30,7 +30,7 @@ export default function HomeScreen() {
       <ActionRow
         items={[
           { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
-          { icon: "arrow-down-left", label: "Deposit", onPress: () => router.push("/deposit") },
+          { icon: "arrow-down-left", label: "Add funds", onPress: () => router.push("/deposit") },
           { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
           {
             icon: "swap",

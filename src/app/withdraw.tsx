@@ -62,7 +62,7 @@ function WithdrawScreen() {
       }
     >
       <View className="gap-5 px-4">
-        <AmountInput value={w.amount} onChange={w.setAmount} quick={[10, 50, 100].filter((q) => q <= cash)} max={cash >= MIN_WITHDRAWAL ? cash : undefined} balance={cash} min={MIN_WITHDRAWAL} neutral note={`${formatUsd(cash)} available · Gas-free`} />
+        <AmountInput value={w.amount} onChange={w.setAmount} quick={[10, 50, 100].filter((q) => q <= cash)} max={cash >= MIN_WITHDRAWAL ? cash : undefined} balance={cash} min={MIN_WITHDRAWAL} neutral note={`${formatUsd(cash)} available · No network fees`} />
         <AddressField value={w.to} onChange={w.setTo} valid={!!w.address && !w.addressError} error={w.addressError} />
         <RecentWithdrawals onPick={w.setTo} />
       </View>

@@ -46,7 +46,7 @@ export function SecuritySettings() {
   return (
     <SettingsSection title="Security" hideHead>
       <SettingsRow icon="shield" title="This device" detail="Signed in with an email code" />
-      <SettingsRow icon="alert" danger title="Delete account" detail="Remove your profile and sign out for good" onPress={() => router.push("/delete-account")} />
+      <SettingsRow icon="alert" danger title="Delete account" detail="Remove your profile, posts and follows" onPress={() => router.push("/delete-account")} />
     </SettingsSection>
   );
 }

@@ -16,7 +16,7 @@ export function UsdcAddress() {
       <View className="items-center py-1">
         <QrCode value={wallet} label="Your Basquet wallet address as a QR code" />
       </View>
-      <Text className="text-small text-ink-2">Send USDC on the Base network to your wallet. Other tokens or networks can be lost.</Text>
+      <Text className="text-small text-ink-2">Send only USDC on Base to this address. Other tokens, or USDC on other networks, can be lost.</Text>
       <Text selectable className="font-mono text-small text-ink">{wallet}</Text>
       <Button variant="secondary" size="lg" icon="copy" onPress={() => (Clipboard.setStringAsync(wallet), toast({ kind: "ok", title: "Wallet address copied" }))}>
         Copy address

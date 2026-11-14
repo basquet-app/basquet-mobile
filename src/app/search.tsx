@@ -24,7 +24,7 @@ export default function SearchScreen() {
           <SearchHitRow key={h.id} hit={h} />
         ))}
       </View>
-      {query && !hits.length && !loading ? <EmptyState icon="search" title="No matches" line={`Nothing matches “${query}”. Try a ticker like NVDA or a basket name.`} /> : null}
+      {query && !hits.length && !loading ? <EmptyState icon="search" title="Nothing found" line={`Nothing matches “${query}”. Try a ticker like NVDA or a basket name.`} /> : null}
     </Screen>
   );
 }

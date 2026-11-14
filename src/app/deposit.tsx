@@ -11,7 +11,7 @@ function DepositSheet() {
   return (
     <Screen header={<AppBar left={<BackButton />} title="Add funds" />}>
       <View className="gap-5 px-4">
-        <Text className="text-ink-2">It shows in your balance within a few minutes of arriving, and we’ll let you know.</Text>
+        <Text className="text-ink-2">It shows in your balance a few minutes after it arrives. We’ll let you know.</Text>
         <UsdcAddress />
       </View>
     </Screen>
