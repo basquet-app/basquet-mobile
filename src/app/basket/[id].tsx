@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { BasketChart } from "@/features/baskets/BasketChart";
 import { BasketHero } from "@/features/baskets/BasketHero";
 import { BasketShareMenu } from "@/features/baskets/BasketShareMenu";
+import { BasketSkeleton } from "@/features/baskets/BasketSkeleton";
 import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
 import { useBasket, useBasketSeries } from "@/services/catalog";
@@ -24,7 +25,7 @@ export default function BasketScreen() {
   const held = useHeldValue(id);
   const series = useBasketSeries(id);
   const me = useCurrentUser();
-  if (!basket) return null;
+  if (!basket) return <BasketSkeleton series={series} />;
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
 
   return (
