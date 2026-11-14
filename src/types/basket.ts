@@ -20,6 +20,8 @@ export type Basket = {
   period: Period;
   // The day the return history starts, when it's shorter than the period.
   since?: string | null;
+  /** Made after its return's window began, so the return is what its stocks did, labelled "if held". */
+  hypothetical?: boolean;
   tags?: BasketTag[];
   spark: number[];
   holders: number;
