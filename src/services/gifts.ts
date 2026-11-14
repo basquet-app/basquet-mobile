@@ -31,6 +31,7 @@ export function useSentGifts(): SentGift[] {
     .filter((g) => g.status === "pending" || g.status === "claimed")
     .map((g) => ({
       id: g.id,
+      code: g.code,
       to: g.to ?? LINK,
       amount: toMoney(g.amount),
       basketName: g.basketName,
@@ -97,4 +98,21 @@ export function useClaimGift() {
     client.invalidateQueries({ queryKey: ["portfolio"] });
     return order;
   };
+}
+
+// Takes back a gift nobody has claimed: the money returns to your cash and the link stops working.
+export function useCancelGift() {
+  const client = useQueryClient();
+  return async (id: string) => {
+    await api<{ gift: GiftDto }>(`/gifts/${id}`, { method: "DELETE" });
+    track("gift_cancelled");
+    client.invalidateQueries({ queryKey: ["gifts"] });
+    client.invalidateQueries({ queryKey: ["me"] });
+    client.invalidateQueries({ queryKey: ["portfolio"] });
+  };
+}
+
+// One gift by its code, as the link shows it: who sent it, what's in it, and whether it can still be claimed.
+export function useGift(code: string) {
+  return useQuery({ queryKey: ["gifts", "code", code], queryFn: async () => (await api<{ gift: GiftDto }>(`/gifts/${code}`)).gift, retry: false });
 }

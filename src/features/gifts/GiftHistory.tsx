@@ -7,9 +7,9 @@ import { useClaimGift, useDeclineGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { atHandle } from "@/lib/identity";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { GiftRow } from "./GiftRow";
+import { PendingGiftMenu } from "./PendingGiftMenu";
 
 const TABS = ["received", "sent"] as const;
 
@@ -91,7 +91,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
             <GiftRow
               key={g.id}
               person={g.to}
-              headline={`You sent ${g.to.name.split(" ")[0]}`}
+              headline={g.to.handle ? `You sent ${g.to.name.split(" ")[0]}` : "Gift link"}
               basketName={g.basketName}
               items={g.items}
               when={g.when}
@@ -99,11 +99,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
               value={g.value}
               pendingNote={g.status === "pending" ? (g.expiresIn ? `Waiting · ${g.expiresIn} left` : "Waiting") : undefined}
               action={
-                g.status === "pending" ? (
-                  <Button size="sm" variant="tertiary" onPress={() => toast({ kind: "ok", title: `Reminder sent to ${atHandle(g.to.handle)}` })}>
-                    Remind
-                  </Button>
-                ) : undefined
+                g.status === "pending" ? <PendingGiftMenu gift={g} /> : undefined
               }
             />
           ))}

@@ -7,8 +7,8 @@ export const GIFTS: Gift[] = [
 ];
 
 export const SENT_GIFTS: SentGift[] = [
-  { id: "s1", to: LEO, amount: 25, basketName: "Chip Kings", status: "pending", when: "Yesterday", expiresIn: "29 days" },
-  { id: "s2", to: AMA, amount: 10, basketName: "Coffee & Code", status: "claimed", when: "Oct 28", value: 10.84 },
+  { id: "s1", code: "leo-25", to: LEO, amount: 25, basketName: "Chip Kings", status: "pending", when: "Yesterday", expiresIn: "29 days" },
+  { id: "s2", code: "ama-10", to: AMA, amount: 10, basketName: "Coffee & Code", status: "claimed", when: "Oct 28", value: 10.84 },
 ];
 
 export const RECEIVED_GIFTS: ReceivedGift[] = [

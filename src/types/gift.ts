@@ -16,6 +16,8 @@ export type Gift = {
 
 export type SentGift = {
   id: string;
+  /** The claim code, so a waiting gift's link can be passed on again. */
+  code: string;
   to: Person;
   amount: number;
   basketName: string;
