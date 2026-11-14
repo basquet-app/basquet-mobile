@@ -12,7 +12,7 @@ export function usePostOptions(post: Post) {
   const confirmBlock = useConfirmBlock();
   const reportPost = () =>
     report(post.id)
-      .then(() => toast({ kind: "ok", title: "Thanks for telling us", description: "We’ll review this post." }))
+      .then(() => toast({ kind: "ok", title: "Thanks for reporting", description: "We’ll review this post." }))
       .catch((e: Error) => toast({ kind: "err", title: "Couldn’t report", description: e.message }));
   return () =>
     Alert.alert("Post options", undefined, [

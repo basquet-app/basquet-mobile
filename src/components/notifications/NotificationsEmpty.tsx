@@ -11,7 +11,7 @@ export function NotificationsEmpty({ unreadOnly, onShowAll }: NotificationsEmpty
       size="page"
       icon="bell"
       title={unreadOnly ? "Nothing new" : "No notifications yet"}
-      line={unreadOnly ? "You’ve read everything. Gifts, buys and price moves land here first." : "Gifts, buys and big price moves will show up here."}
+      line={unreadOnly ? "You’ve read everything. New gifts, buys and price moves show up here first." : "Gifts, buys and big price moves show up here."}
       action={unreadOnly ? { label: "Show all", onPress: onShowAll } : { label: "Notification settings", onPress: () => router.push("/settings/notifications") }}
     />
   );

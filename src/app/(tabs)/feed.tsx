@@ -34,11 +34,11 @@ export default function FeedScreen() {
           <PostCard key={p.id} post={p} />
         ))}
         {visible.length || pending ? null : person ? (
-          <EmptyState icon="send" title="No posts yet" line={`Nothing from @${person} here. Tap their face again to see everyone.`} action={{ label: "Show everyone", onPress: () => setPerson(null) }} />
+          <EmptyState icon="send" title="No posts yet" line={`Nothing from @${person} here. Tap their photo again to see everyone.`} action={{ label: "Show everyone", onPress: () => setPerson(null) }} />
         ) : tab === "Following" ? (
           <EmptyState icon="users" title="Nobody to show yet" line="Follow people and their trades and notes show up here." action={{ label: "See everyone", onPress: () => setTab(TABS[0]) }} />
         ) : (
-          <EmptyState icon="send" title="No posts yet" line="Trades and notes people share will show up here." />
+          <EmptyState icon="send" title="No posts yet" line="Buys, sells and notes from everyone on Basquet show up here. Buy a basket and say why to start it off." />
         )}
       </View>
     </Screen>

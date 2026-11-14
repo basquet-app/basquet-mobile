@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
         </View>
         <View className="gap-4">
           <TextField label="Name" placeholder="Your name" value={name} onChangeText={setName} autoFocus />
-          <TextField label="Handle" placeholder="@handle" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={error} hint="Letters, numbers and _ only." />
+          <TextField label="Handle" placeholder="@handle" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={error} hint="3 to 20 letters, numbers or underscores" />
           <EligibilityFields country={country} onCountry={setCountry} notUsPerson={notUsPerson} onNotUsPerson={setNotUsPerson} />
           <Button size="lg" loading={saving} disabled={!name.trim() || !HANDLE.test(clean) || !country} onPress={save}>
             Continue

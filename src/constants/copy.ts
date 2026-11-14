@@ -9,7 +9,7 @@ export const ASK_SUGGESTIONS = ["What’s inside Big Tech?", "How do gifts work?
 // Shown in place of the trade button until the person approves Basquet's key on their wallet.
 export const TRADING_OFF = {
   action: "Turn on trading",
-  detail: "One-time approval so Basquet can place the trades you ask for. You stay the owner of your wallet.",
+  detail: "A one-time approval so we can place the trades you ask for. The wallet stays yours.",
   failed: "Couldn’t turn on trading. Try again.",
   noWallet: "Your wallet is still being set up. Try again in a moment.",
 };

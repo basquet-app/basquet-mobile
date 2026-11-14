@@ -10,7 +10,7 @@ export function NotEligible({ onClose }: { onClose: () => void }) {
       kind="err"
       icon="lock"
       title="Trading isn’t available for you"
-      description="Basquet can’t offer buying, selling or gifts to US persons. You can still explore baskets, follow people and post."
+      description="We can’t offer buying, selling or gifts to US persons. You can still browse baskets, follow people and post."
       actions={
         <>
           <Button size="lg" variant="tertiary" onPress={() => router.push("/eligibility")}>

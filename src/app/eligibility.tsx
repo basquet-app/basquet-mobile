@@ -48,7 +48,7 @@ function EligibilityScreen() {
       }
     >
       <View className="gap-5 px-4">
-        <Text className="text-ink-2">Basquet can offer trading outside the US to people who aren’t US persons.</Text>
+        <Text className="text-ink-2">We can offer trading to people outside the US who aren’t US persons.</Text>
         <EligibilityFields country={country} onCountry={setCountry} notUsPerson={notUsPerson} onNotUsPerson={setNotUsPerson} />
         {country === "US" ? <Text className="text-small text-down">Trading isn’t available in the United States.</Text> : null}
       </View>

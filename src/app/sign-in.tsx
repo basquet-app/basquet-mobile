@@ -44,7 +44,7 @@ function EmailSignIn() {
         <View className="gap-3">
           <LogoMark size={44} />
           <Text className="text-heading font-semibold">{sent ? "Check your email" : "Sign in to Basquet"}</Text>
-          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of tokenized stocks on Base. We’ll email you a code, no password."}</Text>
+          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of tokenized stocks on Base. We’ll email you a code. No password needed."}</Text>
         </View>
         {sent ? (
           <View className="gap-4">
