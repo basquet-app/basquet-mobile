@@ -8,7 +8,9 @@ import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
+import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
+import { BasketCreated } from "@/features/builder/BasketCreated";
 import { BuildDetails } from "@/features/builder/BuildDetails";
 import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, toWeights } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
@@ -18,11 +20,12 @@ import { useDialog } from "@/components/dialogs/dialog-context";
 import { success } from "@/lib/haptics";
 import { stockPool, useCreateBasket } from "@/services/builder";
 import { useStocks } from "@/services/catalog";
+import type { Basket } from "@/types/basket";
 import type { AllocationItem, Stock } from "@/types/stock";
 
 const MIN_STOCKS = 2;
 
-// New basket in two steps: pick from every stock (search on top), then name it and set each stock's share. Create opens it.
+// New basket in two steps: pick from every stock (search on top), then name it and set each stock's share. Swipe to create, then share its card.
 function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -34,6 +37,7 @@ function BuildScreen() {
   const [description, setDescription] = useState("");
   const [items, setItems] = useState<AllocationItem[]>([]);
   const [creating, setCreating] = useState(false);
+  const [made, setMade] = useState<Basket | null>(null);
   const picked = items.map((i) => i.label);
 
   const toggle = (stock: Stock) => setItems(picked.includes(stock.ticker) ? removeFromDraft(items, stock.ticker) : addToDraft(items, stock));
@@ -42,8 +46,7 @@ function BuildScreen() {
     try {
       const basket = await create({ name: name.trim(), description: description.trim(), weights: toWeights(items) });
       success();
-      toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find, buy and copy it." });
-      router.replace(`/basket/${basket.id}`);
+      setMade(basket);
     } catch (e) {
       setCreating(false);
       // Same stocks, same weights as a basket that exists: offer that one instead of a duplicate.
@@ -63,6 +66,7 @@ function BuildScreen() {
     }
   }
 
+  if (made) return <BasketCreated basket={made} onOpen={() => router.replace(`/basket/${made.id}`)} />;
   const picking = step === "pick";
   return (
     <Screen
@@ -74,9 +78,7 @@ function BuildScreen() {
               {items.length < MIN_STOCKS ? `Pick at least ${MIN_STOCKS} stocks` : `Next · ${items.length} stocks`}
             </Button>
           ) : (
-            <Button size="lg" disabled={!name.trim()} loading={creating} onPress={save}>
-              Create basket
-            </Button>
+            <SwipeButton disabled={!name.trim()} loading={creating} onConfirm={save} label={name.trim() ? "Swipe to create basket" : "Name your basket first"} />
           )}
         </Dock>
       }

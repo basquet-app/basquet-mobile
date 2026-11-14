@@ -102,7 +102,7 @@ function App() {
         <Stack.Protected guard={!signedIn || named}>
           <Stack.Screen name="(tabs)" />
           {/* Swipe-to-confirm lives on these; iOS's swipe-back would steal the drag, so they use the back button. */}
-          {["buy/[id]", "gift", "deposit", "rebalance/[id]"].map((name) => (
+          {["buy/[id]", "gift", "deposit", "rebalance/[id]", "build"].map((name) => (
             <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />
           ))}
         </Stack.Protected>
