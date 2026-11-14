@@ -13,17 +13,15 @@ import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { basketUrl, xIntentUrl } from "@/lib/share";
 import { enablePush } from "@/services/devices";
-import { useCurrentUser } from "@/services/session";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
 
 type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; amount: number; repeats?: string; orderId?: string; onClose: () => void };
 
-// Figma Bought screen: big check, what happened, the lime share card, an optional note (a web addition), Share to X / Done.
+// Figma Bought screen: big check, what happened, the share card (as it shows on X), an optional note (a web addition), Share to X / Done.
 export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onClose }: OrderDoneProps) {
   const [note, setNote] = useState("");
   const shareTrade = useShareTrade();
-  const me = useCurrentUser();
   const sold = side === "Sell";
   // Right after a first buy is when updates matter (recurring buys, gifts, big moves), so that's when we ask; it never re-prompts.
   useEffect(() => {
@@ -61,7 +59,7 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
         </Text>
       </View>
       <View className="gap-5 px-4">
-        {sold ? null : <ShareCard basket={basket} handle={me.handle} />}
+        {sold ? null : <ShareCard basket={basket} />}
         <TextField
           label="Add a note"
           placeholder={sold ? "Why did you sell?" : "Why did you buy?"}

@@ -1,30 +1,60 @@
-import { returnLabel } from "@/lib/return-period";
-import { SITE_LABEL } from "@/lib/share";
 import { View } from "react-native";
 import { LogoMark } from "@/components/brand/LogoMark";
+import { Avatar } from "@/components/ui/Avatar";
 import { Text } from "@/components/ui/Text";
-import { formatPct } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { isCurated } from "@/lib/curated";
+import { returnPeriod } from "@/lib/return-period";
 import type { Basket } from "@/types/basket";
+import { StockIcon, type StockIconSize } from "./StockIcon";
 
-// The lime share card shown after a buy: basket, its return, who holds it.
-export function ShareCard({ basket, handle }: { basket: Basket; handle: string }) {
+// Ball sizes by weight, the design system's 40–72px scale brought down to the phone card.
+const BALLS: StockIconSize[] = [24, 28, 32, 36];
+
+// The design system's ShareCard at phone size: the same card the basket link unfurls as on X, so what you see is what you post.
+export function ShareCard({ basket }: { basket: Basket }) {
+  const up = basket.returnPct >= 0;
+  const top = basket.allocation.slice(0, 6);
+  const maxW = Math.max(1, ...top.map((a) => a.weight || 1));
   return (
-    <View className="w-full gap-3.5 rounded-lg bg-lime p-5.5">
+    <View className="w-full gap-6 overflow-hidden rounded-lg border border-glass-line bg-surface p-5">
       <View className="flex-row items-center justify-between">
-        <Text className="text-control font-semibold text-on-lime">{basket.name}</Text>
-        <View className="flex-row items-center gap-1">
-          <LogoMark size={18} dark />
-          <Text className="text-control font-bold text-on-lime">basquet</Text>
+        <View className="flex-row items-center gap-1.5">
+          <LogoMark size={20} />
+          <Text className="text-control font-bold">basquet</Text>
+        </View>
+        {/* Basquet's own baskets don't name a maker, matching the basket page and the X card. */}
+        {isCurated(basket) ? null : (
+          <View className="flex-row items-center gap-1.5 rounded-full border border-glass-line bg-glass-2 py-0.5 pr-2.5 pl-0.5">
+            <Avatar name={basket.curator.name} src={basket.curator.avatar} size="sm" />
+            <Text className="text-small font-semibold">@{basket.curator.handle}</Text>
+          </View>
+        )}
+      </View>
+      <View className="gap-0.5">
+        <Text numberOfLines={1} className="text-title font-semibold">
+          {basket.name}
+        </Text>
+        <View className="flex-row items-baseline gap-2">
+          <Text className={cn("text-amount font-semibold tabular-nums", up ? "text-up" : "text-down")}>
+            {up ? "↑" : "↓"} {Math.abs(basket.returnPct).toFixed(1)}%
+          </Text>
+          <Text className="text-small font-semibold text-ink-2">{returnPeriod(basket)}</Text>
         </View>
       </View>
-      <Text className="text-amount font-semibold text-on-lime">
-        {basket.returnPct < 0 ? "↓" : "↑"} {formatPct(Math.abs(basket.returnPct)).replace("+", "")}
-      </Text>
-      <View className="flex-row items-center justify-between">
-        <Text className="text-control font-semibold text-on-lime">
-          @{handle} · {returnLabel(basket)}
-        </Text>
-        <Text className="text-control font-semibold text-on-lime">{SITE_LABEL}</Text>
+      <View className="flex-row items-end justify-between gap-3">
+        <View className="flex-row items-center">
+          {top.map((a, i) => (
+            <StockIcon
+              key={a.label}
+              ticker={a.label}
+              color={a.color}
+              size={BALLS[Math.min(BALLS.length - 1, Math.floor(Math.sqrt((a.weight || 1) / maxW) * BALLS.length))]}
+              className={cn("border-2 border-surface", i > 0 && "-ml-2")}
+            />
+          ))}
+        </View>
+        <Text className="text-tiny font-semibold text-ink-2">Tokenized stocks on Base</Text>
       </View>
     </View>
   );
