@@ -17,7 +17,9 @@ import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/payment-metho
 import { APP_ENV } from "@/constants/env";
 import { formatUsd, formatUsdShort } from "@/lib/format";
 import { track } from "@/lib/observability/analytics";
-import { onrampUrl } from "@/services/onramp";
+import { onrampUrl, useCardLimit } from "@/services/onramp";
+import { UsdcAddress } from "@/features/wallet/UsdcAddress";
+import { depositPicks, startingAmount } from "@/lib/deposit-amounts";
 import { useDevDeposit } from "@/services/orders";
 
 const MIN_DEPOSIT = 5;
@@ -28,10 +30,14 @@ function DepositSheet() {
   const goBack = useGoBack();
   const [step, setStep] = useState<"amount" | "paying" | "done" | "sent" | "failed">("amount");
   const client = useQueryClient();
-  const [amount, setAmount] = useState("100");
+  const maxUsd = useCardLimit();
+  // Untouched, the amount follows the card limit once it is known; typed or picked, it is yours.
+  const [picked, setAmount] = useState<string | null>(null);
+  const amount = picked ?? startingAmount(maxUsd);
   const [methodId, setMethodId] = useState<PaymentMethodId>("apple-pay");
   const method = PAYMENT_METHODS.find((m) => m.id === methodId) ?? PAYMENT_METHODS[0];
   const value = parseFloat(amount) || 0;
+  const overLimit = maxUsd !== null && value > maxUsd;
   const deposit = useDevDeposit();
   const [reason, setReason] = useState<string | undefined>();
 
@@ -93,14 +99,23 @@ function DepositSheet() {
     <Screen
       header={<AppBar left={<BackButton />} title="Add funds" />}
       footer={
-        <Dock>
-          <SwipeButton loading={step === "paying"} disabled={value < MIN_DEPOSIT} onConfirm={pay} label={`Swipe to add ${formatUsdShort(value)}`} />
-        </Dock>
+        methodId === "usdc" ? undefined : (
+          <Dock>
+            <SwipeButton loading={step === "paying"} disabled={value < MIN_DEPOSIT || overLimit} onConfirm={pay} label={`Swipe to add ${formatUsdShort(value)}`} />
+          </Dock>
+        )
       }
     >
       <View className="gap-5 px-4">
-        <AmountInput value={amount} onChange={setAmount} quick={[25, 100, 250, 500]} min={MIN_DEPOSIT} note="Arrives instantly as USDC on Base." />
+        <AmountInput
+          value={amount}
+          onChange={setAmount}
+          quick={depositPicks(maxUsd)}
+          min={MIN_DEPOSIT}
+          note={overLimit ? `Card purchases are up to ${formatUsdShort(maxUsd)} each for now. For more, pay in USDC.` : "Arrives as USDC on Base, usually within a few minutes."}
+        />
         <PaymentMethodList value={methodId} onChange={setMethodId} />
+        {methodId === "usdc" ? <UsdcAddress /> : null}
       </View>
     </Screen>
   );

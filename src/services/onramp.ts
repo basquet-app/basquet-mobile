@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { errorCode, errorStatus } from "@/api/optional";
 
@@ -9,4 +10,9 @@ export async function onrampUrl(amount: number): Promise<string | null> {
     if (errorCode(error) === "onramp_unavailable" || errorStatus(error) === 404) return null;
     throw error;
   }
+}
+
+// What the card checkout accepts right now (Coinbase's trial caps each purchase); null until known, and the backend checks anyway.
+export function useCardLimit() {
+  return useQuery({ queryKey: ["onramp-limits"], queryFn: () => api<{ available: boolean; maxUsd: number }>("/onramp/limits"), staleTime: 5 * 60_000 }).data?.maxUsd ?? null;
 }
