@@ -57,16 +57,6 @@ export function useSetRecurringPaused() {
   };
 }
 
-// Local and test only: credits USDC without real money (the backend refuses it in production).
-export function useDevDeposit() {
-  const client = useQueryClient();
-  return async (amount: number) => {
-    await api("/dev/deposits", { method: "POST", body: { amount: amount.toFixed(2), reference: `app-${newIdempotencyKey()}` }, idempotencyKey: newIdempotencyKey() });
-    client.invalidateQueries({ queryKey: ["portfolio"] });
-    client.invalidateQueries({ queryKey: ["me"] });
-  };
-}
-
 // Rebalance every basket you hold back to its target weights; each runs as its own order in the background.
 // Every basket is tried; if some fail, trying again reuses the keys, so the ones already queued aren't queued twice.
 export function useRebalanceAll() {

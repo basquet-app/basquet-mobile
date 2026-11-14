@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { View } from "react-native";
 import { AmountInput } from "@/components/forms/AmountInput";
 import { PaymentMethodList } from "@/components/forms/PaymentMethodList";
@@ -10,7 +9,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { CADENCE, FREQUENCIES, frequencyCta } from "@/constants/frequencies";
-import type { PaymentMethod, PaymentMethodId } from "@/constants/payment-methods";
+import type { PaymentMethod } from "@/constants/payment-methods";
 import { formatUsd, formatUsdShort } from "@/lib/format";
 import { nextRun } from "@/lib/next-run";
 import { shortDay } from "@/lib/time-ago";
@@ -21,13 +20,9 @@ type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; bala
 
 // Figma Buy screen: amount, how often, when the next buy lands, what pays, and the action docked at the bottom. Sell keeps only the amount; with a ticker it sells that one stock.
 export function OrderForm({ basket, order, side, balance, ticker }: OrderFormProps) {
-  const [source, setSource] = useState<PaymentMethodId>("balance");
   const stocks = basket.allocation.length;
   const sell = side === "Sell";
-  const sources: PaymentMethod[] = [
-    { id: "balance", title: "Basquet balance", detail: `${formatUsd(balance)} available`, icon: "wallet", cta: "" },
-    { id: "apple-pay", title: "Apple Pay", detail: "Top up as you buy", cta: "" },
-  ];
+  const sources: PaymentMethod[] = [{ id: "balance", title: "Basquet balance", detail: `${formatUsd(balance)} available`, icon: "wallet", cta: "" }];
   const cta = sell ? `Sell ${formatUsdShort(order.value)}` : `Buy ${formatUsdShort(order.value)} ${frequencyCta(order.frequency)}`.trim();
   return (
     <Screen
@@ -53,7 +48,7 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
           <>
             <SegmentedControl block options={FREQUENCIES} value={order.frequency} onChange={order.setFrequency} />
             {order.repeats ? <Text className="text-center text-small text-ink-2">Next buy {shortDay(nextRun(CADENCE[order.frequency] ?? "weekly").toISOString())}. Pause or cancel any time.</Text> : null}
-            <PaymentMethodList methods={sources} value={source} onChange={setSource} />
+            <PaymentMethodList methods={sources} value="balance" onChange={() => undefined} />
           </>
         )}
       </View>

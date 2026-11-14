@@ -16,7 +16,7 @@ export const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
   { key: "notifications", label: "Push notifications", icon: "bell", detail: "What we send to your phone" },
   { key: "preferences", label: "Preferences", icon: "sliders", detail: "Appearance and hidden balances" },
   { key: "privacy", label: "Privacy", icon: "lock", detail: "What other people can see" },
-  { key: "payments", label: "Payments", icon: "card", detail: "Balance and Apple Pay" },
+  { key: "payments", label: "Payments", icon: "card", detail: "Balance, add funds and withdraw" },
   { key: "security", label: "Security", icon: "shield", detail: "Where you’re signed in" },
   { key: "help", label: "Help", icon: "help", detail: "Support and app version" },
 ];

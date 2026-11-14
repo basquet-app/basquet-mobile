@@ -6,6 +6,7 @@ import { HolderCount } from "@/components/market/HolderCount";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
+import { isCurated } from "./filter-baskets";
 import type { Basket } from "@/types/basket";
 
 // Figma basket header: every logo with its tags, name, idea, who made it, and friends who hold it.
@@ -24,10 +25,15 @@ export function BasketHero({ basket }: { basket: Basket }) {
       </View>
       <Text className="text-page font-semibold">{basket.name}</Text>
       <Text className="text-lead text-ink-2">{basket.description}</Text>
-      <View className="flex-row items-center gap-2">
-        <Avatar name={basket.curator.name} src={basket.curator.avatar} size="sm" />
-        <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
-      </View>
+      {/* Curated baskets are Basquet's own, so naming the maker only matters for people's baskets. */}
+      {isCurated(basket) ? (
+        <HolderCount count={basket.holders} />
+      ) : (
+        <View className="flex-row items-center gap-2">
+          <Avatar name={basket.curator.name} src={basket.curator.avatar} size="sm" />
+          <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
+        </View>
+      )}
       <FriendsHolding basketId={basket.id} />
     </View>
   );

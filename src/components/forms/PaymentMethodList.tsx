@@ -3,17 +3,17 @@ import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Icon } from "@/components/ui/Icon";
 import { Radio } from "@/components/ui/Radio";
 import { Text } from "@/components/ui/Text";
-import { PAYMENT_METHODS, type PaymentMethod, type PaymentMethodId } from "@/constants/payment-methods";
+import type { PaymentMethod, PaymentMethodId } from "@/constants/payment-methods";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 
 type PaymentMethodListProps = {
-  methods?: PaymentMethod[];
+  methods: PaymentMethod[];
   value: PaymentMethodId;
   onChange: (id: PaymentMethodId) => void;
 };
 
-export function PaymentMethodList({ methods = PAYMENT_METHODS, value, onChange }: PaymentMethodListProps) {
+export function PaymentMethodList({ methods, value, onChange }: PaymentMethodListProps) {
   return (
     <View className="w-full overflow-hidden rounded-md border border-glass-line bg-glass">
       {methods.map((m, i) => (
