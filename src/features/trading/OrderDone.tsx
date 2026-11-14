@@ -4,7 +4,6 @@ import { View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
-import { AppBar } from "@/components/navigation/AppBar";
 import { ShareCard } from "@/components/market/ShareCard";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
@@ -49,7 +48,7 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
   return (
     <Screen
       backdrop
-      header={<AppBar />}
+      header={<View className="pt-safe" />}
       footer={
         <Dock>
           {/* Side by side so the dock stays one row tall; Done closes, so there's no × up top. */}

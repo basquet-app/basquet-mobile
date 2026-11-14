@@ -4,7 +4,6 @@ import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
 import { ShareCard } from "@/components/market/ShareCard";
 import { Pop, Rise } from "@/components/motion/Reveal";
-import { AppBar } from "@/components/navigation/AppBar";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -18,7 +17,7 @@ export function BasketCreated({ basket, onOpen }: { basket: Basket; onOpen: () =
   return (
     <Screen
       backdrop
-      header={<AppBar />}
+      header={<View className="pt-safe" />}
       footer={
         <Dock>
           <View className="flex-row gap-2.5">
