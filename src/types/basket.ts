@@ -25,6 +25,8 @@ export type Basket = {
   holders: number;
   minAmount: number;
   featured?: boolean;
+  /** When the maker last changed the weights; absent if they never have. */
+  weightsUpdatedAt?: string | null;
   /** How hard the basket moves day to day, for side-by-side comparisons. */
   swing?: "Low" | "Medium" | "High";
 };

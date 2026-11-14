@@ -22,7 +22,7 @@ export function usePortfolio(): Portfolio {
     change: toMoney(dto?.change),
     changePct: dto?.changePct ?? 0,
     balance: toMoney(dto?.cash),
-    positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight })),
+    positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight, driftBps: p.driftBps ?? null })),
     recurring,
     retry: isError && !dto ? () => void refetch() : undefined,
   };

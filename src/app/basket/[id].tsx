@@ -12,6 +12,9 @@ import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
 import { useBasket, useBasketSeries } from "@/services/catalog";
 import { useHeldValue } from "@/services/portfolio";
+import { useCurrentUser } from "@/services/session";
+import { isCurated } from "@/lib/curated";
+import { HolderRebalance } from "@/features/rebalance/HolderRebalance";
 
 // Figma basket page: header, return chart, the web's What's inside / Feed tabs, and the docked actions.
 export default function BasketScreen() {
@@ -20,6 +23,7 @@ export default function BasketScreen() {
   const basket = useBasket(id);
   const held = useHeldValue(id);
   const series = useBasketSeries(id);
+  const me = useCurrentUser();
   if (!basket) return null;
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
 
@@ -58,6 +62,15 @@ export default function BasketScreen() {
       }
     >
       <BasketHero basket={basket} />
+      {/* Makers change their own baskets' weights; Basquet's curated ones change from admin. */}
+      {me.handle && basket.curator.handle === me.handle && !isCurated(basket) ? (
+        <View className="mx-4 flex-row">
+          <Button size="sm" variant="tertiary" icon="sliders" onPress={() => router.push({ pathname: "/edit-weights/[id]", params: { id: basket.id } })}>
+            Edit weights
+          </Button>
+        </View>
+      ) : null}
+      {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
       <BasketChart series={series} />
       <BasketTabs basket={basket} />
     </Screen>

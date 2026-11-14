@@ -5,6 +5,8 @@ export type PortfolioPosition = {
   value: number;
   returnPct: number;
   weight: number;
+  /** How far it sits from its target weights, in basis points; null when a price is missing. */
+  driftBps?: number | null;
 };
 
 export type ActivityItem = {
