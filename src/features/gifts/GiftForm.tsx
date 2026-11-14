@@ -82,10 +82,10 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
           ))}
         </GlassList>
       </Section>
-      <Section title="Who it’s for">
+      <Section title="To">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave empty to get a link anyone can claim." />
-          <TextField placeholder="Add a note (optional)" value={message} onChangeText={setMessage} />
+          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave it empty to get a link you can send anyone." />
+          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} />
         </View>
       </Section>
     </Screen>

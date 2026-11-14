@@ -57,10 +57,10 @@ export default function ClaimGiftScreen() {
   };
 
   if (done === "claimed")
-    return <StatusView kind="ok" icon="gift" title="Gift claimed" description={`${gift?.basketName} is being added to your portfolio.`} actions={<Button size="lg" onPress={() => router.replace("/")}>Go to portfolio</Button>} />;
-  if (done === "declined") return <StatusView kind="ok" icon="gift" title="Gift returned" description={`${from} has their money back and has been told.`} actions={close} />;
+    return <StatusView kind="ok" icon="gift" title="It’s yours" description={`${gift?.basketName} is being added to your portfolio.`} actions={<Button size="lg" onPress={() => router.replace("/")}>Go to portfolio</Button>} />;
+  if (done === "declined") return <StatusView kind="ok" icon="gift" title="Gift returned" description={`${from} has their money back. We let them know.`} actions={close} />;
   if (state === "missing") return <StatusView kind="err" icon="gift" title="This gift link doesn’t work" description="Check the link with whoever sent it." actions={close} />;
-  if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift has been claimed" description={`${what} from ${from}.`} actions={close} />;
+  if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={close} />;
   if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={close} />;
 
   const description =

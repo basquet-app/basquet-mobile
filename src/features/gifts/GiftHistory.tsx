@@ -20,7 +20,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
   const declineGift = useDeclineGift();
   // Stock tokens aren't available everywhere; someone who can't hold them returns the money instead of leaving it to expire.
   const decline = (g: ReceivedGift) =>
-    Alert.alert("Return this gift?", `$${g.amount} goes back to ${g.from.name.split(" ")[0]} now.`, [
+    Alert.alert("Return this gift?", `$${g.amount} goes back to ${g.from.name.split(" ")[0]}.`, [
       { text: "Keep it", style: "cancel" },
       {
         text: "Return it",
@@ -28,7 +28,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
         onPress: () => {
           if (!g.code) return;
           declineGift(g.code)
-            .then(() => toast({ kind: "ok", title: "Gift returned", description: `${g.from.name.split(" ")[0]} has been told.` }))
+            .then(() => toast({ kind: "ok", title: "Gift returned", description: `We let ${g.from.name.split(" ")[0]} know.` }))
             .catch((e: Error) => toast({ kind: "err", title: "Couldn’t return the gift", description: e.message }));
         },
       },
@@ -65,7 +65,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
                 g.status === "ready" && !claimed.includes(g.id) ? (
                   <View className="flex-row items-center gap-2">
                   <Button size="sm" variant="tertiary" onPress={() => decline(g)}>
-                    Decline
+                    Return
                   </Button>
                   <Button
                     size="sm"
@@ -73,7 +73,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
                       if (!g.code || !allowed()) return;
                       setClaimed([...claimed, g.id]);
                       claimGift(g.code)
-                        .then(() => toast({ kind: "ok", title: "Gift claimed", description: `${g.basketName} is being added to your portfolio.` }))
+                        .then(() => toast({ kind: "ok", title: "It’s yours", description: `${g.basketName} is being added to your portfolio.` }))
                         .catch((e: Error) => {
                           setClaimed((list) => list.filter((id) => id !== g.id));
                           toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message });
