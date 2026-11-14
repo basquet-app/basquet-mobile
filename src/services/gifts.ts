@@ -78,16 +78,6 @@ export function useSendGift() {
   };
 }
 
-// For someone who can't or won't take it: the money goes back to the sender now rather than when the gift expires.
-export function useDeclineGift() {
-  const client = useQueryClient();
-  return async (code: string) => {
-    await api<{ gift: GiftDto }>(`/gifts/${code}/decline`, { method: "POST" });
-    track("gift_declined");
-    client.invalidateQueries({ queryKey: ["gifts"] });
-  };
-}
-
 // Claiming buys the basket with the gift's money; the order settles in the background.
 export function useClaimGift() {
   const client = useQueryClient();

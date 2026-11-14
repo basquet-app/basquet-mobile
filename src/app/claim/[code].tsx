@@ -15,10 +15,10 @@ import { formatUsd } from "@/lib/format";
 import { atHandle } from "@/lib/identity";
 import { rememberGift } from "@/lib/pending-gift";
 import { useBaskets } from "@/services/catalog";
-import { useClaimGift, useDeclineGift, useGift } from "@/services/gifts";
+import { useClaimGift, useGift } from "@/services/gifts";
 import { useMe } from "@/services/session";
 
-// Where an app.basquet.trade/gift link lands in the app: see the gift, then claim or return it (guests sign in first).
+// Where an app.basquet.trade/gift link lands in the app: see the gift, then claim it (guests sign in first).
 export default function ClaimGiftScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const router = useRouter();
@@ -28,10 +28,9 @@ export default function ClaimGiftScreen() {
   const me = useMe();
   const query = useGift(code);
   const claimGift = useClaimGift();
-  const declineGift = useDeclineGift();
   const allowed = useTradeGuard();
-  const [busy, setBusy] = useState<"claim" | "decline" | null>(null);
-  const [done, setDone] = useState<"claimed" | "declined" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const gift = query.data;
   const items = useBaskets().find((b) => b.id === gift?.basketId)?.allocation.slice(0, 3);
 
@@ -42,18 +41,17 @@ export default function ClaimGiftScreen() {
   const from = gift?.from ? atHandle(gift.from.handle) : "Someone";
   const close = <Button size="lg" variant="tertiary" onPress={goBack}>Close</Button>;
 
-  const act = (kind: "claim" | "decline") => {
-    if (kind === "claim" && !allowed()) return;
-    setBusy(kind);
-    (kind === "claim" ? claimGift(code) : declineGift(code))
-      .then(() => setDone(kind === "claim" ? "claimed" : "declined"))
-      .catch((e: Error) => toast({ kind: "err", title: kind === "claim" ? "Couldn’t claim the gift" : "Couldn’t return the gift", description: e.message }))
-      .finally(() => setBusy(null));
+  const claim = () => {
+    if (!allowed()) return;
+    setBusy(true);
+    claimGift(code)
+      .then(() => setDone(true))
+      .catch((e: Error) => toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message }))
+      .finally(() => setBusy(false));
   };
 
-  if (done === "claimed")
+  if (done)
     return <StatusView kind="ok" icon="gift" title="It’s yours" description={`${gift?.basketName} is being added to your portfolio.`} actions={<Button size="lg" onPress={() => router.replace("/")}>Go to portfolio</Button>} />;
-  if (done === "declined") return <StatusView kind="ok" icon="gift" title="Gift returned" description={`${from} has their money back. We let them know.`} actions={close} />;
   if (state === "missing") return <StatusView kind="err" icon="gift" title="This gift link doesn’t work" description="Check the link with whoever sent it." actions={close} />;
   if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={close} />;
   if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={close} />;
@@ -75,8 +73,7 @@ export default function ClaimGiftScreen() {
           </>
         ) : state === "ready" ? (
           <>
-            <Button size="lg" icon="gift" loading={busy === "claim"} disabled={!!busy} onPress={() => act("claim")}>Claim gift</Button>
-            <Button size="lg" variant="tertiary" loading={busy === "decline"} disabled={!!busy} onPress={() => act("decline")}>{`Return it to ${from}`}</Button>
+            <Button size="lg" icon="gift" loading={busy} disabled={busy} onPress={claim}>Claim gift</Button>
             <Button variant="ghost" onPress={goBack}>Not now</Button>
           </>
         ) : (

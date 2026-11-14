@@ -1,14 +1,13 @@
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
-import { useClaimGift, useDeclineGift } from "@/services/gifts";
+import { useClaimGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { formatUsdShort } from "@/lib/format";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { GiftRow } from "./GiftRow";
 import { GiftRowSkeleton } from "./GiftRowSkeleton";
@@ -20,22 +19,6 @@ const TABS = ["received", "sent"] as const;
 export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; received: ReceivedGift[]; loading?: boolean }) {
   const toast = useToast();
   const claimGift = useClaimGift();
-  const declineGift = useDeclineGift();
-  // Stock tokens aren't available everywhere; someone who can't hold them returns the money instead of leaving it to expire.
-  const decline = (g: ReceivedGift) =>
-    Alert.alert("Return this gift?", `$${g.amount} goes back to ${g.from.name.split(" ")[0]}.`, [
-      { text: "Keep it", style: "cancel" },
-      {
-        text: "Return it",
-        style: "destructive",
-        onPress: () => {
-          if (!g.code) return;
-          declineGift(g.code)
-            .then(() => toast({ kind: "ok", title: "Gift returned", description: `We let ${g.from.name.split(" ")[0]} know.` }))
-            .catch((e: Error) => toast({ kind: "err", title: "Couldn’t return the gift", description: e.message }));
-        },
-      },
-    ]);
   const allowed = useTradeGuard();
   // Until you pick a tab it follows the data, so a gift that arrives after the screen opens still brings Received forward.
   const [picked, setTab] = useState<(typeof TABS)[number] | null>(null);
@@ -66,8 +49,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
             <GiftRow
               key={g.id}
               person={g.from}
-              headline={`${g.from.name.split(" ")[0]} sent you${waiting(g) ? ` ${formatUsdShort(g.amount)}` : ""}`}
-              hideAmount={waiting(g)}
+              headline={`${g.from.name.split(" ")[0]} sent you`}
               basketName={g.basketName}
               items={g.items}
               when={g.when}
@@ -75,10 +57,6 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
               value={g.value}
               action={
                 waiting(g) ? (
-                  <View className="flex-row items-center gap-2">
-                    <Button size="sm" variant="tertiary" onPress={() => decline(g)}>
-                    Return
-                  </Button>
                   <Button
                     size="sm"
                     onPress={() => {
@@ -94,7 +72,6 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
                   >
                     Claim
                   </Button>
-                  </View>
                 ) : undefined
               }
             />
