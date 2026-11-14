@@ -4,7 +4,7 @@ import { useIsGuest } from "@/features/auth/guest";
 import type { HeldPosition } from "@/types/rebalance";
 
 // Your position in one basket: drift, target weights and any weights update waiting; null when you don't hold it.
-export function useHeldPosition(basketId: string) {
+function useHeldPositionQuery(basketId: string) {
   const guest = useIsGuest();
   return useQuery({
     queryKey: ["position", basketId],
@@ -17,7 +17,17 @@ export function useHeldPosition(basketId: string) {
         throw error;
       }
     },
-  }).data ?? null;
+  });
+}
+
+export function useHeldPosition(basketId: string) {
+  return useHeldPositionQuery(basketId).data ?? null;
+}
+
+// True while the position is on its way (never for a guest, who has none to load).
+export function useHeldPositionPending(basketId: string) {
+  const query = useHeldPositionQuery(basketId);
+  return query.isPending && query.fetchStatus !== "idle";
 }
 
 // The maker's new weights as whole percents adding to 100; holders are told and choose whether to follow.
