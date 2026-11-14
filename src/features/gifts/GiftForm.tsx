@@ -19,6 +19,7 @@ import { useSendGift } from "@/services/gifts";
 import type { Basket } from "@/types/basket";
 import { GiftBasketRow } from "./GiftBasketRow";
 import { GiftHero } from "./GiftHero";
+import { PeopleSuggest } from "./PeopleSuggest";
 
 export type SentSummary = { to: string; byEmail: boolean; amount: number; basketName: string; code: string };
 
@@ -47,6 +48,8 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   // A handle or an email sends it to that person; leaving it empty makes a link you can share with anyone.
   const email = EMAIL.test(to.trim()) ? to.trim() : "";
   const handle = email ? "" : to.trim().replace(/^@/, "");
+  // Set when a suggestion was tapped, so the list steps aside until the field changes again.
+  const [picked, setPicked] = useState<string | null>(null);
   async function send() {
     setSending(true);
     setError(null);
@@ -94,7 +97,18 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       </Section>
       <Section title="To">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle or email" value={to} onChangeText={setTo} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errorOn("to")} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
+          <TextField
+            label="Basquet username or email"
+            placeholder="Search people, or type an email"
+            value={to}
+            onChangeText={(t) => (setTo(t), setPicked(null))}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            error={errorOn("to")}
+            hint="Leave it empty to get a link. Anyone who has the link can claim it."
+          />
+          {email || picked === handle ? null : <PeopleSuggest query={to} onPick={(p) => (setTo(`@${p.handle}`), setPicked(p.handle))} />}
           <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
         </View>
       </Section>
