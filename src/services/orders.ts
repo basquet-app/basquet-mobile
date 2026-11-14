@@ -20,13 +20,15 @@ export const isPending = (order: OrderDto) => order.status === "created" || orde
 // still pending at the end is returned as pending.
 export function usePlaceOrder() {
   const client = useQueryClient();
-  return async ({ kind, basketId, ticker, amount, targetVersion }: PlaceOrder, idempotencyKey: string): Promise<OrderDto> => {
+  return async ({ kind, basketId, ticker, amount, targetVersion }: PlaceOrder, idempotencyKey: string, onProgress?: (order: OrderDto) => void): Promise<OrderDto> => {
     const body = { kind, basketId, ticker, targetVersion, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
     track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
     let { order } = await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey });
+    onProgress?.(order);
     for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
       await wait(POLL_MS);
       order = (await api<{ order: OrderDto }>(`/orders/${order.id}`).catch(() => ({ order }))).order;
+      onProgress?.(order);
     }
     track(`order_${order.status === "created" ? "submitted" : order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
     for (const key of ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings", "position"]) client.invalidateQueries({ queryKey: [key] });

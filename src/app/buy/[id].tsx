@@ -34,7 +34,7 @@ function OrderScreen() {
   if (tradingOff) return <TurnOnTrading onClose={close} />;
 
   if (order.step === "processing")
-    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} onClose={close} />;
+    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} order={order.live} onClose={close} />;
   if (order.step === "failed")
     return (
       <StatusView

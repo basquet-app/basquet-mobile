@@ -1,28 +1,36 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator } from "react-native";
+import type { OrderDto } from "@/api/types";
 import { ProgressSteps, type StepState } from "@/components/dialogs/ProgressSteps";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { COLORS } from "@/constants/theme";
 import { formatUsd } from "@/lib/format";
 
-type OrderProcessingProps = { side: "Buy" | "Sell"; basketName: string; amount: number; tickers: string[]; onClose: () => void };
+type OrderProcessingProps = { side: "Buy" | "Sell"; basketName: string; amount: number; tickers: string[]; order?: OrderDto; onClose: () => void };
 
-// How long each step shows before the next one starts; useOrder keeps this screen up long enough to see them all.
-export const STEP_MS = 550;
+// Gap between steps ticking over once they've really happened, so a fill that lands all at once still reads in order.
+export const STEP_MS = 110;
 
-// Live progress for an order: one step per stock, then confirming on Base. Selling ends with the cash in your balance.
-export function OrderProcessing({ side, basketName, amount, tickers, onClose }: OrderProcessingProps) {
+// Progress that follows the real order: a stock's step finishes when its trade has filled, Confirming when the order has.
+// Steps never run ahead of the backend; they only catch up, one beat apart.
+export function OrderProcessing({ side, basketName, amount, tickers, order, onClose }: OrderProcessingProps) {
   const sell = side === "Sell";
+  const filled = order?.status === "filled";
+  const legDone = (t: string) => filled || Boolean(order?.legs?.find((l) => l.ticker === t)?.price);
   const labels = sell
     ? [...tickers.map((t) => `Selling ${t}`), "Confirming on Base", `Back in your balance · ${formatUsd(amount)}`]
     : [`Paid ${formatUsd(amount)}`, ...tickers.map((t) => `Buying ${t}`), "Confirming on Base"];
-  const [now, setNow] = useState(sell ? 0 : 1);
+  const real = sell ? [...tickers.map(legDone), filled, filled] : [true, ...tickers.map(legDone), filled];
+  // How many leading steps have truly finished.
+  const target = real.findIndex((done) => !done) === -1 ? real.length : real.findIndex((done) => !done);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setNow((n) => Math.min(n + 1, labels.length - 1)), STEP_MS);
-    return () => clearInterval(timer);
-  }, [labels.length]);
-  const state = (i: number): StepState => (i < now ? "done" : i === now ? "now" : "todo");
+    if (shown >= target) return;
+    const timer = setTimeout(() => setShown((n) => Math.min(n + 1, target)), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [shown, target]);
+  const state = (i: number): StepState => (i < shown ? "done" : i === shown ? "now" : "todo");
   return (
     <StatusView
       kind="info"

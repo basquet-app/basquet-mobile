@@ -3,14 +3,14 @@ import { ActivityIndicator, View, type GestureResponderEvent, type LayoutChangeE
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
-import { impact, success } from "@/lib/haptics";
+import { confirm, impact } from "@/lib/haptics";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
 const KNOB = 48;
 const PAD = 4;
 // How far along the track counts as a confirm.
-const THRESHOLD = 0.85;
+const THRESHOLD = 0.7;
 
 const TONES = {
   primary: { track: "bg-lime", text: "text-on-lime", knob: "bg-on-lime", arrow: "text-lime", spinner: COLORS.lime },
@@ -49,7 +49,7 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
   const release = () => {
     if (x.get() >= max * THRESHOLD) {
       x.set(withTiming(max, { duration: 120 }));
-      success();
+      confirm();
       onConfirm();
     } else {
       x.set(withSpring(0));

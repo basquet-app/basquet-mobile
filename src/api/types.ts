@@ -65,6 +65,8 @@ export type OrderDto = {
   failureReason: string | null;
   txHash: string | null;
   createdAt: string;
+  /** One per stock; price is set once that stock's trade has filled. */
+  legs?: { ticker: string; price: string | null }[];
 };
 
 export type RecurringDto = { id: string; basketId: string; amount: string; cadence: "weekly" | "monthly"; status: "active" | "paused"; nextRunAt: string; buys: number; lastError: string | null };

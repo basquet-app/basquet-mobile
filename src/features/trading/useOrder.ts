@@ -22,6 +22,8 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
   const setAmount = (next: string) => setTyped(next);
   const [frequency, setFrequency] = useState("once");
   const [result, setResult] = useState<OrderDto | undefined>();
+  // The latest state of the order while it runs, so processing shows what has really filled.
+  const [live, setLive] = useState<OrderDto | undefined>();
   const [error, setError] = useState<string | undefined>();
   const client = useQueryClient();
   const place = usePlaceOrder();
@@ -37,7 +39,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
       // A ticker sells just that stock's units in this basket.
       const kind = side === "Buy" ? "buy" : ticker ? "sell_stock" : "sell";
       const request: Parameters<typeof place>[0] = { kind, basketId, ticker, amount: all ? "all" : value };
-      const order = await place(request, keys.for(JSON.stringify(request)));
+      const order = await place(request, keys.for(JSON.stringify(request)), setLive);
       keys.settled();
       setResult(order);
       if (order.status === "failed") throw new Error(order.failureReason ?? "Nothing was charged. Try again in a moment.");
@@ -47,7 +49,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
           toast({ kind: "err", title: "Couldn’t set up the recurring buy", description: "Your buy went through. Set up the recurring buy again from the basket." }),
         );
       }
-      // Fast fills would skip the progress steps; hold the processing screen until each has had its moment.
+      // Let the fill's last steps finish ticking (they never run ahead of the real fill) before the result shows.
       const steps = (ticker ? 1 : stockCount) + 2;
       await new Promise((r) => setTimeout(r, Math.max(0, steps * STEP_MS - (Date.now() - started))));
       setStep(isPending(order) ? "pending" : "done");
@@ -67,6 +69,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
     setFrequency,
     value,
     result,
+    live,
     error,
     // The basket's minimum applies to buys; any sell up to what you hold is fine.
     invalid: value <= 0 || value > balance + 0.005 || (side === "Buy" && value < minAmount),

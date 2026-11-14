@@ -7,8 +7,9 @@ import { Screen } from "@/components/layout/Screen";
 import { ShareCard } from "@/components/market/ShareCard";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { Pop, Rise } from "@/components/motion/Reveal";
+import { CheckDraw } from "@/components/motion/CheckDraw";
+import { CountUp } from "@/components/motion/CountUp";
+import { Rise } from "@/components/motion/Reveal";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { basketUrl, postUrl, xIntentUrl } from "@/lib/share";
@@ -64,16 +65,14 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
       }
     >
       <View className="items-center gap-3 px-6 pt-3">
-        <Pop>
-          <View className="size-18 items-center justify-center rounded-full bg-lime">
-            <Icon name="check" size={32} strokeWidth={2} className="text-on-lime" />
-          </View>
-        </Pop>
-        <Rise step={1} className="items-center gap-3">
-        <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
-        <Text className="text-center text-lead text-ink-2">
-          {sold ? "The cash is back in your balance." : `Your ${formatUsd(amount)} is spread across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
-        </Text>
+        <CheckDraw />
+        <Rise step={1} className="items-center gap-1">
+          {/* The amount counts up once: what you spent or got back, never a gain. */}
+          <CountUp value={amount} format={formatUsd} className="text-amount font-semibold tabular-nums" />
+          <Text className="text-center text-heading font-semibold">{sold ? `Sold from ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
+          <Text className="text-center text-lead text-ink-2">
+            {sold ? "The cash is back in your balance." : `Spread across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
+          </Text>
         </Rise>
       </View>
       <View className="gap-5 px-4">
