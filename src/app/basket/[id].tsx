@@ -42,7 +42,7 @@ export default function BasketScreen() {
           right={
             <View className="flex-row gap-2">
               <BookmarkButton basket={basket} />
-              <BasketShareMenu basket={basket} />
+              <BasketShareMenu basket={basket} canEdit={Boolean(me.handle) && basket.curator.handle === me.handle && !isCurated(basket)} />
             </View>
           }
         />
@@ -68,14 +68,6 @@ export default function BasketScreen() {
       }
     >
       <BasketHero basket={basket} />
-      {/* Makers change their own baskets' weights; Basquet's curated ones change from admin. */}
-      {me.handle && basket.curator.handle === me.handle && !isCurated(basket) ? (
-        <View className="mx-4 flex-row">
-          <Button size="sm" variant="tertiary" icon="sliders" onPress={() => router.push({ pathname: "/edit-weights/[id]", params: { id: basket.id } })}>
-            Edit weights
-          </Button>
-        </View>
-      ) : null}
       {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
       <BasketChart series={series} />
       <BasketTabs basket={basket} />

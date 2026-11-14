@@ -24,7 +24,7 @@ export function BasketHero({ basket }: { basket: Basket }) {
         </View>
       </View>
       <Text className="text-page font-semibold">{basket.name}</Text>
-      <Text className="text-lead text-ink-2">{basket.description}</Text>
+      {basket.description ? <Text className="text-lead text-ink-2">{basket.description}</Text> : null}
       {/* Curated baskets are Basquet's own, so naming the maker only matters for people's baskets. */}
       {isCurated(basket) ? (
         <HolderCount count={basket.holders} />

@@ -7,8 +7,8 @@ import { basketUrl, xIntentUrl } from "@/lib/share";
 import { useCopyBasket } from "@/services/builder";
 import type { Basket } from "@/types/basket";
 
-// ⋯ on a basket: share the link (system share sheet) or to X, copy the basket as your own, or gift it; same options as the web menu.
-export function BasketShareMenu({ basket }: { basket: Basket }) {
+// ⋯ on a basket: Edit weights (its maker only), share the link or to X, copy the basket as your own, or gift it.
+export function BasketShareMenu({ basket, canEdit }: { basket: Basket; canEdit?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const copyBasket = useCopyBasket();
@@ -24,6 +24,8 @@ export function BasketShareMenu({ basket }: { basket: Basket }) {
       label="Share, copy or gift basket"
       className="size-11"
       items={[
+        // The maker's own basket: changing its weights lives here, out of the page's way.
+        ...(canEdit ? [{ label: "Edit weights", icon: "sliders" as const, onPress: () => router.push({ pathname: "/edit-weights/[id]", params: { id: basket.id } }) }] : []),
         { label: "Share link", icon: "share", onPress: () => Share.share({ message: `${basket.name} on Basquet`, url: basketUrl(basket.id) }) },
         { label: "Share to X", icon: "x-logo", onPress: () => Linking.openURL(xIntentUrl(`${basket.name} on Basquet: ${basket.allocation.length} stocks in one basket, from $5.`, basketUrl(basket.id))) },
         { label: "Copy basket", icon: "copy", onPress: copy },
