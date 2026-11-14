@@ -4,6 +4,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { isCurated } from "@/lib/curated";
+import { formatPct } from "@/lib/format";
 import { returnPeriod } from "@/lib/return-period";
 import type { Basket } from "@/types/basket";
 import { StockIcon, type StockIconSize } from "./StockIcon";
@@ -37,7 +38,7 @@ export function ShareCard({ basket }: { basket: Basket }) {
         </Text>
         <View className="flex-row items-baseline gap-2">
           <Text className={cn("text-amount font-semibold tabular-nums", up ? "text-up" : "text-down")}>
-            {up ? "↑" : "↓"} {Math.abs(basket.returnPct).toFixed(1)}%
+            {formatPct(basket.returnPct, 1)}
           </Text>
           <Text className="text-small font-semibold text-ink-2">{returnPeriod(basket)}</Text>
         </View>

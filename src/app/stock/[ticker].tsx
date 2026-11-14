@@ -23,13 +23,17 @@ export default function StockScreen() {
   return (
     <Screen backdrop header={<AppBar left={<BackButton />} />} className="gap-6">
       <View className="gap-3 px-4">
-        <StockIcon ticker={stock.ticker} color={stock.color} size={44} />
-        <View className="gap-0.5">
-          <Text className="text-page font-semibold">{stock.name}</Text>
-          <Text className="text-small font-semibold tracking-ticker text-ink-3">{stock.ticker}</Text>
+        <View className="flex-row items-center gap-3">
+          <StockIcon ticker={stock.ticker} color={stock.color} size={44} />
+          <View className="min-w-0 flex-1">
+            <Text numberOfLines={1} className="text-section font-semibold">
+              {stock.name}
+            </Text>
+            <Text className="text-small font-semibold tracking-ticker text-ink-3">{stock.ticker}</Text>
+          </View>
         </View>
         <View className="flex-row items-baseline gap-3">
-          <Text className="text-amount font-semibold tabular-nums">{formatUsd(stock.price)}</Text>
+          <Text className="text-page font-semibold tabular-nums">{formatUsd(stock.price)}</Text>
           <Delta value={stock.change} period="Today" />
         </View>
       </View>

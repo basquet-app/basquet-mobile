@@ -69,7 +69,7 @@ export function BasketCard({ basket, className, description }: BasketCardProps) 
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-baseline gap-2">
           <Text className={cn("text-section font-semibold", basket.returnPct < 0 ? "text-down" : "text-up")}>
-            {basket.returnPct < 0 ? "↓" : "↑"} {formatPct(basket.returnPct)}
+            {formatPct(basket.returnPct)}
           </Text>
           <Text className="text-small text-ink-2">{returnPeriod(basket)}</Text>
         </View>

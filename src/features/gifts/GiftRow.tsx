@@ -26,7 +26,7 @@ export function GiftRow({ person, headline, basketName, items, when, amount, val
   const status =
     gain != null ? (
       <Text className={cn("text-small font-medium", gain >= 0 ? "text-up" : "text-down")}>
-        {gain >= 0 ? "↑" : "↓"} {formatPct(Math.abs(gain), 1).replace(/^[+-]/, "")} · {formatUsd(value ?? amount)}
+        {formatPct(gain, 1)} · {formatUsd(value ?? amount)}
       </Text>
     ) : (
       <Text className="text-small text-ink-3">{pendingNote ?? (action ? when : `Claimed · ${when}`)}</Text>
