@@ -8,7 +8,7 @@ describe("amount input", () => {
   });
 
   it("stops a buy above your balance", () => {
-    expect(amountHint({ value: "200", balance: 140.5 })).toEqual({ text: "That’s more than your $140.50 balance. Lower the amount or add funds.", error: true });
+    expect(amountHint({ value: "200", balance: 140.5 })).toEqual({ text: "That’s more than your $140.50 balance. Lower the amount or deposit more.", error: true });
   });
 
   it("stops a sell above what you hold, with sell wording", () => {

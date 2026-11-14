@@ -21,7 +21,7 @@ type AmountCheck = {
 export function amountHint({ value, balance, min = 1, note, side = "Buy", showAvailable = true }: AmountCheck) {
   const n = parseFloat(value) || 0;
   if (balance != null && n > balance) {
-    const text = side === "Sell" ? `You hold ${formatUsd(balance)} of this basket. Lower the amount.` : `That’s more than your ${formatUsd(balance)} balance. Lower the amount or add funds.`;
+    const text = side === "Sell" ? `You hold ${formatUsd(balance)} of this basket. Lower the amount.` : `That’s more than your ${formatUsd(balance)} balance. Lower the amount or deposit more.`;
     return { text, error: true };
   }
   if (value !== "" && n < min) return { text: `The minimum is ${formatUsd(min)}.`, error: true };

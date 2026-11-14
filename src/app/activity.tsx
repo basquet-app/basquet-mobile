@@ -32,7 +32,7 @@ export default function ActivityScreen() {
           ))}
         </GlassList>
       ) : loading ? null : (
-        <EmptyState size="page" icon="swap" title="No activity yet" line="Your buys, sells, gifts, deposits and withdrawals will show up here." action={{ label: "Add funds", onPress: () => router.push("/deposit") }} />
+        <EmptyState size="page" icon="swap" title="No activity yet" line="Your buys, sells, gifts, deposits and withdrawals will show up here." action={{ label: "Deposit", onPress: () => router.push("/deposit") }} />
       )}
     </Screen>
   );

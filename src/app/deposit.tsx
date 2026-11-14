@@ -6,10 +6,10 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { Text } from "@/components/ui/Text";
 import { UsdcAddress } from "@/features/wallet/UsdcAddress";
 
-// Add funds: send USDC on Base to your wallet. Card and Apple Pay are off until they can happen inside Basquet.
+// Deposit: send USDC on Base to your wallet. Card and Apple Pay are off until they can happen inside Basquet.
 function DepositSheet() {
   return (
-    <Screen header={<AppBar left={<BackButton />} title="Add funds" />}>
+    <Screen header={<AppBar left={<BackButton />} title="Deposit" />}>
       <View className="gap-5 px-4">
         <Text className="text-ink-2">It shows in your balance a few minutes after it arrives. We’ll let you know.</Text>
         <UsdcAddress />
