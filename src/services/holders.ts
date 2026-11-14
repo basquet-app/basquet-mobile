@@ -35,3 +35,8 @@ export function useHolders(basketId: string): Person[] {
 export function useHoldings(handle: string): Basket[] {
   return useQuery(holdingsQuery(handle)).data ?? NO_BASKETS;
 }
+
+// True until their holdings first arrive.
+export function useHoldingsPending(handle: string) {
+  return useQuery(holdingsQuery(handle)).isPending;
+}
