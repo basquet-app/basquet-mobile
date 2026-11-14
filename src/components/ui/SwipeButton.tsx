@@ -76,14 +76,8 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
       className={cn("h-14 justify-center rounded-full p-1", t.track)}
     >
       {disabled ? null : <Animated.View style={trail} pointerEvents="none" className={cn("absolute top-1 left-1 h-12 rounded-full opacity-15", t.knob)} />}
-      <Animated.View style={fade} pointerEvents="none" className="absolute inset-0 flex-row items-center justify-center pr-4 pl-14">
-        <Text className={cn("flex-1 text-center text-lead font-semibold", t.text)}>{label}</Text>
-        {/* Chevrons at the far end point the way to drag. */}
-        <View className="flex-row">
-          {["opacity-15", "opacity-25", "opacity-40"].map((o) => (
-            <Icon key={o} name="chevron-right" size={14} strokeWidth={2} className={cn("-ml-1.5", o, t.text)} />
-          ))}
-        </View>
+      <Animated.View style={fade} pointerEvents="none" className="absolute inset-0 items-center justify-center pl-12">
+        <Text className={cn("text-lead font-semibold", t.text)}>{label}</Text>
       </Animated.View>
       <Animated.View
         onStartShouldSetResponder={() => active}
