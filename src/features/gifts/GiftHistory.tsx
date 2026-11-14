@@ -80,7 +80,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
             <GiftRow
               key={g.id}
               person={g.to}
-              headline={g.to.handle ? `You sent ${g.to.name.split(" ")[0]}` : "Gift link"}
+              headline={g.to.handle ? `You sent ${g.to.name.split(" ")[0]}` : g.toEmail ? `To ${g.toEmail}` : "Gift link"}
               basketName={g.basketName}
               items={g.items}
               when={g.when}

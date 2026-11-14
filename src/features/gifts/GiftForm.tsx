@@ -20,10 +20,12 @@ import type { Basket } from "@/types/basket";
 import { GiftBasketRow } from "./GiftBasketRow";
 import { GiftHero } from "./GiftHero";
 
-export type SentSummary = { to: string; amount: number; basketName: string; code: string };
+export type SentSummary = { to: string; byEmail: boolean; amount: number; basketName: string; code: string };
 
 type Field = "amount" | "to" | "message";
-const FIELD_FOR: Record<string, Field> = { message_links: "message", above_gift_limit: "amount", daily_gift_limit: "amount", insufficient_funds: "amount", below_minimum: "amount" };
+const FIELD_FOR: Record<string, Field> = { message_links: "message", above_gift_limit: "amount", daily_gift_limit: "amount", insufficient_funds: "amount", below_minimum: "amount", invalid_email: "to", own_gift: "to", email_gift_limit: "to", email_gifts_off: "to" };
+// Something before and after an "@": an email. "@nia" is a handle.
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
 
 type GiftFormProps = { baskets: Basket[]; initialBasketId?: string; initialTo?: string; onSent: (summary: SentSummary) => void };
 
@@ -42,16 +44,17 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const client = useQueryClient();
   const basket = baskets.find((b) => b.id === basketId) ?? baskets[0];
 
-  // A handle sends it to that person; leaving it empty makes a link you can share with anyone.
-  const handle = to.trim().replace(/^@/, "");
+  // A handle or an email sends it to that person; leaving it empty makes a link you can share with anyone.
+  const email = EMAIL.test(to.trim()) ? to.trim() : "";
+  const handle = email ? "" : to.trim().replace(/^@/, "");
   async function send() {
     setSending(true);
     setError(null);
     try {
-      const request = { basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() };
+      const request = { basketId: basket.id, amount, toHandle: handle || undefined, toEmail: email || undefined, message: message.trim() };
       const gift = await sendGift(request, keys.for(JSON.stringify(request)));
       keys.settled();
-      onSent({ to: handle ? `@${handle}` : "a link", amount, basketName: basket.name, code: gift.code });
+      onSent({ to: email || (handle ? `@${handle}` : "a link"), byEmail: !!email, amount, basketName: basket.name, code: gift.code });
     } catch (e) {
       // Refreshing your account flips the sheet to the not-eligible state.
       if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
@@ -91,7 +94,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       </Section>
       <Section title="To">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={errorOn("to")} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
+          <TextField placeholder="@handle or email" value={to} onChangeText={setTo} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errorOn("to")} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
           <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
         </View>
       </Section>

@@ -45,6 +45,8 @@ export type GiftDto = {
   code: string;
   from: Person | null;
   to: Person | null;
+  /** The address an email gift went to; only in the sender's own lists. */
+  toEmail?: string | null;
   amount: string;
   basketId: string;
   basketName: string;

@@ -19,6 +19,8 @@ export type SentGift = {
   /** The claim code, so a waiting gift's link can be passed on again. */
   code: string;
   to: Person;
+  /** Set for a gift sent to an email address. */
+  toEmail?: string;
   amount: number;
   basketName: string;
   status: Exclude<GiftStatus, "ready">;

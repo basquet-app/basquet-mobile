@@ -36,7 +36,11 @@ function GiftSheet() {
       kind="ok"
       icon="gift"
       title={sent.to === "a link" ? "Your gift link is ready" : `Gift sent to ${sent.to}`}
-      description={`${sent.to === "a link" ? "Anyone with this link can claim it, so send it to one person, not in a public post. " : "We’ll let you know when they claim it. "}If it isn’t claimed in 30 days, the ${formatUsd(sent.amount)} comes back to you.`}
+      description={
+        sent.byEmail
+          ? "We emailed them a link. Only that email can claim it, within 30 days."
+          : `${sent.to === "a link" ? "Anyone with this link can claim it, so send it to one person, not in a public post. " : "We’ll let you know when they claim it. "}If it isn’t claimed in 30 days, the ${formatUsd(sent.amount)} comes back to you.`
+      }
       details={[
         { label: "Gift", value: `${formatUsd(sent.amount)} of ${sent.basketName}` },
         { label: "Expires", value: "In 30 days" },

@@ -5,6 +5,8 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { toMoney } from "@/api/mappers";
+import { errorCode } from "@/api/optional";
+import { useSignOut } from "@/features/auth/useSignOut";
 import { useIsGuest } from "@/features/auth/guest";
 import { ClaimHero } from "@/features/gifts/ClaimHero";
 import { ClaimReady } from "@/features/gifts/ClaimReady";
@@ -32,6 +34,8 @@ export default function ClaimGiftScreen() {
   const allowed = useTradeGuard();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [wrongEmail, setWrongEmail] = useState<string | null>(null);
+  const signOut = useSignOut();
   const gift = query.data;
   const basket = useBaskets().find((b) => b.id === gift?.basketId);
   const items = basket?.allocation.slice(0, 3);
@@ -48,12 +52,28 @@ export default function ClaimGiftScreen() {
     setBusy(true);
     claimGift(code)
       .then(() => setDone(true))
-      .catch((e: Error) => toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message }))
+      .catch((e: Error) => (errorCode(e) === "wrong_email" ? setWrongEmail(e.message) : toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message })))
       .finally(() => setBusy(false));
   };
 
   if (done)
     return <StatusView kind="ok" icon="gift" title="It’s yours" description={`${gift?.basketName} is being added to your portfolio.`} actions={<Button size="lg" onPress={() => router.replace("/")}>Go to portfolio</Button>} />;
+  // An email gift opened while signed in with another address: say so, and offer to sign in with the right one.
+  if (wrongEmail)
+    return (
+      <StatusView
+        kind="info"
+        icon="gift"
+        title="This gift is for another email"
+        description={wrongEmail}
+        actions={
+          <>
+            <Button size="lg" onPress={() => signOut().then(() => (rememberGift(code), router.replace("/sign-in")))}>Sign in with another email</Button>
+            {close}
+          </>
+        }
+      />
+    );
   if (state === "missing") return <StatusView kind="err" icon="gift" title="This gift link doesn’t work" description="Check the link with whoever sent it." actions={close} />;
   if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={close} />;
   if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={close} />;

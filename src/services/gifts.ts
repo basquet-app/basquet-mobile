@@ -32,7 +32,8 @@ export function useSentGifts(): SentGift[] {
     .map((g) => ({
       id: g.id,
       code: g.code,
-      to: g.to ?? LINK,
+      to: g.to ?? (g.toEmail ? { name: g.toEmail, handle: "" } : LINK),
+      toEmail: g.toEmail ?? undefined,
       amount: toMoney(g.amount),
       basketName: g.basketName,
       status: g.status === "claimed" ? "claimed" : "pending",
@@ -60,17 +61,17 @@ export function useReceivedGifts(): ReceivedGift[] {
     }));
 }
 
-// Send a gift from your cash; to a handle, or as a link anyone can claim. Held in escrow until claimed or expired.
+// Send a gift from your cash; to a handle, to an email (only that address can claim it), or as a link anyone can claim. Held in escrow until claimed or expired.
 // The caller owns the key, so sending the same gift again after a dropped connection can't send it twice.
 export function useSendGift() {
   const client = useQueryClient();
-  return async (gift: { basketId: string; amount: number; toHandle?: string; message?: string }, idempotencyKey: string) => {
+  return async (gift: { basketId: string; amount: number; toHandle?: string; toEmail?: string; message?: string }, idempotencyKey: string) => {
     const sent = await api<{ gift: GiftDto }>("/gifts", {
       method: "POST",
       idempotencyKey,
-      body: { basketId: gift.basketId, amount: gift.amount.toFixed(2), toHandle: gift.toHandle || undefined, message: gift.message || undefined },
+      body: { basketId: gift.basketId, amount: gift.amount.toFixed(2), toHandle: gift.toHandle || undefined, toEmail: gift.toEmail || undefined, message: gift.message || undefined },
     });
-    track("gift_sent", { basket_id: gift.basketId, to_handle: !!gift.toHandle });
+    track("gift_sent", { basket_id: gift.basketId, to_handle: !!gift.toHandle, to_email: !!gift.toEmail });
     client.invalidateQueries({ queryKey: ["gifts"] });
     client.invalidateQueries({ queryKey: ["portfolio"] });
     client.invalidateQueries({ queryKey: ["me"] });
