@@ -51,6 +51,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   // Set when a suggestion was tapped, so the list steps aside until the field changes again.
   const [picked, setPicked] = useState<string | null>(null);
   const [typingTo, setTypingTo] = useState(false);
+  const suggesting = typingTo && !email && picked !== handle;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const toY = useRef(0);
   async function send() {
@@ -116,14 +117,14 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
               keyboardType="email-address"
               error={errorOn("to")}
               hint="Leave it empty to get a link. Anyone who has the link can claim it."
-              overlay={!typingTo || email || picked === handle ? null : <PeopleSuggest query={to} onPick={(p) => (setTo(`@${p.handle}`), setPicked(p.handle))} />}
+              overlay={!suggesting ? null : <PeopleSuggest query={to} onPick={(p) => (setTo(`@${p.handle}`), setPicked(p.handle))} />}
             />
             <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
           </View>
         </Section>
       </View>
       {/* The floating list adds no height, so leave room to scroll it clear of the swipe bar. */}
-      {typingTo ? <View className="h-96" /> : null}
+      {suggesting ? <View className="h-64" /> : null}
     </Screen>
   );
 }
