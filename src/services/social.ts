@@ -61,8 +61,9 @@ export function useLiveTrades(limit = 4): Post[] {
 export function useShareTrade() {
   const client = useQueryClient();
   return async ({ basketId, action, body, orderId }: { basketId: string; action: "Bought" | "Sold"; body: string; orderId?: string }) => {
-    await api("/posts", { method: "POST", body: { action, subject: { type: "basket", id: basketId }, body, orderId } });
+    const { post } = await api<{ post: { id: string } }>("/posts", { method: "POST", body: { action, subject: { type: "basket", id: basketId }, body, orderId } });
     await client.invalidateQueries({ queryKey: ["feed"] });
     await client.invalidateQueries({ queryKey: ["posts"] });
+    return post;
   };
 }

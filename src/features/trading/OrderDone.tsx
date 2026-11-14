@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Pop, Rise } from "@/components/motion/Reveal";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
-import { basketUrl, xIntentUrl } from "@/lib/share";
+import { basketUrl, postUrl, xIntentUrl } from "@/lib/share";
 import { enablePush } from "@/services/devices";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
@@ -22,17 +22,28 @@ type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; a
 // Figma Bought screen: big check, what happened, the share card (as it shows on X), an optional note (a web addition), Share to X / Done.
 export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onClose }: OrderDoneProps) {
   const [note, setNote] = useState("");
+  // Set once Share to X has posted the trade, so closing doesn't post it a second time.
+  const [posted, setPosted] = useState<string | null>(null);
   const shareTrade = useShareTrade();
   const sold = side === "Sell";
   // Right after a first buy is when updates matter (recurring buys, gifts, big moves), so that's when we ask; it never re-prompts.
   useEffect(() => {
     enablePush().catch((error) => console.info("Push: couldn't turn on", error));
   }, []);
-  // Your note, if you wrote one, is the post; otherwise a plain line about the trade.
-  const shareToX = () => Linking.openURL(xIntentUrl(note.trim() || `${sold ? "Sold" : "Just bought"} ${basket.name} on Basquet`, basketUrl(basket.id)));
+  // Sharing posts the trade first (your note, or a plain line) and links its own page, which unfurls as the "@you bought …" card.
+  // If posting fails the basket's link goes out instead, so sharing never dead-ends.
+  const line = note.trim() || `${sold ? "Sold" : "Just bought"} ${basket.name} on Basquet`;
+  const shareToX = async () => {
+    let link = basketUrl(basket.id);
+    if (orderId) {
+      const id = posted ?? (await shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: line, orderId }).then((p) => p.id).catch(() => null));
+      if (id) (setPosted(id), (link = postUrl(id)));
+    }
+    Linking.openURL(xIntentUrl(line, link));
+  };
   const close = () => {
     // Only a written note becomes a post; the backend ties it to this filled order.
-    if (note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
+    if (!posted && note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
     onClose();
   };
   return (
