@@ -69,6 +69,17 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
+    id: "rebalance",
+    icon: "swap",
+    title: "Rebalancing",
+    summary: "Back to the target weights",
+    paragraphs: [
+      "Prices move, so over time your basket drifts from its weights: a stock that rose takes up more of it, one that fell takes up less. The basket page shows how far yours is off target.",
+      "Rebalance sells a little of what grew and buys what fell, inside that basket, to get back to the target. No network fees. Nothing rebalances on its own, and we let you know when a basket is 5% or more off.",
+      "When a maker changes a basket's weights, people who hold it get a note and choose whether to move to the new weights or keep their mix.",
+    ],
+  },
+  {
     id: "gifting",
     icon: "gift",
     title: "Gifting",
