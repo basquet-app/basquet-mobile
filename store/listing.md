@@ -6,10 +6,10 @@ Text for App Store Connect and the Google Play Console. Character limits are in 
 
 - **App name** [30]: Basquet: Stock Baskets
 - **Category:** Finance
-- **Support URL:** https://basquet.app (support email: help@basquet.app)
-- **Privacy policy URL:** https://basquet.app/privacy
-- **Terms:** https://basquet.app/terms
-- **Account deletion URL** (Play asks for it): https://basquet.app/delete-account
+- **Support URL:** https://basquet.trade (support email: help@basquet.trade)
+- **Privacy policy URL:** https://basquet.trade/privacy
+- **Terms:** https://basquet.trade/terms
+- **Account deletion URL** (Play asks for it): https://basquet.trade/delete-account
 - **Availability:** every country where you're allowed to offer it, **except the United States and its territories** (Puerto Rico, US Virgin Islands, Guam, American Samoa, Northern Mariana Islands, US Minor Outlying Islands). Check each remaining country's rules on tokenized stocks.
 
 ## App Store

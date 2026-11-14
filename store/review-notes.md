@@ -25,7 +25,7 @@ Demo account: email `<set in Privy as a test account>`, code `<fixed code>`. The
 8. Turn on notifications; check the alerts switch in Settings.
 9. Settings → Help: open the Privacy policy and Terms.
 
-Tell us what broke or felt confusing: help@basquet.app.
+Tell us what broke or felt confusing: help@basquet.trade.
 
 ## Google Play internal testing notes
 

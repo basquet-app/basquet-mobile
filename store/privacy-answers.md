@@ -1,6 +1,6 @@
 # Privacy answers
 
-What to enter in App Store Connect ("App Privacy") and the Play Console ("Data safety"). It matches https://basquet.app/privacy; if either changes, change both.
+What to enter in App Store Connect ("App Privacy") and the Play Console ("Data safety"). It matches https://basquet.trade/privacy; if either changes, change both.
 
 ## Data collected, and why
 
@@ -23,6 +23,6 @@ What to enter in App Store Connect ("App Privacy") and the Play Console ("Data s
 - **Tracking (App Store):** No. Nothing is used for advertising or shared with data brokers. No App Tracking Transparency prompt.
 - **Data sold (Play):** No.
 - **Encrypted in transit (Play):** Yes (HTTPS only).
-- **Users can request deletion (Play):** Yes, in the app and at https://basquet.app/delete-account.
+- **Users can request deletion (Play):** Yes, in the app and at https://basquet.trade/delete-account.
 - **Shared with third parties (Play):** Play counts service providers acting on your behalf as not "shared". Privy, Coinbase, Anthropic, Sentry, PostHog, Expo and Railway are service providers.
 - **Export compliance (App Store):** already answered in the build (`ITSAppUsesNonExemptEncryption = false`, standard encryption only).
