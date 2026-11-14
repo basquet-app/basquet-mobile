@@ -59,6 +59,11 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
   // Animated values can't be class names, so the knob position and label fade are animated styles.
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const fade = useAnimatedStyle(() => ({ opacity: max ? interpolate(x.value, [0, max * 0.6], [1, 0], "clamp") : 1 }));
+  // A darker trail behind the knob shows how far you've dragged.
+  const trail = useAnimatedStyle(() => ({ width: KNOB + x.value }));
+  // Near the end the arrow turns into a check, so you know letting go will confirm.
+  const arrowOut = useAnimatedStyle(() => ({ opacity: max ? interpolate(x.value, [max * 0.6, max * THRESHOLD], [1, 0], "clamp") : 1 }));
+  const checkIn = useAnimatedStyle(() => ({ opacity: max ? interpolate(x.value, [max * 0.6, max * THRESHOLD], [0, 1], "clamp") : 0 }));
 
   return (
     <View
@@ -70,8 +75,15 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
       className={cn("h-14 justify-center rounded-full p-1", t.track)}
     >
-      <Animated.View style={fade} pointerEvents="none" className="absolute inset-0 items-center justify-center pl-12">
-        <Text className={cn("text-lead font-semibold", t.text)}>{label}</Text>
+      {disabled ? null : <Animated.View style={trail} pointerEvents="none" className={cn("absolute top-1 left-1 h-12 rounded-full opacity-15", t.knob)} />}
+      <Animated.View style={fade} pointerEvents="none" className="absolute inset-0 flex-row items-center justify-center pr-4 pl-14">
+        <Text className={cn("flex-1 text-center text-lead font-semibold", t.text)}>{label}</Text>
+        {/* Chevrons at the far end point the way to drag. */}
+        <View className="flex-row">
+          {["opacity-15", "opacity-25", "opacity-40"].map((o) => (
+            <Icon key={o} name="chevron-right" size={14} strokeWidth={2} className={cn("-ml-1.5", o, t.text)} />
+          ))}
+        </View>
       </Animated.View>
       <Animated.View
         onStartShouldSetResponder={() => active}
@@ -81,7 +93,18 @@ export function SwipeButton({ label, onConfirm, tone = "primary", disabled, load
         onResponderRelease={release}
         onResponderTerminate={() => x.set(withSpring(0))}
         style={knob} className={cn("size-12 items-center justify-center rounded-full", t.knob)}>
-        {loading ? <ActivityIndicator color={t.spinner} /> : <Icon name="chevron-right" size={22} strokeWidth={2} className={t.arrow} />}
+        {loading ? (
+          <ActivityIndicator color={t.spinner} />
+        ) : (
+          <>
+            <Animated.View style={arrowOut} className="absolute">
+              <Icon name="chevron-right" size={22} strokeWidth={2} className={t.arrow} />
+            </Animated.View>
+            <Animated.View style={checkIn} className="absolute">
+              <Icon name="check" size={22} strokeWidth={2.5} className={t.arrow} />
+            </Animated.View>
+          </>
+        )}
       </Animated.View>
     </View>
   );

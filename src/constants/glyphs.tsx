@@ -104,4 +104,12 @@ export const GLYPHS: Partial<Record<IconName, ReactNode>> = {
       <Path d="M12 3v8M9 8l3 3 3-3M16 15.5h2" />
     </>
   ),
+  deposit: (
+    <>
+      <Soft>
+        <Path d="M4 14h16v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+      </Soft>
+      <Path d="M12 3.5v11M8 10.5l4 4 4-4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+    </>
+  ),
 };

@@ -16,11 +16,14 @@ type AmountCheck = {
   side?: "Buy" | "Sell";
   /** Off where the balance is already shown nearby, so the hint only speaks up for problems. */
   showAvailable?: boolean;
+  /** The buy screen shows a red balance and Deposit instead, so it skips the over-balance sentence. */
+  quietOverBalance?: boolean;
 };
 
-export function amountHint({ value, balance, min = 1, note, side = "Buy", showAvailable = true }: AmountCheck) {
+export function amountHint({ value, balance, min = 1, note, side = "Buy", showAvailable = true, quietOverBalance }: AmountCheck) {
   const n = parseFloat(value) || 0;
   if (balance != null && n > balance) {
+    if (quietOverBalance) return null;
     const text = side === "Sell" ? `You hold ${formatUsd(balance)} of this basket. Lower the amount.` : `That’s more than your ${formatUsd(balance)} balance. Lower the amount or deposit more.`;
     return { text, error: true };
   }

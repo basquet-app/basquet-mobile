@@ -17,6 +17,8 @@ export const ICON_PATHS = {
   "trend-down": ["M3 7l6 6 4-4 8 8", "M15 17h6v-6"],
   "arrow-up": ["M12 19V5", "M6 11l6-6 6 6"],
   "arrow-down-left": ["M17 7 7 17", "M16 17H7V8"],
+  // Money landing in your account: an arrow dropping into a tray.
+  deposit: ["M12 3.5v11", "M8 10.5l4 4 4-4", "M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"],
   swap: ["M7 4 3 8l4 4", "M3 8h14", "M17 20l4-4-4-4", "M21 16H7"],
   more: [{ cx: 5, cy: 12, r: 1.6 }, { cx: 12, cy: 12, r: 1.6 }, { cx: 19, cy: 12, r: 1.6 }],
   share: ["M4 14v4.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V14", "M12 3.5V15", "M7.5 8 12 3.5 16.5 8"],

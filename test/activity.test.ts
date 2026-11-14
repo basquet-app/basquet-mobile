@@ -26,7 +26,7 @@ describe("optional endpoints", () => {
 describe("activity", () => {
   it("maps a row to an icon, a detail with the time, an amount and a link", () => {
     expect(toActivity(ITEM)).toEqual({ id: "a1", icon: "plus", title: "Bought Chip Kings", detail: "Recurring · now", amount: 25, href: "/basket/chip-kings" });
-    expect(toActivity({ ...ITEM, kind: "deposit", detail: "", amount: null, href: null })).toMatchObject({ icon: "arrow-down-left", detail: "now", amount: undefined, href: undefined });
+    expect(toActivity({ ...ITEM, kind: "deposit", detail: "", amount: null, href: null })).toMatchObject({ icon: "deposit", detail: "now", amount: undefined, href: undefined });
   });
 
   it("is empty when the backend has no activity endpoint", async () => {

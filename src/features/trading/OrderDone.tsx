@@ -5,6 +5,7 @@ import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
+import { ShareCard } from "@/components/market/ShareCard";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -15,7 +16,6 @@ import { enablePush } from "@/services/devices";
 import { useCurrentUser } from "@/services/session";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
-import { ShareCardImage } from "./ShareCardImage";
 
 type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; amount: number; repeats?: string; orderId?: string; onClose: () => void };
 
@@ -61,7 +61,7 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
         </Text>
       </View>
       <View className="gap-5 px-4">
-        {sold ? null : <ShareCardImage basket={basket} handle={me.handle} />}
+        {sold ? null : <ShareCard basket={basket} handle={me.handle} />}
         <TextField
           label="Add a note"
           placeholder={sold ? "Why did you sell?" : "Why did you buy?"}

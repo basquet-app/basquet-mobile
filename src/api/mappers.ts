@@ -41,7 +41,7 @@ const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   buy: "plus",
   sell: "arrow-up",
   rebalance: "swap",
-  deposit: "arrow-down-left",
+  deposit: "deposit",
   gift_sent: "gift",
   gift_received: "gift",
   gift_claimed: "gift",
