@@ -26,7 +26,7 @@ export default function StockScreen() {
         <StockIcon ticker={stock.ticker} color={stock.color} size={44} />
         <View className="gap-0.5">
           <Text className="text-page font-semibold">{stock.name}</Text>
-          <Text className="text-small font-semibold tracking-ticker text-ink-3">{stock.ticker} · tokenized on Base</Text>
+          <Text className="text-small font-semibold tracking-ticker text-ink-3">{stock.ticker}</Text>
         </View>
         <View className="flex-row items-baseline gap-3">
           <Text className="text-amount font-semibold tabular-nums">{formatUsd(stock.price)}</Text>
