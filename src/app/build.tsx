@@ -12,7 +12,9 @@ import { Text } from "@/components/ui/Text";
 import { BuildDetails } from "@/features/builder/BuildDetails";
 import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, toWeights } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
+import { ApiError } from "@/api/client";
 import { errorStatus } from "@/api/optional";
+import { useDialog } from "@/components/dialogs/dialog-context";
 import { success } from "@/lib/haptics";
 import { stockPool, useCreateBasket } from "@/services/builder";
 import { useStocks } from "@/services/catalog";
@@ -24,6 +26,7 @@ const MIN_STOCKS = 2;
 function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
+  const dialog = useDialog();
   const stocks = useStocks();
   const create = useCreateBasket();
   const [step, setStep] = useState<"pick" | "details">("pick");
@@ -42,9 +45,21 @@ function BuildScreen() {
       toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find, buy and copy it." });
       router.replace(`/basket/${basket.id}`);
     } catch (e) {
+      setCreating(false);
+      // Same stocks, same weights as a basket that exists: offer that one instead of a duplicate.
+      if (e instanceof ApiError && e.code === "basket_exists") {
+        const existing = { id: String(e.details.basketId ?? ""), name: String(e.details.basketName ?? "That basket") };
+        return dialog({
+          title: "This basket already exists",
+          message: `${existing.name} has exactly these stocks and weights. Buy that one, or change a weight to make yours different.`,
+          buttons: [
+            { text: `Open ${existing.name}`, onPress: () => router.replace(`/basket/${existing.id}`) },
+            { text: "Change weights", style: "cancel" },
+          ],
+        });
+      }
       const description = errorStatus(e) === 404 ? "Building baskets isn’t available yet." : e instanceof Error ? e.message : undefined;
       toast({ kind: "err", title: "Couldn’t create the basket", description });
-      setCreating(false);
     }
   }
 

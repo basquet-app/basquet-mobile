@@ -8,6 +8,8 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly reasons: string[] = [],
+    // Any extra fields the backend sent with the error, e.g. which basket already exists.
+    readonly details: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -64,8 +66,8 @@ async function send<T>(path: string, { method = "GET", body, idempotencyKey }: R
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = (data as { error?: { code?: string; message?: string; reasons?: string[] } }).error;
-    throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`, error?.reasons ?? []);
+    const error = (data as { error?: { code?: string; message?: string; reasons?: string[] } & Record<string, unknown> }).error;
+    throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`, error?.reasons ?? [], error ?? {});
   }
   return data as T;
 }

@@ -30,4 +30,9 @@ describe("api client", () => {
     await expect(api("/orders")).rejects.toEqual(expect.objectContaining({ status: 422, code: "below_minimum", message: "Minimum is $5.00" }));
     await expect(api("/orders")).rejects.toBeInstanceOf(ApiError);
   });
+
+  it("keeps the backend's extra fields, like which basket already exists", async () => {
+    fetchMock.mockResolvedValue(reply(409, { error: { code: "basket_exists", message: "Chip Kings already has these stocks and weights", basketId: "chip-kings", basketName: "Chip Kings" } }));
+    await expect(api("/baskets")).rejects.toEqual(expect.objectContaining({ code: "basket_exists", details: expect.objectContaining({ basketId: "chip-kings", basketName: "Chip Kings" }) }));
+  });
 });
