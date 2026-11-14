@@ -12,6 +12,7 @@ import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { Chip } from "@/components/ui/Chip";
 import { SwipeButton } from "@/components/ui/SwipeButton";
+import { Text } from "@/components/ui/Text";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
 import { formatUsdShort } from "@/lib/format";
 import { useSendGift } from "@/services/gifts";
@@ -20,6 +21,9 @@ import { GiftBasketRow } from "./GiftBasketRow";
 import { GiftHero } from "./GiftHero";
 
 export type SentSummary = { to: string; amount: number; basketName: string; code: string };
+
+type Field = "amount" | "to" | "message";
+const FIELD_FOR: Record<string, Field> = { message_links: "message", above_gift_limit: "amount", daily_gift_limit: "amount", insufficient_funds: "amount", below_minimum: "amount" };
 
 type GiftFormProps = { baskets: Basket[]; initialBasketId?: string; initialTo?: string; onSent: (summary: SentSummary) => void };
 
@@ -30,8 +34,9 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const [to, setTo] = useState(initialTo);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-  const [messageError, setMessageError] = useState<string | undefined>();
+  // Each refusal shows under the part of the form it's about.
+  const [error, setError] = useState<{ field: Field; text: string } | null>(null);
+  const errorOn = (field: Field) => (error?.field === field ? error.text : undefined);
   const sendGift = useSendGift();
   const [keys] = useState(intentKeys);
   const client = useQueryClient();
@@ -41,8 +46,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const handle = to.trim().replace(/^@/, "");
   async function send() {
     setSending(true);
-    setError(undefined);
-    setMessageError(undefined);
+    setError(null);
     try {
       const request = { basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() };
       const gift = await sendGift(request, keys.for(JSON.stringify(request)));
@@ -51,10 +55,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
     } catch (e) {
       // Refreshing your account flips the sheet to the not-eligible state.
       if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
-      const text = e instanceof Error ? e.message : "Couldn’t send the gift.";
-      // A message problem belongs under the message, not under who it's for.
-      if (errorCode(e) === "message_links") setMessageError(text);
-      else setError(text);
+      setError({ field: FIELD_FOR[errorCode(e) ?? ""] ?? "to", text: e instanceof Error ? e.message : "Couldn’t send the gift." });
       setSending(false);
     }
   }
@@ -79,6 +80,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
             </Chip>
           ))}
         </View>
+        {errorOn("amount") ? <Text className="px-6 text-center text-small text-down">{errorOn("amount")}</Text> : null}
       </View>
       <Section title="Basket">
         <GlassList radius="lg" className="mx-4">
@@ -89,8 +91,8 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       </Section>
       <Section title="To">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
-          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={messageError} />
+          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={errorOn("to")} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
+          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
         </View>
       </Section>
     </Screen>
