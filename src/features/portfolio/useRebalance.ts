@@ -10,13 +10,13 @@ export function useRebalance(basketIds: string[]) {
   const rebalanceAll = useRebalanceAll();
   const run = () =>
     rebalanceAll(basketIds)
-      .then(() => toast({ kind: "ok", title: "Rebalanced your baskets", description: "Back to target weights. Gas-free." }))
+      .then(() => toast({ kind: "ok", title: "Rebalanced your baskets", description: "Back to target weights. No network fees." }))
       .catch(() => toast({ kind: "err", title: "Couldn’t rebalance", description: "Try again in a moment." }));
   return () => {
     if (!basketIds.length) return toast({ kind: "ok", title: "Nothing to rebalance", description: "Buy a basket first." });
     if (!allowed()) return;
     const count = basketIds.length === 1 ? "your basket" : `your ${basketIds.length} baskets`;
-    Alert.alert("Rebalance now?", `This sells and buys inside ${count} to bring each back to its target weights. Gas-free.`, [
+    Alert.alert("Rebalance now?", `This sells and buys inside ${count} to bring each back to its target weights. No network fees.`, [
       { text: "Cancel", style: "cancel" },
       { text: "Rebalance", onPress: run },
     ]);

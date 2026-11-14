@@ -13,13 +13,13 @@ export function OrderProcessing({ side, basketName, amount, stocks, onClose }: O
     side === "Sell"
       ? [
           { label: `Selling ${stocks} stocks`, state: "done" as const },
-          { label: "Settling on Base", state: "now" as const },
+          { label: "Confirming on Base", state: "now" as const },
           { label: `Back in your balance · ${formatUsd(amount)}`, state: "todo" as const },
         ]
       : [
-          { label: `Payment confirmed · ${formatUsd(amount)}`, state: "done" as const },
-          { label: `Splitting across ${stocks} stocks`, state: "now" as const },
-          { label: "Settling on Base", state: "todo" as const },
+          { label: `Paid ${formatUsd(amount)}`, state: "done" as const },
+          { label: `Buying ${stocks} stocks`, state: "now" as const },
+          { label: "Confirming on Base", state: "todo" as const },
         ];
   return (
     <StatusView
@@ -27,7 +27,7 @@ export function OrderProcessing({ side, basketName, amount, stocks, onClose }: O
       icon="basket"
       visual={<ActivityIndicator size="large" color={COLORS.lime} className="size-18" />}
       title={`${side === "Sell" ? "Selling" : "Buying"} ${basketName}`}
-      description="This takes a few seconds. You can close this, and we’ll let you know when it’s done."
+      description="This takes a few seconds. You can close this. We’ll let you know when it’s done."
       actions={
         <Button size="lg" variant="tertiary" onPress={onClose}>
           Close

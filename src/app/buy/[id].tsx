@@ -40,7 +40,7 @@ function OrderScreen() {
       <StatusView
         kind="err"
         icon="exclaim"
-        title={`${side === "Sell" ? "Sell" : "Buy"} didn’t go through`}
+        title={"Your order didn’t go through"}
         description={order.error ?? "Nothing was charged. Try again in a moment."}
         actions={
           <>
@@ -60,7 +60,7 @@ function OrderScreen() {
         kind="ok"
         icon="repeat"
         title={`Still ${side === "Sell" ? "selling" : "buying"} ${ticker ?? basket.name}`}
-        description="It’s taking longer than usual. It will show in your portfolio when it’s done, and we’ll notify you. No need to try again."
+        description="This is taking longer than usual. It will show in Portfolio when it’s done, and we’ll let you know. You don’t need to try again."
         actions={
           <Button size="lg" onPress={close}>
             Done

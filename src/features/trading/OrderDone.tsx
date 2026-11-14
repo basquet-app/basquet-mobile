@@ -57,14 +57,15 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
         </View>
         <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
         <Text className="text-center text-lead text-ink-2">
-          {sold ? "The cash is back in your balance." : `${formatUsd(amount)} bought across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
+          {sold ? "The cash is back in your balance." : `Your ${formatUsd(amount)} is spread across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
         </Text>
       </View>
       <View className="gap-5 px-4">
         {sold ? null : <ShareCardImage basket={basket} handle={me.handle} />}
         <TextField
-          label={sold ? "Say why you sold" : "Say why you bought"}
-          placeholder="Optional · shows on Feed"
+          label="Add a note"
+          placeholder={sold ? "Why did you sell?" : "Why did you buy?"}
+          hint="Optional. Shows on Feed and the basket page."
           value={note}
           onChangeText={setNote}
           maxLength={280}

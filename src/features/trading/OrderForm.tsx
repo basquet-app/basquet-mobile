@@ -45,7 +45,7 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
           balance={balance}
           showAvailable={sell}
           min={basket.minAmount}
-          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. Gas-free; the rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. Gas-free, sold across ${stocks} stocks by weight.` : undefined}
+          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. No network fees. The rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. We sell all ${stocks} stocks by weight, with no network fees.` : undefined}
         />
         {sell ? null : (
           <>

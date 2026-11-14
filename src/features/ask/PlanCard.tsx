@@ -32,12 +32,12 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
         success();
         setStarted(true);
       })
-      .catch((e: Error) => toast({ kind: "err", title: "Couldn’t start the plan", description: e.message }));
+      .catch((e: Error) => toast({ kind: "err", title: "Couldn’t start the recurring buy", description: e.message }));
   const review = () =>
     allowed() &&
-    Alert.alert(`Start ${title}?`, `Into ${basket.name}. Paid from your balance, gas-free. Pause or cancel any time in Portfolio.`, [
+    Alert.alert(`Start ${title}?`, `Into ${basket.name}. Paid from your balance, with no network fees. Pause or cancel any time in Portfolio.`, [
       { text: "Cancel", style: "cancel" },
-      { text: "Start plan", onPress: start },
+      { text: "Start recurring buy", onPress: start },
     ]);
 
   return (
@@ -58,7 +58,7 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
         <>
           <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "How often", value: CADENCE[plan.cadence] }, { label: "Pays from", value: "Basquet balance" }, { label: "Network fee", value: <GasFree /> }]} />
           <Button size="sm" onPress={review} className="self-start">
-            Review plan
+            Review recurring buy
           </Button>
         </>
       )}

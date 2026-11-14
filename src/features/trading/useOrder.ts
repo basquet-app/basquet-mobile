@@ -34,18 +34,18 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
       const order = await place(request, keys.for(JSON.stringify(request)));
       keys.settled();
       setResult(order);
-      if (order.status === "failed") throw new Error(order.failureReason ?? "The order didn’t go through.");
+      if (order.status === "failed") throw new Error(order.failureReason ?? "Nothing was charged. Try again in a moment.");
       // The buy is done either way: a repeat that couldn't be set up is its own message, never "your order failed".
       if (side === "Buy" && CADENCE[frequency]) {
         await startRecurring({ basketId, amount: value, cadence: CADENCE[frequency] }).catch(() =>
-          toast({ kind: "err", title: "Couldn’t set up the repeat", description: "Your buy went through. Set the repeat again from the basket." }),
+          toast({ kind: "err", title: "Couldn’t set up the recurring buy", description: "Your buy went through. Set up the recurring buy again from the basket." }),
         );
       }
       setStep(isPending(order) ? "pending" : "done");
     } catch (e) {
       // Refreshing your account flips the screen to the not-eligible state.
       if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
-      setError(e instanceof Error ? e.message : "The order didn’t go through.");
+      setError(e instanceof Error ? e.message : "Nothing was charged. Try again in a moment.");
       setStep("failed");
     }
   }
