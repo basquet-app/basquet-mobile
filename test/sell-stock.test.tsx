@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, renderHook, screen, userEvent } from "@testing-library/react-native";
+import { act, render, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { api } from "@/api/client";
 import { BasketStockRow } from "@/features/baskets/BasketStockRow";
@@ -12,12 +12,9 @@ const NVDA = { ticker: "NVDA", name: "NVIDIA", price: 182.4, change: 2.3, color:
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}>{children}</QueryClientProvider>;
 
 describe("sell one stock", () => {
-  it("shows Sell on a stock row only when you can sell", async () => {
-    const onSell = jest.fn();
-    await render(<BasketStockRow stock={NVDA} weight={40} onSell={onSell} />);
-    await userEvent.press(screen.getByRole("button", { name: "Sell NVDA" }));
-    expect(onSell).toHaveBeenCalled();
+  it("keeps stock rows to the stock itself, with no Sell button", async () => {
     await render(<BasketStockRow stock={NVDA} weight={40} />);
+    expect(screen.getByRole("link", { name: /NVIDIA/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Sell NVDA" })).toBeNull();
   });
 
