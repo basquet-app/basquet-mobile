@@ -2,13 +2,6 @@ import type { AllocationItem, Stock, StockColor } from "@/types/stock";
 
 export const MAX_STOCKS = 10;
 const NEW_STOCK_WEIGHT = 10;
-const SEED_WEIGHTS = [35, 25, 20, 20];
-
-// A starting split over the first few stocks, so there's something to edit.
-export function seedDraft(pool: Stock[]): AllocationItem[] {
-  return pool.slice(0, SEED_WEIGHTS.length).map((s, i) => ({ label: s.ticker, weight: SEED_WEIGHTS[i], color: s.color }));
-}
-
 export function addToDraft(items: AllocationItem[], stock: Stock): AllocationItem[] {
   if (items.length >= MAX_STOCKS || items.some((i) => i.label === stock.ticker)) return items;
   const color = (items.length < 6 ? items.length + 1 : "other") as StockColor;

@@ -2,45 +2,42 @@ import { guestGated } from "@/features/auth/guest";
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { AllocationBar } from "@/components/charts/AllocationBar";
-import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
-import { Glass } from "@/components/layout/Glass";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, seedDraft, toWeights } from "@/features/builder/draft";
+import { BuildDetails } from "@/features/builder/BuildDetails";
+import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, toWeights } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
-import { WeightStep } from "@/features/builder/WeightStep";
 import { errorStatus } from "@/api/optional";
 import { success } from "@/lib/haptics";
 import { stockPool, useCreateBasket } from "@/services/builder";
 import { useStocks } from "@/services/catalog";
-import type { Stock } from "@/types/stock";
+import type { AllocationItem, Stock } from "@/types/stock";
 
-// Figma New basket: name, idea, how it splits, each stock with its weight, add more; Create is docked and opens the new basket.
+const MIN_STOCKS = 2;
+
+// New basket in two steps: pick from every stock (search on top), then name it and set each stock's share. Create opens it.
 function BuildScreen() {
   const router = useRouter();
   const toast = useToast();
   const stocks = useStocks();
   const create = useCreateBasket();
+  const [step, setStep] = useState<"pick" | "details">("pick");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [items, setItems] = useState(() => seedDraft(stockPool(stocks, [])));
-  const [picking, setPicking] = useState(false);
+  const [items, setItems] = useState<AllocationItem[]>([]);
   const [creating, setCreating] = useState(false);
   const picked = items.map((i) => i.label);
-  const weights = toWeights(items);
-  const split = items.map((it, i) => ({ ...it, weight: weights[i].weight }));
 
   const toggle = (stock: Stock) => setItems(picked.includes(stock.ticker) ? removeFromDraft(items, stock.ticker) : addToDraft(items, stock));
   async function save() {
     setCreating(true);
     try {
-      const basket = await create({ name: name.trim(), description: description.trim(), weights });
+      const basket = await create({ name: name.trim(), description: description.trim(), weights: toWeights(items) });
       success();
       toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find, buy and copy it." });
       router.replace(`/basket/${basket.id}`);
@@ -51,33 +48,40 @@ function BuildScreen() {
     }
   }
 
+  const picking = step === "pick";
   return (
     <Screen
-      header={<AppBar left={<BackButton />} title="New basket" />}
+      header={<AppBar left={picking ? <BackButton /> : <BackButton onPress={() => setStep("pick")} />} title={picking ? "Pick stocks" : "Name and weights"} />}
       footer={
         <Dock>
-          <Button size="lg" disabled={items.length < 2 || !name.trim()} loading={creating} onPress={save}>
-            Create basket
-          </Button>
+          {picking ? (
+            <Button size="lg" disabled={items.length < MIN_STOCKS} onPress={() => setStep("details")}>
+              {items.length < MIN_STOCKS ? `Pick at least ${MIN_STOCKS} stocks` : `Next · ${items.length} stocks`}
+            </Button>
+          ) : (
+            <Button size="lg" disabled={!name.trim()} loading={creating} onPress={save}>
+              Create basket
+            </Button>
+          )}
         </Dock>
       }
     >
-      <View className="gap-4 px-4">
-        <TextField label="Name" placeholder="Name your basket" value={name} onChangeText={setName} maxLength={40} />
-        <TextField label="Description (optional)" placeholder="What ties these stocks together?" value={description} onChangeText={setDescription} maxLength={140} />
-        <Glass className="gap-4 p-5">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-section font-semibold">{items.length} stocks</Text>
-            <Text className="text-small text-ink-2">100% allocated</Text>
-          </View>
-          <AllocationBar items={split} legend={false} />
-        </Glass>
-        <WeightStep items={items} onNudge={(t, d) => setItems(nudgeWeight(items, t, d))} />
-        <Button variant="tertiary" icon={picking ? "check" : "plus"} onPress={() => setPicking(!picking)}>
-          {picking ? "Done adding" : "Add a stock"}
-        </Button>
-        {picking ? <PickStep pool={stockPool(stocks, picked)} picked={picked} full={items.length >= MAX_STOCKS} onToggle={toggle} /> : null}
-      </View>
+      {picking ? (
+        <View className="gap-2 px-4">
+          <Text className="text-small text-ink-2">{`Choose ${MIN_STOCKS} to ${MAX_STOCKS}. You set how much of each next.`}</Text>
+          <PickStep pool={stockPool(stocks, [])} picked={picked} full={items.length >= MAX_STOCKS} onToggle={toggle} />
+        </View>
+      ) : (
+        <BuildDetails
+          name={name}
+          description={description}
+          items={items}
+          onName={setName}
+          onDescription={setDescription}
+          onNudge={(t, d) => setItems(nudgeWeight(items, t, d))}
+          onEditStocks={() => setStep("pick")}
+        />
+      )}
     </Screen>
   );
 }

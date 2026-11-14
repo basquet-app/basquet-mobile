@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { api } from "@/api/client";
-import { seedDraft, toWeights } from "@/features/builder/draft";
+import { toWeights } from "@/features/builder/draft";
 import { stockPool, useCopyBasket, useCreateBasket } from "@/services/builder";
 
 jest.mock("@/api/client", () => ({ api: jest.fn() }));
@@ -25,7 +25,6 @@ describe("draft weights", () => {
 
   it("seeds from the live stocks, picked ones first", () => {
     expect(stockPool(STOCKS, ["MU"]).map((s) => s.ticker)).toEqual(["MU", "NVDA"]);
-    expect(seedDraft(stockPool(STOCKS, []))).toEqual([{ label: "NVDA", weight: 35, color: 1 }, { label: "MU", weight: 25, color: 2 }]);
   });
 });
 
