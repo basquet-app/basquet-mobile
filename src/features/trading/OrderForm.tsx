@@ -41,7 +41,9 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
           onChange={order.setAmount}
           side={side}
           neutral={sell}
-          quick={sell ? [25, 100, 500] : [5, 25, 100, 250]}
+          // Selling: only picks you can afford to sell, plus Max for the whole position, like Withdraw.
+          quick={sell ? [5, 25, 100].filter((q) => q < balance) : [5, 25, 100, 250]}
+          max={sell && balance > 0 ? balance : undefined}
           balance={balance}
           showAvailable={sell}
           min={basket.minAmount}
