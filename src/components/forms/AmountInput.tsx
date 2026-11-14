@@ -12,6 +12,7 @@ type AmountInputProps = {
   balance?: number;
   min?: number;
   note?: string;
+  showAvailable?: boolean;
   /** White instead of lime for the picked quick amount, next to a red Sell. */
   neutral?: boolean;
   side?: "Buy" | "Sell";
@@ -20,8 +21,8 @@ type AmountInputProps = {
 };
 
 // The web AmountInput: big dollar figure you type into, quick amounts, and a hint or error.
-export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, min, note, neutral, side, max }: AmountInputProps) {
-  const hint = amountHint({ value, balance, min, note, side });
+export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, min, note, showAvailable, neutral, side, max }: AmountInputProps) {
+  const hint = amountHint({ value, balance, min, note, side, showAvailable });
   const n = parseFloat(value) || 0;
   return (
     <View className="w-full items-center gap-4 pt-2 pb-1">

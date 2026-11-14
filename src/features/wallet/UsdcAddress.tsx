@@ -2,6 +2,7 @@ import * as Clipboard from "expo-clipboard";
 import { View } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
+import { QrCode } from "@/components/ui/QrCode";
 import { Text } from "@/components/ui/Text";
 import { useWalletAddress } from "@/services/session";
 
@@ -12,6 +13,9 @@ export function UsdcAddress() {
   if (!wallet) return <Text className="text-small text-ink-2">Your wallet is still being set up. Try again in a moment.</Text>;
   return (
     <View className="gap-3 rounded-md border border-glass-line bg-glass-2 p-4">
+      <View className="items-center py-1">
+        <QrCode value={wallet} label="Your Basquet wallet address as a QR code" />
+      </View>
       <Text className="text-small text-ink-2">Send USDC on the Base network to your wallet. Other tokens or networks can be lost.</Text>
       <Text selectable className="font-mono text-small text-ink">{wallet}</Text>
       <Button variant="secondary" size="lg" icon="copy" onPress={() => (Clipboard.setStringAsync(wallet), toast({ kind: "ok", title: "Wallet address copied" }))}>

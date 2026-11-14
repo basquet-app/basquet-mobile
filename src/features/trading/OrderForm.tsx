@@ -29,6 +29,8 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
       header={<AppBar left={<BackButton />} title={`${side} ${ticker ?? basket.name}`} />}
       footer={
         <Dock>
+          {/* What pays sits right above the swipe, so the last thing you read before buying is the balance it comes from. */}
+          {sell ? null : <PaymentMethodList methods={sources} value="balance" onChange={() => undefined} />}
           <SwipeButton tone={sell ? "danger" : "primary"} disabled={order.invalid} onConfirm={order.submit} label={`Swipe to ${cta.charAt(0).toLowerCase()}${cta.slice(1)}`} />
         </Dock>
       }
@@ -41,14 +43,14 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
           neutral={sell}
           quick={sell ? [25, 100, 500] : [5, 25, 100, 250]}
           balance={balance}
+          showAvailable={sell}
           min={basket.minAmount}
-          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. Gas-free; the rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. Gas-free, sold across ${stocks} stocks by weight.` : `Gas-free. Spread across ${stocks} stocks by weight.`}
+          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. Gas-free; the rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. Gas-free, sold across ${stocks} stocks by weight.` : undefined}
         />
         {sell ? null : (
           <>
             <SegmentedControl block options={FREQUENCIES} value={order.frequency} onChange={order.setFrequency} />
             {order.repeats ? <Text className="text-center text-small text-ink-2">Next buy {shortDay(nextRun(CADENCE[order.frequency] ?? "weekly").toISOString())}. Pause or cancel any time.</Text> : null}
-            <PaymentMethodList methods={sources} value="balance" onChange={() => undefined} />
           </>
         )}
       </View>

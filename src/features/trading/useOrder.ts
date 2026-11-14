@@ -10,7 +10,7 @@ import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
 type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
 
 // One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done, still processing, or failed steps, against the backend.
-export function useOrder({ basketId, side, balance, minAmount, initialAmount = "0", ticker }: OrderOptions) {
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker }: OrderOptions) {
   const [step, setStep] = useState<"form" | "processing" | "done" | "pending" | "failed">("form");
   const [keys] = useState(intentKeys);
   const toast = useToast();
