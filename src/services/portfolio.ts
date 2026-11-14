@@ -49,12 +49,12 @@ export function useExposure(): AllocationItem[] {
   return rest > 0 ? [...top, { label: "Other", weight: Math.round(rest), color: "other" as const }] : top;
 }
 
-// What you hold, day by day, for each chart range.
-export function usePortfolioSeries(): Record<string, number[]> {
+// What you hold, day by day, for each chart range; undefined while that range loads.
+export function usePortfolioSeries(): Record<string, number[] | undefined> {
   const results = useQueries({
     queries: PERIODS.map((period) => ({ queryKey: ["portfolio-history", period], queryFn: () => api<HistoryDto>(`/portfolio/history?period=${period}`) })),
   });
-  return Object.fromEntries(PERIODS.map((period, i) => [period, (results[i].data?.points ?? []).map((p) => Number(p.value))]));
+  return Object.fromEntries(PERIODS.map((period, i) => [period, results[i].isPending ? undefined : (results[i].data?.points ?? []).map((p) => Number(p.value))]));
 }
 
 // The stocks inside your baskets that moved most today, biggest swing first.

@@ -38,15 +38,15 @@ export function useStocks(): Record<string, Stock> {
   return useQuery(stocksQuery).data ?? NO_STOCKS;
 }
 
-// Each period's growth of $100, for the basket chart: the backend sends an index that starts at 1.
-export function useBasketSeries(id: string): Record<string, number[]> {
+// Each period's growth of $100, for the basket chart: the backend sends an index that starts at 1. A period still loading is undefined.
+export function useBasketSeries(id: string): Record<string, number[] | undefined> {
   const results = useQueries({
     queries: SERIES_PERIODS.map((period) => ({
       queryKey: ["basket-history", id, period],
       queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`),
     })),
   });
-  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, (results[i].data?.points ?? []).map((p) => Number(p.value) * 100)]));
+  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, results[i].isPending ? undefined : (results[i].data?.points ?? []).map((p) => Number(p.value) * 100)]));
 }
 
 export const basketsBy = (baskets: Basket[], handle: string) => baskets.filter((b) => b.curator.handle === handle);
