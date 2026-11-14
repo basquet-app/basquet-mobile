@@ -2,7 +2,6 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { pct, SHOW_DRIFT_BPS } from "@/lib/drift";
@@ -36,11 +35,6 @@ export function HolderRebalance({ basketId, basketName }: { basketId: string; ba
         </Button>
       </View>
     );
-  if (position.driftBps === null) return null;
-  return (
-    <View className="mx-4 flex-row items-center gap-2">
-      <Icon name="check" size={14} className="text-ink-2" />
-      <Text className="text-small text-ink-2">Your {basketName} is on target</Text>
-    </View>
-  );
+  // On target is the normal state, so it shows nothing.
+  return null;
 }

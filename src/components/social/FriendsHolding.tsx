@@ -7,8 +7,9 @@ import { useFriendsHolding } from "@/services/holders";
 const SHOWN = 3;
 
 // Stacked faces and "Leo and 2 friends hold this"; renders nothing when no friend holds the basket.
-export function FriendsHolding({ basketId, className, textClassName = "text-ink-2" }: { basketId: string; className?: string; textClassName?: string }) {
-  const friends = useFriendsHolding(basketId);
+export function FriendsHolding({ basketId, except, className, textClassName = "text-ink-2" }: { basketId: string; except?: string; className?: string; textClassName?: string }) {
+  // except: someone already named nearby, like the basket's maker.
+  const friends = useFriendsHolding(basketId).filter((f) => f.handle !== except);
   if (!friends.length) return null;
   const first = friends[0].name.split(" ")[0];
   const others = friends.length - 1;

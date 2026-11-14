@@ -34,7 +34,7 @@ export function BasketHero({ basket }: { basket: Basket }) {
           <HolderCount count={basket.holders} lead={`Made by ${atHandle(basket.curator.handle)}`} className="min-w-0 flex-1" />
         </View>
       )}
-      <FriendsHolding basketId={basket.id} />
+      <FriendsHolding basketId={basket.id} except={basket.curator.handle} />
     </View>
   );
 }
