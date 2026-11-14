@@ -10,9 +10,9 @@ export const LESSONS: Lesson[] = [
     title: "What a basket is",
     summary: "A few stocks bought together, by weight",
     paragraphs: [
-      "A basket is a small group of stocks around one idea, like chip makers or big tech. Each stock has a weight, the share of every dollar that goes into it.",
-      "When you buy a basket, your money is split across its stocks by those weights in one go. You own the stocks themselves, not a fund that holds them.",
-      "Anyone can build a basket and share it. Curated baskets are made by the Basquet team; community baskets are made by people like you.",
+      "A basket is a small group of stocks around one idea, like chip makers or big tech. Each stock has a weight, which is the share of every dollar that goes into it.",
+      "When you buy a basket, your money is split across its stocks by those weights in one go. You own the tokens directly, not a share of a fund.",
+      "Anyone can build a basket and share it. We make the curated baskets. Community baskets are made by people like you.",
     ],
   },
   {
@@ -21,29 +21,29 @@ export const LESSONS: Lesson[] = [
     title: "Tokenized stocks on Base",
     summary: "Stocks as tokens on a public network",
     paragraphs: [
-      "A tokenized stock is a token that tracks one share's price and is backed by the real share. Basquet uses tokenized stocks on Base, a network built by Coinbase.",
-      "Your tokens sit in a wallet that's yours, created when you sign in. Basquet can't move them without your say.",
-      "Tokens can trade whenever the network runs, but their prices follow the real stock market.",
+      "A tokenized stock is a token that follows the price of one share and is backed by the real share. It isn't the share itself, so it may not come with rights like voting.",
+      "Basquet uses tokenized stocks on Base, a network built by Coinbase. Your tokens sit in a wallet that's yours, set up when you sign in. We only move them for trades you confirm.",
+      "These tokens are only offered to eligible people outside the US, so we ask where you live before your first buy.",
     ],
   },
   {
     id: "buying",
     icon: "plus",
     title: "How buying works",
-    summary: "Pick an amount, swipe, and it's split for you",
+    summary: "Pick an amount and it's split for you",
     paragraphs: [
-      "Choose a basket and an amount, from $5. Swipe to confirm, and Basquet buys each stock in the basket by its weight using your balance.",
-      "It takes a few seconds to settle on Base. You'll see the basket in Portfolio when it's done.",
-      "Selling works the same way in reverse: the stocks are sold by weight and the cash goes back to your balance.",
+      "Choose a basket and an amount, from $5. Confirm, and we buy each stock in the basket by its weight, paid from your balance.",
+      "It takes a few seconds to confirm on Base. You'll see the basket in Portfolio, and get a notification, when it's done.",
+      "Selling works the same way in reverse. The stocks are sold by weight and the cash goes back to your balance.",
     ],
   },
   {
     id: "fees",
     icon: "zap",
-    title: "Fees and gas-free",
-    summary: "No network fees to pay yourself",
+    title: "Fees",
+    summary: "We pay the network fees",
     paragraphs: [
-      "Every transaction on Base has a small network fee, called gas. Basquet pays it for you, so buys, sells and rebalances are gas-free.",
+      "Every transaction on Base has a small network fee, called gas. We pay it for you, so buys, sells, gifts and rebalances have no network fees.",
       "Prices come from live market quotes when your order runs. A trade can fill slightly above or below the price you saw, within a set limit.",
     ],
   },
@@ -54,8 +54,8 @@ export const LESSONS: Lesson[] = [
     summary: "Stocks can go down as well as up",
     paragraphs: [
       "Stock prices move every day, and a basket can lose value. Past returns don't tell you what will happen next.",
-      "A basket built around one industry tends to swing harder than one spread across many. The swing tag on each basket shows how much it has moved day to day.",
-      "Only put in money you're comfortable seeing go down. Basquet doesn't give personal financial advice.",
+      "A basket built around one industry tends to swing more than one spread across many. The swing tag on each basket shows how much it has moved day to day.",
+      "Only put in money you can leave invested, even if it goes down. Basquet and Ask explain how things work. They don't give financial advice.",
     ],
   },
   {
@@ -65,7 +65,7 @@ export const LESSONS: Lesson[] = [
     summary: "The same amount, every week or month",
     paragraphs: [
       "A recurring buy puts the same amount into a basket every week or every month, paid from your balance.",
-      "Buying on a schedule means you don't have to pick a moment. You can pause or cancel any time from Portfolio.",
+      "Buying on a schedule spreads the price you pay over time, so you don't have to pick a moment. Pause or cancel any time from Portfolio.",
     ],
   },
   {
@@ -74,7 +74,7 @@ export const LESSONS: Lesson[] = [
     title: "Gifting",
     summary: "Send a basket to a friend",
     paragraphs: [
-      "Send any basket as a gift, to someone's @handle or as a link anyone can claim. The money is set aside from your balance when you send it.",
+      "Send any basket as a gift from $5, to someone's @handle or as a link anyone can claim. The money is set aside from your balance when you send it.",
       "When they claim it, the basket is bought for them. If nobody claims it in 30 days, the money comes back to you.",
     ],
   },
