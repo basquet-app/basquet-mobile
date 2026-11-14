@@ -7,14 +7,29 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { LiveDot } from "@/components/ui/LiveDot";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
-import { useLiveTrades } from "@/services/social";
+import { useFeedPending, useLiveTrades } from "@/services/social";
+import { LiveTradeSkeleton } from "./LiveTradesSkeleton";
 
 // Trades people are making right now; Copy opens Buy for the same basket.
 export function LiveTrades() {
   const router = useRouter();
   const trades = useLiveTrades();
+  const pending = useFeedPending("everyone");
+  if (pending)
+    return (
+      <Section title="Live" badge={<LiveDot />}>
+        <SkeletonGroup>
+          <GlassList radius="lg" className="mx-4">
+            {[0, 1, 2, 3].map((i) => (
+              <LiveTradeSkeleton key={i} />
+            ))}
+          </GlassList>
+        </SkeletonGroup>
+      </Section>
+    );
   if (!trades.length) return null;
   return (
     <Section title="Live" badge={<LiveDot />}>

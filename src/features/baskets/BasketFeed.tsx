@@ -1,10 +1,12 @@
 import { View } from "react-native";
 import { PostCard } from "@/components/social/PostCard";
+import { PostCardSkeleton } from "@/components/social/PostCardSkeleton";
 import { Avatar } from "@/components/ui/Avatar";
 import { HolderCount } from "@/components/market/HolderCount";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useHolders } from "@/services/holders";
-import { useBasketPosts } from "@/services/social";
+import { useBasketPosts, useBasketPostsPending } from "@/services/social";
 import type { Basket } from "@/types/basket";
 import { FeedEmptyArt } from "./FeedEmptyArt";
 
@@ -12,6 +14,14 @@ import { FeedEmptyArt } from "./FeedEmptyArt";
 export function BasketFeed({ basket }: { basket: Basket }) {
   const posts = useBasketPosts(basket.id);
   const holders = useHolders(basket.id);
+  const pending = useBasketPostsPending(basket.id);
+  if (pending)
+    return (
+      <SkeletonGroup className="gap-3">
+        <PostCardSkeleton />
+        <PostCardSkeleton />
+      </SkeletonGroup>
+    );
   if (posts.length) return <View className="gap-3">{posts.map((p) => <PostCard key={p.id} post={p} />)}</View>;
   return (
     <View className="items-center gap-3 py-10">

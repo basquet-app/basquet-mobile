@@ -5,6 +5,8 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Screen } from "@/components/layout/Screen";
 import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { PostCard } from "@/components/social/PostCard";
+import { PostCardSkeleton } from "@/components/social/PostCardSkeleton";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { FollowingStrip } from "@/features/feed/FollowingStrip";
 import { totalReactions } from "@/lib/reactions";
 import { useFollowingPeople } from "@/services/follows";
@@ -33,7 +35,13 @@ export default function FeedScreen() {
         {visible.map((p) => (
           <PostCard key={p.id} post={p} />
         ))}
-        {visible.length || pending ? null : person ? (
+        {pending ? (
+          <SkeletonGroup className="gap-3">
+            <PostCardSkeleton />
+            <PostCardSkeleton />
+            <PostCardSkeleton />
+          </SkeletonGroup>
+        ) : visible.length ? null : person ? (
           <EmptyState icon="send" title="No posts yet" line={`Nothing from @${person} here. Tap their photo again to see everyone.`} action={{ label: "Show everyone", onPress: () => setPerson(null) }} />
         ) : tab === "Following" ? (
           <EmptyState icon="users" title="Nobody to show yet" line="Follow people and their trades and notes show up here." action={{ label: "See everyone", onPress: () => setTab(TABS[0]) }} />
