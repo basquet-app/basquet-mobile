@@ -25,7 +25,7 @@ export function PeopleSuggest({ query, onPick }: { query: string; onPick: (perso
   const people = (q ? (found ?? []) : following).filter((p) => p.handle !== me).slice(0, SHOWN);
   if (!people.length) return null;
   return (
-    <View className="overflow-hidden rounded-md border border-glass-line bg-glass">
+    <View className="overflow-hidden rounded-md border border-glass-line bg-surface-2 shadow-lg">
       {!q ? <Text className="px-4 pt-3 pb-1 text-caption font-semibold tracking-label text-ink-3 uppercase">People you follow</Text> : null}
       {people.map((p, i) => (
         <Pressable

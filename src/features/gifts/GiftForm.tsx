@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { errorCode } from "@/api/optional";
 import { intentKeys } from "@/lib/intent-keys";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { GlassList } from "@/components/layout/GlassList";
@@ -50,6 +50,9 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const handle = email ? "" : to.trim().replace(/^@/, "");
   // Set when a suggestion was tapped, so the list steps aside until the field changes again.
   const [picked, setPicked] = useState<string | null>(null);
+  const [typingTo, setTypingTo] = useState(false);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const toY = useRef(0);
   async function send() {
     setSending(true);
     setError(null);
@@ -68,6 +71,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
 
   return (
     <Screen
+      scrollRef={scroll}
       backdrop
       className="gap-7"
       header={<AppBar left={<BackButton />} title="Send a gift" />}
@@ -95,23 +99,31 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
           ))}
         </GlassList>
       </Section>
-      <Section title="To">
-        <View className="gap-4 px-4">
-          <TextField
-            label="Basquet username or email"
-            placeholder="Search people, or type an email"
-            value={to}
-            onChangeText={(t) => (setTo(t), setPicked(null))}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            error={errorOn("to")}
-            hint="Leave it empty to get a link. Anyone who has the link can claim it."
-          />
-          {email || picked === handle ? null : <PeopleSuggest query={to} onPick={(p) => (setTo(`@${p.handle}`), setPicked(p.handle))} />}
-          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
-        </View>
-      </Section>
+      {/* Focusing To lifts it to the top, so the floating people list has room above the keyboard. */}
+      <View onLayout={(e) => (toY.current = e.nativeEvent.layout.y)}>
+        <Section title="To">
+          <View className="gap-4 px-4">
+            <TextField
+              label="Basquet username or email"
+              className="z-20"
+              placeholder="Search people, or type an email"
+              value={to}
+              onChangeText={(t) => (setTo(t), setPicked(null))}
+              onFocus={() => (setTypingTo(true), setTimeout(() => scroll.current?.scrollTo({ y: toY.current })))}
+              onBlur={() => setTypingTo(false)}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              error={errorOn("to")}
+              hint="Leave it empty to get a link. Anyone who has the link can claim it."
+              overlay={!typingTo || email || picked === handle ? null : <PeopleSuggest query={to} onPick={(p) => (setTo(`@${p.handle}`), setPicked(p.handle))} />}
+            />
+            <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={errorOn("message")} />
+          </View>
+        </Section>
+      </View>
+      {/* The floating list adds no height, so leave room to scroll it clear of the swipe bar. */}
+      {typingTo ? <View className="h-96" /> : null}
     </Screen>
   );
 }
