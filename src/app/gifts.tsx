@@ -38,7 +38,8 @@ export default function GiftsScreen() {
           </>
         ) : (
           <>
-            <Text className="text-heading font-semibold">{sent.length ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}</Text>
+            {/* Unclaimed links have nobody to count yet, so "to 0 friends" is left off. */}
+            <Text className="text-heading font-semibold">{sent.length ? (people.length ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : `${formatUsdShort(total)} gifted`) : "Gift a basket of stocks"}</Text>
             <Text className="text-control text-ink-2">
               {!sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
             </Text>
