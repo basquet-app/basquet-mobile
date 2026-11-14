@@ -15,7 +15,7 @@ export function BasketShareMenu({ basket }: { basket: Basket }) {
   const copy = () =>
     copyBasket(basket.id)
       .then((copied) => {
-        toast({ kind: "ok", title: `Copied ${basket.name}`, description: "It’s yours now, with the same weights." });
+        toast({ kind: "ok", title: `Copied ${basket.name}`, description: "It’s in Yours with the same weights." });
         router.push(`/basket/${copied.id}`);
       })
       .catch((e) => toast({ kind: "err", title: "Couldn’t copy the basket", description: errorStatus(e) === 404 ? "Copying isn’t available yet." : e.message }));

@@ -42,7 +42,7 @@ function BuildScreen() {
     try {
       const basket = await create({ name: name.trim(), description: description.trim(), weights });
       success();
-      toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find and copy it." });
+      toast({ kind: "ok", title: `${basket.name} is live`, description: "Anyone can find, buy and copy it." });
       router.replace(`/basket/${basket.id}`);
     } catch (e) {
       const description = errorStatus(e) === 404 ? "Building baskets isn’t available yet." : e instanceof Error ? e.message : undefined;
@@ -64,7 +64,7 @@ function BuildScreen() {
     >
       <View className="gap-4 px-4">
         <TextField label="Name" placeholder="Name your basket" value={name} onChangeText={setName} maxLength={40} />
-        <TextField label="Idea" placeholder="One line on what it holds (optional)" value={description} onChangeText={setDescription} maxLength={140} />
+        <TextField label="Description (optional)" placeholder="What ties these stocks together?" value={description} onChangeText={setDescription} maxLength={140} />
         <Glass className="gap-4 p-5">
           <View className="flex-row items-center justify-between">
             <Text className="text-section font-semibold">{items.length} stocks</Text>

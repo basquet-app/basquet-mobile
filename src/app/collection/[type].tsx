@@ -30,7 +30,7 @@ export default function CollectionScreen() {
         {rows.length ? null : type === "Saved" ? (
           <EmptyState icon="bookmark" title="Nothing saved yet" line="Tap the bookmark on a basket to keep it here." action={{ label: "Explore baskets", onPress: () => router.push("/baskets") }} />
         ) : tab === "Yours" ? (
-          <EmptyState icon="basket" title="You haven’t built a basket yet" line="Pick a few stocks, set the weights and it shows up here." />
+          <EmptyState icon="basket" title="You haven’t built a basket yet" line="Pick a few stocks and set the weights. It takes a minute." />
         ) : (
           <EmptyState icon="basket" title="No baskets here yet" line="New baskets show up here as they are added." />
         )}
