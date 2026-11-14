@@ -31,6 +31,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [messageError, setMessageError] = useState<string | undefined>();
   const sendGift = useSendGift();
   const [keys] = useState(intentKeys);
   const client = useQueryClient();
@@ -41,6 +42,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   async function send() {
     setSending(true);
     setError(undefined);
+    setMessageError(undefined);
     try {
       const request = { basketId: basket.id, amount, toHandle: handle || undefined, message: message.trim() };
       const gift = await sendGift(request, keys.for(JSON.stringify(request)));
@@ -49,7 +51,10 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
     } catch (e) {
       // Refreshing your account flips the sheet to the not-eligible state.
       if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
-      setError(e instanceof Error ? e.message : "Couldn’t send the gift.");
+      const text = e instanceof Error ? e.message : "Couldn’t send the gift.";
+      // A message problem belongs under the message, not under who it's for.
+      if (errorCode(e) === "message_links") setMessageError(text);
+      else setError(text);
       setSending(false);
     }
   }
@@ -84,8 +89,8 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       </Section>
       <Section title="To">
         <View className="gap-4 px-4">
-          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave it empty to get a link you can send anyone." />
-          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} />
+          <TextField placeholder="@handle" value={to} onChangeText={setTo} autoCapitalize="none" error={error} hint="Leave it empty to get a link. Anyone who has the link can claim it." />
+          <TextField placeholder="Message (optional)" value={message} onChangeText={setMessage} error={messageError} />
         </View>
       </Section>
     </Screen>
