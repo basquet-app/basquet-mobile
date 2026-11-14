@@ -24,14 +24,23 @@ export function useBaskets(): Basket[] {
 }
 
 // From the list when it's loaded (it always is after sign-in); otherwise fetched on its own.
+// Baskets missing from the boot catalog (e.g. unlisted) load one by one.
+const basketQuery = (id: string, enabled: boolean) => ({
+  queryKey: ["basket", id],
+  queryFn: async () => toBasket((await api<{ basket: BasketDto }>(`/baskets/${id}`)).basket),
+  enabled: enabled && !!id,
+});
+
 export function useBasket(id: string): Basket | undefined {
   const listed = useBaskets().find((b) => b.id === id);
-  const single = useQuery({
-    queryKey: ["basket", id],
-    queryFn: async () => toBasket((await api<{ basket: BasketDto }>(`/baskets/${id}`)).basket),
-    enabled: !listed && !!id,
-  });
+  const single = useQuery(basketQuery(id, !listed));
   return listed ?? single.data;
+}
+
+// The basket link didn't resolve (removed or mistyped), so the screen can say so instead of loading forever.
+export function useBasketMissing(id: string): boolean {
+  const listed = useBaskets().some((b) => b.id === id);
+  return useQuery(basketQuery(id, !listed)).isError && !listed;
 }
 
 export function useStocks(): Record<string, Stock> {

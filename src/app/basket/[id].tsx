@@ -1,3 +1,5 @@
+import { useGoBack } from "@/hooks/useGoBack";
+import { StatusView } from "@/components/dialogs/StatusView";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Dock } from "@/components/layout/Dock";
@@ -11,7 +13,7 @@ import { BasketShareMenu } from "@/features/baskets/BasketShareMenu";
 import { BasketSkeleton } from "@/features/baskets/BasketSkeleton";
 import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
-import { useBasket, useBasketSeries } from "@/services/catalog";
+import { useBasket, useBasketMissing, useBasketSeries } from "@/services/catalog";
 import { useHeldValue } from "@/services/portfolio";
 import { useCurrentUser } from "@/services/session";
 import { isCurated } from "@/lib/curated";
@@ -25,6 +27,9 @@ export default function BasketScreen() {
   const held = useHeldValue(id);
   const series = useBasketSeries(id);
   const me = useCurrentUser();
+  const missing = useBasketMissing(id);
+  const goBack = useGoBack();
+  if (!basket && missing) return <StatusView kind="err" icon="basket" title="We couldn’t find that basket" description="The link may be old or mistyped." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
   if (!basket) return <BasketSkeleton series={series} />;
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
 

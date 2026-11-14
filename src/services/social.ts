@@ -38,8 +38,15 @@ export function useUserPostsPending(handle: string) {
   return useQuery(userPostsQuery(handle)).isPending;
 }
 
+const profileQuery = (handle: string) => ({ queryKey: ["profile", handle], queryFn: () => api<ProfileDto>(`/users/${handle}`), enabled: !!handle });
+
 export function useProfile(handle: string) {
-  return useQuery({ queryKey: ["profile", handle], queryFn: () => api<ProfileDto>(`/users/${handle}`), enabled: !!handle }).data;
+  return useQuery(profileQuery(handle)).data;
+}
+
+// No such person (or the request failed for good), so the profile says so instead of loading forever.
+export function useProfileMissing(handle: string) {
+  return useQuery(profileQuery(handle)).isError;
 }
 
 // The latest basket buys and copies by other people, newest first, for Live on Home (each can be copied).

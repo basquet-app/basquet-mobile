@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/Button";
+import { useGoBack } from "@/hooks/useGoBack";
+import { StatusView } from "@/components/dialogs/StatusView";
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/layout/Screen";
@@ -12,7 +15,7 @@ import { ProfileTabsSkeleton } from "@/features/people/ProfileTabsSkeleton";
 import { basketsBy, useBaskets } from "@/services/catalog";
 import { useHoldings, useHoldingsPending } from "@/services/holders";
 import { useCurrentUser } from "@/services/session";
-import { useProfile, useUserPosts, useUserPostsPending } from "@/services/social";
+import { useProfile, useProfileMissing, useUserPosts, useUserPostsPending } from "@/services/social";
 
 // Someone's profile: one card for who they are, then tabs for their posts, the baskets they made and the ones they hold.
 export default function PersonScreen() {
@@ -23,6 +26,9 @@ export default function PersonScreen() {
   const held = useHoldings(handle);
   const me = useCurrentUser();
   const loading = { posts: useUserPostsPending(handle), held: useHoldingsPending(handle) };
+  const missing = useProfileMissing(handle);
+  const goBack = useGoBack();
+  if (!profile && missing) return <StatusView kind="err" icon="users" title="We couldn’t find that person" description="They may have changed their handle or deleted their account." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
   if (!profile)
     return (
       <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={handle === me.handle ? undefined : <Skeleton className="size-11 rounded-full" />} />}>
