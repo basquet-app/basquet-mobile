@@ -3,10 +3,12 @@ import { useRouter, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { GlassList } from "@/components/layout/GlassList";
 import { GlassRow } from "@/components/layout/GlassRow";
+import { GlassRowSkeleton } from "@/components/layout/GlassRowSkeleton";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { IconChip } from "@/components/ui/IconChip";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { useActivity } from "@/services/activity";
@@ -31,7 +33,15 @@ export default function ActivityScreen() {
             />
           ))}
         </GlassList>
-      ) : loading ? null : (
+      ) : loading ? (
+        <SkeletonGroup>
+          <GlassList radius="lg">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <GlassRowSkeleton key={i} />
+            ))}
+          </GlassList>
+        </SkeletonGroup>
+      ) : (
         <EmptyState size="page" icon="swap" title="No activity yet" line="Your buys, sells, gifts, deposits and withdrawals will show up here." action={{ label: "Deposit", onPress: () => router.push("/deposit") }} />
       )}
     </Screen>

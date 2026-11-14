@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { useToast } from "@/components/toasts/toast-context";
@@ -8,6 +7,7 @@ import { Text } from "@/components/ui/Text";
 import { toMoney } from "@/api/mappers";
 import { useIsGuest } from "@/features/auth/guest";
 import { ClaimHero } from "@/features/gifts/ClaimHero";
+import { ClaimSkeleton } from "@/features/gifts/ClaimSkeleton";
 import { claimState, GONE } from "@/features/gifts/claim-state";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { useGoBack } from "@/hooks/useGoBack";
@@ -35,12 +35,7 @@ export default function ClaimGiftScreen() {
   const gift = query.data;
   const items = useBaskets().find((b) => b.id === gift?.basketId)?.allocation.slice(0, 3);
 
-  if (query.isPending || (!guest && !me))
-    return (
-      <View className="flex-1 items-center justify-center bg-canvas">
-        <ActivityIndicator />
-      </View>
-    );
+  if (query.isPending || (!guest && !me)) return <ClaimSkeleton />;
 
   const state = claimState(gift, guest ? null : me ?? null);
   const what = gift ? `${formatUsd(toMoney(gift.amount))} of ${gift.basketName}` : "";

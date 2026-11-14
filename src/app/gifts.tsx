@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Delta } from "@/components/ui/Delta";
 import { Kicker } from "@/components/ui/Kicker";
 import { HolderCount } from "@/components/market/HolderCount";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { GiftHistory } from "@/features/gifts/GiftHistory";
 import { SendAgain } from "@/features/gifts/SendAgain";
@@ -30,12 +31,19 @@ export default function GiftsScreen() {
     <Screen header={<AppBar left={<BackButton />} title="Gifts" />} bottom="none">
       <View className="mx-4 gap-2 rounded-lg border border-glass-line bg-glass p-5">
         <Kicker>Your gifts</Kicker>
-        <Text className="text-heading font-semibold">
-          {sent.length || loading ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}
-        </Text>
-        <Text className="text-control text-ink-2">
-          {loading ? " " : !sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
-        </Text>
+        {loading ? (
+          <>
+            <Skeleton line="heading" className="w-4/5" />
+            <Skeleton line="control" className="w-1/2" />
+          </>
+        ) : (
+          <>
+            <Text className="text-heading font-semibold">{sent.length ? `${formatUsdShort(total)} gifted to ${people.length} ${people.length === 1 ? "friend" : "friends"}` : "Gift a basket of stocks"}</Text>
+            <Text className="text-control text-ink-2">
+              {!sent.length ? "Send a friend a basket from $5. They claim it with a link." : waiting ? `${waiting} still waiting to be claimed.` : "Every gift has been claimed."}
+            </Text>
+          </>
+        )}
         <Button icon="gift" className="mt-3 self-start" onPress={() => router.push("/gift")}>
           New gift
         </Button>

@@ -5,6 +5,8 @@ import { SearchField } from "@/components/forms/SearchField";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
+import { BasketRowSkeleton } from "@/components/market/BasketRowSkeleton";
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { SearchHitRow } from "@/features/search/SearchHitRow";
 import { useSearch } from "@/services/search";
@@ -19,6 +21,16 @@ export default function SearchScreen() {
         <SearchField value={query} onChange={setQuery} placeholder="Search baskets and stocks" autoFocus />
       </View>
       {hits.length ? <Text className="px-4 pb-1 text-small font-semibold text-ink-3">{query ? "Results" : "Trending"}</Text> : null}
+      {!hits.length && loading ? (
+        <SkeletonGroup className="gap-2">
+          <Skeleton line="small" className="mx-4 mb-1 w-16" />
+          <View>
+            {[0, 1, 2].map((i) => (
+              <BasketRowSkeleton key={i} />
+            ))}
+          </View>
+        </SkeletonGroup>
+      ) : null}
       <View>
         {hits.map((h) => (
           <SearchHitRow key={h.id} hit={h} />

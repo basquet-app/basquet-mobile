@@ -5,11 +5,13 @@ import { useToast } from "@/components/toasts/toast-context";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { useClaimGift, useDeclineGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { formatUsdShort } from "@/lib/format";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { GiftRow } from "./GiftRow";
+import { GiftRowSkeleton } from "./GiftRowSkeleton";
 import { PendingGiftMenu } from "./PendingGiftMenu";
 
 const TABS = ["received", "sent"] as const;
@@ -52,6 +54,13 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
           ))}
         </View>
       </View>
+      {loading ? (
+        <SkeletonGroup className="gap-2">
+          <GiftRowSkeleton />
+          <GiftRowSkeleton />
+          <GiftRowSkeleton />
+        </SkeletonGroup>
+      ) : null}
       {tab === "received"
         ? received.map((g) => (
             <GiftRow
