@@ -37,19 +37,19 @@ export function AccountSettings() {
   // Privy creates the wallet on first sign-in; until the backend has synced it, there's nothing to copy.
   const wallet = useWalletAddress() ?? "";
   const client = useQueryClient();
-  const [saved, setSaved] = useState({ name: me.name, handle: me.handle, email: useAccountEmail() });
+  const email = useAccountEmail();
+  const [saved, setSaved] = useState({ name: me.name, handle: me.handle });
   const [name, setName] = useState(saved.name);
   const [handle, setHandle] = useState(saved.handle);
   const [handleError, setHandleError] = useState<string | undefined>();
-  const [email, setEmail] = useState(saved.email);
   const next = { name: name.trim(), handle: handle.trim().replace(/^@/, "").toLowerCase() };
-  const dirty = next.name !== saved.name || next.handle !== saved.handle || email !== saved.email;
+  const dirty = next.name !== saved.name || next.handle !== saved.handle;
   function save() {
     if (!HANDLE.test(next.handle)) return setHandleError(HANDLE_HINT);
     setHandleError(undefined);
     updateProfile({ ...(next.name !== saved.name ? { name: next.name } : {}), ...(next.handle !== saved.handle ? { handle: next.handle } : {}) })
       .then(() => {
-        setSaved({ ...next, email });
+        setSaved(next);
         setHandle(next.handle);
         client.invalidateQueries({ queryKey: ["me"] });
         toast({ kind: "ok", title: "Profile saved" });
@@ -74,10 +74,10 @@ export function AccountSettings() {
           </View>
           <TextField label="Display name" value={name} onChangeText={setName} />
           <TextField label="Username" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={handleError} hint={HANDLE_HINT} />
-          <TextField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" hint="We send sign-in codes here." />
+          <TextField label="Email" value={email} readOnly hint="We send sign-in codes here. It’s the email you sign in with." />
           <View className="flex-row items-center justify-end gap-2">
             {dirty ? (
-              <Button variant="ghost" size="sm" onPress={() => (setName(saved.name), setHandle(saved.handle), setEmail(saved.email), setHandleError(undefined))}>
+              <Button variant="ghost" size="sm" onPress={() => (setName(saved.name), setHandle(saved.handle), setHandleError(undefined))}>
                 Cancel
               </Button>
             ) : null}

@@ -21,6 +21,7 @@ export const ICON_TONES: Partial<Record<IconName, [string, string]>> = {
   sliders: ["bg-violet-soft", "text-violet"],
   zap: ["bg-up-soft", "text-lime"],
   pie: ["bg-up-soft", "text-lime"],
+  sparkle: ["bg-up-soft", "text-lime"],
   bell: ["bg-gold-soft", "text-gold"],
   "trend-down": ["bg-down-soft", "text-down"],
   alert: ["bg-down-soft", "text-down"],

@@ -37,6 +37,7 @@ export function PaymentsSettings() {
     <SettingsSection title="Payments" hideHead>
       <SettingsRow icon="wallet" title="Basquet balance" detail={`${formatUsd(cash)} available`} end={<Tag tone="accent">Default</Tag>} />
       <SettingsRow icon="deposit" title="Deposit" detail="Send USDC on Base from any wallet or exchange" onPress={() => router.push("/deposit")} />
+      <SettingsRow icon="arrow-up" title="Withdraw" detail="Send USDC to a wallet or exchange" onPress={() => router.push("/withdraw")} />
     </SettingsSection>
   );
 }
