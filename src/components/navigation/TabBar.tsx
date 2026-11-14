@@ -6,11 +6,13 @@ import { TABS } from "@/constants/nav";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
+import { useIsGuest } from "@/features/auth/guest";
 import { useNotifications } from "@/services/notifications";
 
 // Floating Liquid Glass pill of round glass icon buttons, the active one solid lime.
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const unread = useNotifications().unreadCount;
+  const guest = useIsGuest();
   return (
     <View pointerEvents="box-none" className="absolute inset-x-0 bottom-safe-or-4 items-center">
       <View className="flex-row gap-1.5 rounded-full p-2">
@@ -18,7 +20,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           {state.routes.map((route, i) => {
             const tab = TABS[route.name];
             const active = state.index === i;
-            if (!tab) return null;
+            if (!tab || (guest && tab.signedIn)) return null;
             return (
               <Pressable
                 key={route.key}
