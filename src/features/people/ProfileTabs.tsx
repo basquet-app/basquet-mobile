@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { SegmentedControl } from "@/components/forms/SegmentedControl";
+import { Pressable } from "react-native";
+import { Text } from "@/components/ui/Text";
+import { cn } from "@/lib/cn";
+import { tap } from "@/lib/haptics";
 import { Glass } from "@/components/layout/Glass";
 import { GlassList } from "@/components/layout/GlassList";
 import { BasketRow } from "@/components/market/BasketRow";
@@ -22,19 +25,28 @@ type ProfileTabsProps = {
   loading?: { posts: boolean; held: boolean };
 };
 
-// Tab pills, then posts as feed cards, or baskets in one list, or an empty state.
+// Text tabs with counts (lime underline on the open one), then posts as feed cards, or baskets in one list, or an empty state.
 export function ProfileTabs({ posts, created, held, mine, first, loading }: ProfileTabsProps) {
   const [tab, setTab] = useState<ProfileTab>("Posts");
   const baskets = tab === "Created" ? created : held;
   const empty = <ProfileEmpty tab={tab} mine={mine} first={first} />;
   const pending = tab === "Posts" ? loading?.posts : tab === "Holding" && loading?.held;
+  const counts: Record<ProfileTab, number> = { Posts: posts.length, Created: created.length, Holding: held.length };
   return (
-    <View className="gap-3 px-4">
-      <SegmentedControl block options={TABS} value={tab} onChange={(v) => setTab(v as ProfileTab)} />
+    <View className="gap-4 px-4">
+      <View className="flex-row gap-6 border-b border-line">
+        {TABS.map((t) => (
+          <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => (tap(), setTab(t))} className={cn("-mb-px border-b-2 pb-2.5", tab === t ? "border-lime" : "border-transparent")}>
+            <Text className={cn("text-control", tab === t ? "font-semibold" : "font-medium text-ink-3")}>
+              {t} <Text className="text-control text-ink-3">{counts[t]}</Text>
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       {pending ? (
         <ProfileTabsSkeleton posts={tab === "Posts"} />
       ) : tab === "Posts" ? (
-        posts.length ? posts.map((p) => <PostCard key={p.id} post={p} />) : <Glass>{empty}</Glass>
+        posts.length ? posts.map((p) => <PostCard key={p.id} post={p} hideFollow />) : <Glass>{empty}</Glass>
       ) : baskets.length ? (
         <GlassList>
           {baskets.map((b) => (

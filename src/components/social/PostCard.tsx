@@ -19,7 +19,7 @@ import { usePostOptions } from "./usePostOptions";
 
 // Press and hold someone else's post to report it or block them.
 // A post: who (tap for their profile), what they did and when, Follow if you don't yet, their note, the basket inset, reactions.
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post, hideFollow }: { post: Post; hideFollow?: boolean }) {
   const router = useRouter();
   const handle = atHandle(post.author.handle);
   const a = POST_ACTIONS[post.action] ?? POST_ACTIONS.Copied;
@@ -28,7 +28,7 @@ export function PostCard({ post }: { post: Post }) {
   const me = useCurrentUser().handle;
   const following = useFollowing();
   const mine = post.author.handle === me;
-  const stranger = !mine && !following.includes(post.author.handle);
+  const stranger = !hideFollow && !mine && !following.includes(post.author.handle);
   const options = usePostOptions(post);
   return (
     <Glass className="gap-3.5 p-4">

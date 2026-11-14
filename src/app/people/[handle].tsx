@@ -35,7 +35,7 @@ export default function PersonScreen() {
         <SkeletonGroup className="gap-5">
           <ProfileCardSkeleton follow={handle !== me.handle} />
           <View className="gap-3 px-4">
-            <Skeleton className="h-11.5 rounded-full" />
+            <Skeleton className="h-9 w-64" />
             <ProfileTabsSkeleton posts />
           </View>
         </SkeletonGroup>
@@ -49,7 +49,7 @@ export default function PersonScreen() {
         stats={[
           { label: "followers", value: profile.followers },
           { label: "following", value: profile.following },
-          { label: "created", value: created.length },
+          { label: created.length === 1 ? "basket" : "baskets", value: created.length },
         ]}
       />
       <ProfileTabs posts={posts} created={created} held={held} mine={handle === me.handle} loading={loading} first={person.name.split(" ")[0] ?? person.name} />
