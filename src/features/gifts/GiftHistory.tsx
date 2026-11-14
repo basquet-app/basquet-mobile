@@ -7,6 +7,7 @@ import { useClaimGift, useDeclineGift } from "@/services/gifts";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
+import { formatUsdShort } from "@/lib/format";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { GiftRow } from "./GiftRow";
 import { PendingGiftMenu } from "./PendingGiftMenu";
@@ -38,6 +39,7 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
   const [picked, setTab] = useState<(typeof TABS)[number] | null>(null);
   const tab = picked ?? (received.some((g) => g.status === "ready") ? "received" : "sent");
   const [claimed, setClaimed] = useState<string[]>([]);
+  const waiting = (g: ReceivedGift) => g.status === "ready" && !claimed.includes(g.id);
   return (
     <View className="gap-2 px-4">
       <View className="flex-row items-center justify-between">
@@ -55,16 +57,17 @@ export function GiftHistory({ sent, received, loading }: { sent: SentGift[]; rec
             <GiftRow
               key={g.id}
               person={g.from}
-              headline={`${g.from.name.split(" ")[0]} sent you`}
+              headline={`${g.from.name.split(" ")[0]} sent you${waiting(g) ? ` ${formatUsdShort(g.amount)}` : ""}`}
+              hideAmount={waiting(g)}
               basketName={g.basketName}
               items={g.items}
               when={g.when}
               amount={g.amount}
               value={g.value}
               action={
-                g.status === "ready" && !claimed.includes(g.id) ? (
+                waiting(g) ? (
                   <View className="flex-row items-center gap-2">
-                  <Button size="sm" variant="tertiary" onPress={() => decline(g)}>
+                    <Button size="sm" variant="tertiary" onPress={() => decline(g)}>
                     Return
                   </Button>
                   <Button
