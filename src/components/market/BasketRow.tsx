@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import type { Basket } from "@/types/basket";
 import { Spheres } from "./Spheres";
+import { makerHandle } from "@/lib/curated";
 import type { StockIconSize } from "./StockIcon";
 
 type BasketRowProps = {
@@ -43,7 +44,7 @@ export function BasketRow({ basket, detail, trailing, spark, size = 28, onPress,
           detail
         ) : (
           <Text numberOfLines={1} className="text-small text-ink-2">
-            {detail ?? `${basket.allocation.length} stocks · @${basket.curator.handle}`}
+            {detail ?? `${basket.allocation.length} stocks${makerHandle(basket) ? ` · ${makerHandle(basket)}` : ""}`}
           </Text>
         )}
       </View>

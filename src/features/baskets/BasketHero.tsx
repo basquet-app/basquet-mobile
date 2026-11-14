@@ -6,7 +6,7 @@ import { HolderCount } from "@/components/market/HolderCount";
 import { FriendsHolding } from "@/components/social/FriendsHolding";
 import { Text } from "@/components/ui/Text";
 import { atHandle } from "@/lib/identity";
-import { isCurated } from "./filter-baskets";
+import { isCurated } from "@/lib/curated";
 import type { Basket } from "@/types/basket";
 
 // Figma basket header: every logo with its tags, name, idea, who made it, and friends who hold it.
