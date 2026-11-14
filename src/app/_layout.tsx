@@ -13,6 +13,7 @@ import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 import { queryClient } from "@/api/query-client";
 import { ToastProvider } from "@/components/toasts/ToastProvider";
+import { DialogProvider } from "@/components/dialogs/DialogProvider";
 import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/constants/env";
 import { STACK } from "@/constants/navigation";
 import { FONT } from "@/constants/theme";
@@ -93,6 +94,7 @@ function App() {
       <StatusBar style="light" />
       <ScreenTracker />
       <ToastProvider>
+      <DialogProvider>
       {signedIn && named ? <PushBridge /> : null}
       {signedIn ? <PendingGiftBridge named={named} /> : null}
       <Stack screenOptions={STACK}>
@@ -116,6 +118,7 @@ function App() {
           {blocked ? <Unavailable location={blocked} onRetry={() => geo.refetch()} /> : <Offline onRetry={boot.retry} />}
         </View>
       ) : null}
+      </DialogProvider>
       </ToastProvider>
     </SafeAreaListener>
     </GestureHandlerRootView>

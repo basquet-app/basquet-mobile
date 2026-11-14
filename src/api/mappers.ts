@@ -45,7 +45,7 @@ const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   gift_sent: "gift",
   gift_received: "gift",
   gift_claimed: "gift",
-  withdrawal: "arrow-up",
+  withdrawal: "withdraw",
 };
 
 export function toActivity(dto: ActivityDto): ActivityItem {

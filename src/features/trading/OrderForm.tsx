@@ -16,12 +16,13 @@ import { shortDay } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
 import { BalanceLine } from "./BalanceLine";
 import { OrderSplit } from "./OrderSplit";
+import { StockSellRow } from "./StockSellRow";
 import type { Order } from "./useOrder";
 
-type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; balance: number; ticker?: string };
+type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; balance: number; cash: number; ticker?: string };
 
 // Buy screen: amount, how often, what that amount buys stock by stock, what pays, and the action docked at the bottom. Sell keeps only the amount; with a ticker it sells that one stock.
-export function OrderForm({ basket, order, side, balance, ticker }: OrderFormProps) {
+export function OrderForm({ basket, order, side, balance, cash, ticker }: OrderFormProps) {
   const stocks = basket.allocation.length;
   const sell = side === "Sell";
   const short = !sell && order.value > balance;
@@ -33,7 +34,7 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
       footer={
         <Dock>
           {/* What pays sits right above the swipe, so the last thing you read before buying is the balance it comes from. */}
-          {sell ? null : <BalanceLine balance={balance} amount={order.value} />}
+          <BalanceLine balance={cash} amount={order.value} adds={sell} />
           {/* Not enough to buy: the next step is adding money, so Deposit takes the swipe's place. */}
           {short ? (
             <Button size="lg" icon="deposit" onPress={() => router.push("/deposit")}>
@@ -55,10 +56,10 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
           quick={sell ? [5, 25, 100].filter((q) => q < balance) : [5, 25, 100, 250]}
           max={sell && balance > 0 ? balance : undefined}
           balance={balance}
-          showAvailable={sell}
+          showAvailable={false}
           quietOverBalance={!sell}
-          min={basket.minAmount}
-          note={ticker ? `About ${formatUsd(balance)} of ${ticker} in ${basket.name}. No network fees. The rest of the basket stays.` : sell ? `You hold ${formatUsd(balance)}. We sell all ${stocks} stocks by weight, with no network fees.` : undefined}
+          min={sell ? 0.01 : basket.minAmount}
+          note={sell ? `You hold ${formatUsd(balance)}${ticker ? ` of ${ticker}` : ""}.${ticker ? "" : ` We sell all ${stocks} stocks by weight.`}` : undefined}
         />
         {sell ? null : (
           <>
@@ -66,7 +67,7 @@ export function OrderForm({ basket, order, side, balance, ticker }: OrderFormPro
             {order.repeats ? <Text className="text-center text-small text-ink-2">Next buy {shortDay(nextRun(CADENCE[order.frequency] ?? "weekly").toISOString())}. Pause or cancel any time.</Text> : null}
           </>
         )}
-        {ticker ? null : <OrderSplit basket={basket} amount={order.value} sell={sell} />}
+        {ticker ? <StockSellRow ticker={ticker} basketName={basket.name} amount={order.value} /> : <OrderSplit basket={basket} amount={order.value} sell={sell} />}
       </View>
     </Screen>
   );

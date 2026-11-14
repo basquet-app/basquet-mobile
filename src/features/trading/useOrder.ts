@@ -14,7 +14,11 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
   const [step, setStep] = useState<"form" | "processing" | "done" | "pending" | "failed">("form");
   const [keys] = useState(intentKeys);
   const toast = useToast();
-  const [amount, setAmount] = useState(initialAmount);
+  const [typed, setTyped] = useState<string | null>(null);
+  // Holdings load after the screen opens, so until you pick an amount a sell starts at what you hold when that's less.
+  const held = (Math.floor(balance * 100) / 100).toFixed(2);
+  const amount = typed ?? (side === "Sell" && balance > 0 && (parseFloat(initialAmount) || 0) > balance ? held : initialAmount);
+  const setAmount = (next: string) => setTyped(next);
   const [frequency, setFrequency] = useState("once");
   const [result, setResult] = useState<OrderDto | undefined>();
   const [error, setError] = useState<string | undefined>();
@@ -59,7 +63,8 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
     value,
     result,
     error,
-    invalid: value < minAmount || value > balance,
+    // The basket's minimum applies to buys; any sell up to what you hold is fine.
+    invalid: value <= 0 || value > balance + 0.005 || (side === "Buy" && value < minAmount),
     repeats: frequency === "once" ? undefined : frequency,
     submit,
     retry: () => setStep("form"),

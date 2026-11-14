@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Alert } from "react-native";
 import { api } from "@/api/client";
+import { DialogContext } from "@/components/dialogs/dialog-context";
 import { PostCard } from "@/components/social/PostCard";
 import { blockedQuery, useReportPost, useSetBlocked } from "@/services/moderation";
 import type { Post } from "@/types/social";
@@ -37,13 +37,18 @@ describe("report and block", () => {
   });
 
   it("opens report and block when you press and hold someone else's post, and nothing on your own", async () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-    await renderWithData(<PostCard post={post("leowatches")} />);
+    const dialog = jest.fn();
+    const withDialog = (handle: string) => (
+      <DialogContext.Provider value={dialog}>
+        <PostCard post={post(handle)} />
+      </DialogContext.Provider>
+    );
+    await renderWithData(withDialog("leowatches"));
     fireEvent(await screen.findByText("Leo Park"), "longPress");
-    expect(alert).toHaveBeenCalledWith("Post options", undefined, expect.arrayContaining([expect.objectContaining({ text: "Report post" }), expect.objectContaining({ text: "Block @leowatches" })]));
-    alert.mockClear();
-    await renderWithData(<PostCard post={post("nia")} />);
+    expect(dialog).toHaveBeenCalledWith(expect.objectContaining({ title: "Post options", buttons: expect.arrayContaining([expect.objectContaining({ text: "Report post" }), expect.objectContaining({ text: "Block @leowatches" })]) }));
+    dialog.mockClear();
+    await renderWithData(withDialog("nia"));
     expect(screen.queryByRole("button", { name: "Post options" })).toBeNull();
-    expect(alert).not.toHaveBeenCalled();
+    expect(dialog).not.toHaveBeenCalled();
   });
 });

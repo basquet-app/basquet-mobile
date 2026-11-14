@@ -4,9 +4,9 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { formatUsd } from "@/lib/format";
 
-// What pays, in one line above the action: the balance, and what's left after this buy (red when it isn't enough).
-export function BalanceLine({ balance, amount }: { balance: number; amount: number }) {
-  const short = amount > balance;
+// The cash balance in one line above the action, and what it becomes: less after a buy (red when it isn't enough), more after a sell.
+export function BalanceLine({ balance, amount, adds }: { balance: number; amount: number; adds?: boolean }) {
+  const short = !adds && amount > balance;
   return (
     <View className="flex-row items-center gap-3 px-1">
       <View className="size-9 items-center justify-center rounded-full border border-glass-line bg-glass-2">
@@ -19,7 +19,7 @@ export function BalanceLine({ balance, amount }: { balance: number; amount: numb
       {short ? null : (
         <View className="items-end">
           <Text className="text-small text-ink-3">After this</Text>
-          <Text className="text-control font-medium text-ink-2 tabular-nums">{formatUsd(balance - amount)}</Text>
+          <Text className="text-control font-medium text-ink-2 tabular-nums">{formatUsd(adds ? balance + amount : balance - amount)}</Text>
         </View>
       )}
     </View>

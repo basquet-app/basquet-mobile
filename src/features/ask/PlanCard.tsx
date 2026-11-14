@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
+import { useDialog } from "@/components/dialogs/dialog-context";
 import { DetailRows } from "@/components/dialogs/DetailRows";
 import { Spheres } from "@/components/market/Spheres";
 import { useToast } from "@/components/toasts/toast-context";
@@ -16,9 +17,10 @@ import type { AskPlan } from "@/types/ask";
 
 const CADENCE = { weekly: "every week", monthly: "every month" };
 
-// A recurring buy Ask drafted because you asked; confirm it with a native alert and it's set up for real.
+// A recurring buy Ask drafted because you asked; confirm it in the app's dialog and it's set up for real.
 export function PlanCard({ plan }: { plan: AskPlan }) {
   const toast = useToast();
+  const dialog = useDialog();
   const [started, setStarted] = useState(false);
   const basket = useBasket(plan.basketId);
   const startRecurring = useStartRecurring();
@@ -35,10 +37,14 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
       .catch((e: Error) => toast({ kind: "err", title: "Couldn’t start the recurring buy", description: e.message }));
   const review = () =>
     allowed() &&
-    Alert.alert(`Start ${title}?`, `Into ${basket.name}. Paid from your balance, with no network fees. Pause or cancel any time in Portfolio.`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Start recurring buy", onPress: start },
-    ]);
+    dialog({
+      title: `Start ${title}?`,
+      message: `Into ${basket.name}. Paid from your balance, with no network fees. Pause or cancel any time in Portfolio.`,
+      buttons: [
+        { text: "Start recurring buy", onPress: start },
+        { text: "Cancel", style: "cancel" },
+      ],
+    });
 
   return (
     <View className="gap-4 rounded-md bg-surface-2 p-4">

@@ -1,15 +1,19 @@
-import { Alert } from "react-native";
+import { useDialog } from "@/components/dialogs/dialog-context";
 import { useToast } from "@/components/toasts/toast-context";
 import { atHandle } from "@/lib/identity";
 import { useSetBlocked } from "@/services/moderation";
 import type { Person } from "@/types/person";
 
-// Asks once with a native alert, then blocks and says so; onBlocked lets a profile close itself.
+// Asks once in the app's dialog, then blocks and says so; onBlocked lets a profile close itself.
 export function useConfirmBlock() {
   const toast = useToast();
+  const dialog = useDialog();
   const setBlocked = useSetBlocked();
   return (person: Person, onBlocked?: () => void) =>
-    Alert.alert(`Block ${atHandle(person.handle)}?`, "You won’t see each other’s posts, and you’ll stop following each other.", [
+    dialog({
+      title: `Block ${atHandle(person.handle)}?`,
+      message: "You won’t see each other’s posts, and you’ll stop following each other.",
+      buttons: [
       { text: "Cancel", style: "cancel" },
       {
         text: "Block",
@@ -22,5 +26,6 @@ export function useConfirmBlock() {
             })
             .catch((e: Error) => toast({ kind: "err", title: "Couldn’t block", description: e.message })),
       },
-    ]);
+      ],
+    });
 }

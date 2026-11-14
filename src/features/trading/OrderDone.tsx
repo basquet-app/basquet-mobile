@@ -9,6 +9,7 @@ import { ShareCard } from "@/components/market/ShareCard";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Pop, Rise } from "@/components/motion/Reveal";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { basketUrl, xIntentUrl } from "@/lib/share";
@@ -37,29 +38,40 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
   return (
     <Screen
       backdrop
-      header={<AppBar right={<Button variant="tertiary" icon="x" label="Close" onPress={close} className="size-11" />} />}
+      header={<AppBar />}
       footer={
         <Dock>
-          <Button size="lg" leading={<BrandIcon name="x" size={16} className="text-on-lime" />} onPress={shareToX}>
-            Share to X
-          </Button>
-          <Button size="lg" variant="ghost" onPress={close}>
-            Done
-          </Button>
+          {/* Side by side so the dock stays one row tall; Done closes, so there's no × up top. */}
+          <View className="flex-row gap-2.5">
+            <Button size="lg" variant="tertiary" onPress={close} className="flex-1">
+              Done
+            </Button>
+            <Button size="lg" leading={<BrandIcon name="x" size={16} className="text-on-lime" />} onPress={shareToX} className="flex-1">
+              Share to X
+            </Button>
+          </View>
         </Dock>
       }
     >
       <View className="items-center gap-3 px-6 pt-3">
-        <View className="size-18 items-center justify-center rounded-full bg-lime">
-          <Icon name="check" size={32} strokeWidth={2} className="text-on-lime" />
-        </View>
+        <Pop>
+          <View className="size-18 items-center justify-center rounded-full bg-lime">
+            <Icon name="check" size={32} strokeWidth={2} className="text-on-lime" />
+          </View>
+        </Pop>
+        <Rise step={1}>
         <Text className="text-center text-heading font-semibold">{sold ? `Sold ${formatUsd(amount)} of ${ticker ?? basket.name}` : `You own ${basket.name}`}</Text>
         <Text className="text-center text-lead text-ink-2">
           {sold ? "The cash is back in your balance." : `Your ${formatUsd(amount)} is spread across ${basket.allocation.length} stocks.${repeats ? ` Your next ${formatUsd(amount)} goes in ${repeats}.` : ""}`}
         </Text>
+        </Rise>
       </View>
       <View className="gap-5 px-4">
-        {sold ? null : <ShareCard basket={basket} />}
+        {sold ? null : (
+          <Rise step={2}>
+            <ShareCard basket={basket} />
+          </Rise>
+        )}
         <TextField
           label="Add a note"
           placeholder={sold ? "Why did you sell?" : "Why did you buy?"}

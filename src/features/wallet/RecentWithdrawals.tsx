@@ -22,7 +22,7 @@ export function RecentWithdrawals({ onPick }: { onPick: (address: string) => voi
         {items.map((w) => (
           <GlassRow
             key={w.id}
-            icon={<IconChip icon="arrow-up" />}
+            icon={<IconChip icon="withdraw" />}
             title={`To ${shortAddress(w.to)}`}
             detail={`${STATUS[w.status]} · ${timeAgo(w.createdAt)}`}
             onPress={() => onPick(w.to)}

@@ -26,6 +26,7 @@ jest.mock("react-native-reanimated", () => {
     FadeIn: enter,
     FadeOut: enter,
     ZoomIn: enter,
+    FadeInDown: enter,
     LinearTransition: enter,
     interpolate: (v: number) => v,
   };

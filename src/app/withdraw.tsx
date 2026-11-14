@@ -27,7 +27,7 @@ function WithdrawScreen() {
     return (
       <StatusView
         kind={w.step === "sent" ? "ok" : "info"}
-        icon={w.step === "sent" ? "check" : "arrow-up"}
+        icon={w.step === "sent" ? "check" : "withdraw"}
         title={w.step === "sent" ? `${amount} sent` : `${amount} on its way`}
         description={w.step === "sent" ? "Your USDC has left your Basquet wallet." : "It’s taking longer than usual. We’ll notify you when it’s sent."}
         details={[
