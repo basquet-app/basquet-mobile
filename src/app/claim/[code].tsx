@@ -7,6 +7,7 @@ import { Text } from "@/components/ui/Text";
 import { toMoney } from "@/api/mappers";
 import { useIsGuest } from "@/features/auth/guest";
 import { ClaimHero } from "@/features/gifts/ClaimHero";
+import { ClaimReady } from "@/features/gifts/ClaimReady";
 import { ClaimSkeleton } from "@/features/gifts/ClaimSkeleton";
 import { claimState, GONE } from "@/features/gifts/claim-state";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
@@ -32,7 +33,8 @@ export default function ClaimGiftScreen() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const gift = query.data;
-  const items = useBaskets().find((b) => b.id === gift?.basketId)?.allocation.slice(0, 3);
+  const basket = useBaskets().find((b) => b.id === gift?.basketId);
+  const items = basket?.allocation.slice(0, 3);
 
   if (query.isPending || (!guest && !me)) return <ClaimSkeleton />;
 
@@ -56,8 +58,24 @@ export default function ClaimGiftScreen() {
   if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={close} />;
   if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={close} />;
 
-  const description =
-    state === "yours" ? "This is your gift. It’s waiting for someone to claim it." : state === "someone-else" ? `This gift is for ${atHandle(gift!.to!.handle)}.` : `A basket of stocks, bought for you when you claim it.`;
+  // Waiting for you (or for you to sign in): the full gift page with Claim docked.
+  if (gift && (state === "ready" || state === "guest"))
+    return (
+      <ClaimReady
+        from={gift.from}
+        amount={toMoney(gift.amount)}
+        basketName={gift.basketName}
+        basket={basket}
+        message={gift.message}
+        guest={state === "guest"}
+        busy={busy}
+        onClaim={claim}
+        onSignIn={() => (rememberGift(code), router.push("/sign-in"))}
+        onLater={goBack}
+      />
+    );
+
+  const description = state === "yours" ? "This is your gift. It’s waiting for someone to claim it." : `This gift is for ${atHandle(gift!.to!.handle)}.`;
   return (
     <StatusView
       kind="ok"
@@ -65,21 +83,7 @@ export default function ClaimGiftScreen() {
       visual={<ClaimHero items={items} />}
       title={state === "yours" ? what : `${from} sent you ${what}`}
       description={description}
-      actions={
-        state === "guest" ? (
-          <>
-            <Button size="lg" onPress={() => (rememberGift(code), router.push("/sign-in"))}>Sign in to claim</Button>
-            {close}
-          </>
-        ) : state === "ready" ? (
-          <>
-            <Button size="lg" icon="gift" loading={busy} disabled={busy} onPress={claim}>Claim gift</Button>
-            <Button variant="ghost" onPress={goBack}>Not now</Button>
-          </>
-        ) : (
-          close
-        )
-      }
+      actions={close}
     >
       {gift?.message ? <Text className="max-w-85 text-center text-control italic text-ink-2">“{gift.message}”</Text> : null}
     </StatusView>
