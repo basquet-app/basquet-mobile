@@ -1,22 +1,19 @@
-import * as Linking from "expo-linking";
 import { View } from "react-native";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
 import { ShareCard } from "@/components/market/ShareCard";
 import { Pop, Rise } from "@/components/motion/Reveal";
-import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { useCardShare } from "@/features/share/useCardShare";
-import { basketUrl, xIntentUrl } from "@/lib/share";
+import { basketUrl } from "@/lib/share";
 import type { Basket } from "@/types/basket";
 
-// After New basket: it's live, here's the card people will see, share it (as a picture, or to X) or open it.
+// After New basket: it's live, here's the card people will see, share it (the card as a picture, through the share sheet) or open it.
 export function BasketCreated({ basket, onOpen }: { basket: Basket; onOpen: () => void }) {
   const line = `I made ${basket.name} on Basquet: ${basket.allocation.length} stocks in one basket.`;
   const { cardRef, shareCard } = useCardShare();
-  const share = () => Linking.openURL(xIntentUrl(line, basketUrl(basket.id)));
   return (
     <Screen
       backdrop
@@ -27,9 +24,8 @@ export function BasketCreated({ basket, onOpen }: { basket: Basket; onOpen: () =
             <Button size="lg" variant="tertiary" onPress={onOpen} className="flex-1">
               Open basket
             </Button>
-            <Button size="lg" variant="tertiary" icon="share" label="Share card" onPress={() => shareCard(line, basketUrl(basket.id))} />
-            <Button size="lg" leading={<BrandIcon name="x" size={16} className="text-on-lime" />} onPress={share} className="flex-1">
-              Share to X
+            <Button size="lg" icon="share" onPress={() => shareCard(line, basketUrl(basket.id))} className="flex-1">
+              Share
             </Button>
           </View>
         </Dock>
