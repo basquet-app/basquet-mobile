@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { api, newIdempotencyKey } from "@/api/client";
+import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
 import { intentKeys } from "@/lib/intent-keys";
 import { track } from "@/lib/observability/analytics";
@@ -64,10 +65,12 @@ export function useSetRecurringPaused() {
 export function useRebalanceAll() {
   const place = usePlaceOrder();
   const [keys] = useState(intentKeys);
+  // Resolves to how many baskets actually traded; one already on target is skipped, not a failure.
   return async (basketIds: string[]) => {
     const results = await Promise.allSettled(basketIds.map((basketId) => place({ kind: "rebalance", basketId }, keys.for(`rebalance:${basketId}`))));
-    const failed = results.find((r) => r.status === "rejected");
-    if (failed) throw failed.reason;
+    const failed = results.find((r) => r.status === "rejected" && errorCode(r.reason) !== "on_target");
+    if (failed?.status === "rejected") throw failed.reason;
     keys.settled();
+    return results.filter((r) => r.status === "fulfilled").length;
   };
 }

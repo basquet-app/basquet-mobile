@@ -15,6 +15,7 @@ import { WeightBarsSkeleton } from "@/features/rebalance/WeightBarsSkeleton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useGoBack } from "@/hooks/useGoBack";
 import { newIdempotencyKey } from "@/api/client";
+import { errorCode } from "@/api/optional";
 import { pairsAgainst } from "@/lib/drift";
 import { useBasket } from "@/services/catalog";
 import { usePlaceOrder } from "@/services/orders";
@@ -44,6 +45,8 @@ function RebalanceScreen() {
       if (order.status === "failed") return (setReason(order.failureReason ?? undefined), setState("failed"));
       setState("done");
     } catch (e) {
+      // Nothing to trade is good news, not an error.
+      if (errorCode(e) === "on_target") return setState("done");
       setReason(e instanceof Error ? e.message : undefined);
       setState("failed");
     }
@@ -65,7 +68,7 @@ function RebalanceLayout({ title, dock, bars }: { title: string; dock: ReactNode
   return (
     <Screen header={<AppBar left={<BackButton />} title={title} />} footer={<Dock>{dock}</Dock>}>
       <View className="gap-5 px-4">
-        <Text className="text-ink-2">Sells and buys back inside this basket to match the target. No network fees. Prices can move a little while it runs.</Text>
+        <Text className="text-ink-2">Sells only what is above target and buys what is below, so just the difference trades. No network fees. Prices can move a little while it runs.</Text>
         {bars}
       </View>
     </Screen>
