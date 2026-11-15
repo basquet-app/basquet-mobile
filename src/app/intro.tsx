@@ -2,11 +2,10 @@ import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Backdrop } from "@/components/brand/Backdrop";
-import { Rise, RiseUp } from "@/components/motion/Reveal";
+import { RiseUp } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useIsGuest } from "@/features/auth/guest";
-import { LegalNote } from "@/features/auth/LegalNote";
 import { IntroBowl } from "@/features/intro/IntroBowl";
 import { IntroDots } from "@/features/intro/IntroDots";
 import { IntroPoints } from "@/features/intro/IntroPoints";
@@ -49,24 +48,19 @@ export default function IntroScreen() {
       </View>
       <View className="gap-4 px-6 pb-safe-offset-4">
         <IntroDots step={step} count={STEPS} />
-        {last ? (
-          <Rise key="end" className="gap-4">
-            <Button size="lg" onPress={signIn}>
-              Sign in with email
-            </Button>
+        <Button size="lg" onPress={last ? signIn : () => setStep(step + 1)}>
+          {last ? "Sign in with email" : "Next"}
+        </Button>
+        {/* Same height on every step, so the dots and the main button never move. */}
+        <View className="h-14 justify-center">
+          {last ? (
             <Button size="lg" variant="ghost" onPress={skip}>
               Skip for now
             </Button>
-            <LegalNote />
-          </Rise>
-        ) : (
-          <>
-            <Button size="lg" onPress={() => setStep(step + 1)}>
-              Next
-            </Button>
+          ) : (
             <Text className="text-center text-small text-ink-3">Stocks can go down as well as up.</Text>
-          </>
-        )}
+          )}
+        </View>
       </View>
     </View>
   );
