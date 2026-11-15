@@ -25,6 +25,7 @@ import { Unavailable } from "@/features/geo/Unavailable";
 import { PushBridge } from "@/features/push/PushBridge";
 import { PendingGiftBridge } from "@/features/gifts/PendingGiftBridge";
 import { useLocation } from "@/services/geo";
+import { OnboardingGate } from "@/features/auth/OnboardingGate";
 import { ScreenTracker } from "@/lib/observability/ScreenTracker";
 import { initSentry, Sentry } from "@/lib/observability/sentry";
 
@@ -93,6 +94,7 @@ function App() {
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <StatusBar style="light" />
       <ScreenTracker />
+      <OnboardingGate needsName={ready && signedIn && !named} />
       <ToastProvider>
       <DialogProvider>
       {signedIn && named ? <PushBridge /> : null}

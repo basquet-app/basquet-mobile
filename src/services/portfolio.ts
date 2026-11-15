@@ -4,6 +4,7 @@ import { toMoney, toRecurring } from "@/api/mappers";
 import type { HistoryDto, PortfolioDto, RecurringDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
 import type { Portfolio, PortfolioPosition } from "@/types/portfolio";
+import { useIsGuest } from "@/features/auth/guest";
 import type { AllocationItem, Stock } from "@/types/stock";
 import { basketStocks, useBaskets, useStocks } from "./catalog";
 
@@ -15,8 +16,10 @@ export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<Port
 export const recurringQuery = { queryKey: ["recurring"], queryFn: async () => (await api<{ recurring: RecurringDto[] }>("/recurring")).recurring.map(toRecurring) };
 
 export function usePortfolio(): Portfolio {
-  const { data: dto, isError, refetch } = useQuery(portfolioQuery);
-  const recurring = useQuery(recurringQuery).data ?? [];
+  // Signed out there's no portfolio to ask for, so Home shows zeros instead of a "couldn't load" error.
+  const enabled = !useIsGuest();
+  const { data: dto, isError, refetch } = useQuery({ ...portfolioQuery, enabled });
+  const recurring = useQuery({ ...recurringQuery, enabled }).data ?? [];
   return {
     value: toMoney(dto?.total),
     invested: toMoney(dto?.invested),

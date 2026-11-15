@@ -4,6 +4,7 @@ import { api, setTokenGetter } from "@/api/client";
 import { queryClient } from "@/api/query-client";
 import { setObservedUser } from "@/lib/observability/identity";
 import { Sentry } from "@/lib/observability/sentry";
+import { useForegroundRefresh } from "./useForegroundRefresh";
 
 // Connects Privy to the API client: requests carry a fresh token, the wallet is synced once per sign-in, and signing out clears cached data.
 export function AuthBridge() {
@@ -14,6 +15,7 @@ export function AuthBridge() {
   useEffect(() => {
     setTokenGetter(getAccessToken);
   }, [getAccessToken]);
+  useForegroundRefresh(userId);
   useEffect(() => {
     setObservedUser(userId);
     if (!userId) {
