@@ -84,9 +84,9 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
           </Rise>
         )}
         <TextField
-          label="Add a note"
+          label="Add a note (optional)"
           placeholder={sold ? "Why did you sell?" : "Why did you buy?"}
-          hint="Optional. Shows on Feed and the basket page."
+          hint="Shows on Feed and the basket page."
           value={note}
           onChangeText={setNote}
           maxLength={280}

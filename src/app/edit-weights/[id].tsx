@@ -14,19 +14,25 @@ import { nudgeWeight, toWeights } from "@/features/builder/draft";
 import { WeightStep } from "@/features/builder/WeightStep";
 import { useGoBack } from "@/hooks/useGoBack";
 import { useBasket } from "@/services/catalog";
+import type { Basket } from "@/types/basket";
 import { useUpdateWeights } from "@/services/rebalance";
 
 // The maker changes their basket's weights. Holders get a note and choose whether to rebalance; nobody's money moves.
+// Waits for the basket, so the editor always starts from its real weights (opened from a link, it isn't loaded yet).
 function EditWeightsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const basket = useBasket(id);
+  return basket ? <WeightsEditor key={basket.id} basket={basket} /> : null;
+}
+
+function WeightsEditor({ basket }: { basket: Basket }) {
+  const id = basket.id;
   const save = useUpdateWeights();
   const toast = useToast();
   const goBack = useGoBack();
-  const [items, setItems] = useState(basket?.allocation ?? []);
+  const [items, setItems] = useState(basket.allocation);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!basket) return null;
   const changed = toWeights(items).some((w) => w.weight !== Math.round(basket.allocation.find((a) => a.label === w.ticker)?.weight ?? 0));
 
   async function submit() {

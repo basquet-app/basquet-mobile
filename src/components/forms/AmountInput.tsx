@@ -31,9 +31,9 @@ export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, mi
       <Text className="text-small font-medium text-ink-2">Amount</Text>
       <View className="flex-row items-baseline justify-center">
         <Text className="text-amount font-semibold text-ink-2">$</Text>
-        {/* iOS doesn't resize a TextInput when its value is set from code (a $250 chip showed "$25"), so a hidden copy of the text sets the width. */}
+        {/* iOS doesn't resize a TextInput when its value is set from code (a $250 chip showed "$25"), so a hidden copy of the text sets the width: exactly the digits, which keeps "$5" centred over the chips. */}
         <View>
-          <Text aria-hidden className="min-w-10 font-sans text-amount font-semibold opacity-0">{value || "0"}</Text>
+          <Text aria-hidden className="font-sans text-amount font-semibold opacity-0">{value || "0"}</Text>
           <TextInput
             value={value}
             onChangeText={(t) => onChange(sanitizeAmount(t))}

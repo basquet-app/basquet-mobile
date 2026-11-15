@@ -14,6 +14,7 @@ export function removeFromDraft(items: AllocationItem[], ticker: string) {
 
 // Whole percents that always add up to 100: round down, then hand the leftover points to the biggest remainders.
 export function toWeights(items: AllocationItem[]): { ticker: string; weight: number }[] {
+  if (!items.length) return [];
   const total = items.reduce((sum, i) => sum + i.weight, 0) || 1;
   const exact = items.map((i) => (i.weight / total) * 100);
   const weights = exact.map(Math.floor);
