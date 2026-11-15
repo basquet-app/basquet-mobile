@@ -7,18 +7,11 @@ import { findSettingsSection, type SettingsSectionKey } from "@/constants/settin
 import { AccountSettings } from "@/features/settings/AccountSettings";
 import { NotificationSettings } from "@/features/settings/NotificationSettings";
 import { HelpSettings, PaymentsSettings, PreferencesSettings, SecuritySettings } from "@/features/settings/OtherSettings";
-import { ToggleList, type ToggleItem } from "@/features/settings/ToggleList";
-
-const PRIVACY: ToggleItem[] = [
-  { key: "profile", icon: "users", title: "Public profile", detail: "People can find you by your X handle", on: true },
-  { key: "copies", icon: "copy", title: "Let others copy my baskets", detail: "Anyone can start their own basket from yours", on: true },
-];
 
 const SECTIONS: Record<SettingsSectionKey, () => ReactNode> = {
   account: () => <AccountSettings />,
   notifications: () => <NotificationSettings />,
   preferences: () => <PreferencesSettings />,
-  privacy: () => <ToggleList title="Privacy" description="Control what other people can see." items={PRIVACY} />,
   payments: () => <PaymentsSettings />,
   security: () => <SecuritySettings />,
   help: () => <HelpSettings />,
