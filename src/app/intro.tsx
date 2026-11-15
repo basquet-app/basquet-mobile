@@ -41,25 +41,27 @@ export default function IntroScreen() {
               <Text className="text-page font-semibold">Many stocks.{"\n"}One tap.</Text>
             </RiseUp>
             <RiseUp step={7}>
-              <Text className="text-lead text-ink-2">Buy baskets of tokenized stocks on Base, from $5.</Text>
+              <Text className="text-lead text-ink-2">Pick a basket, put in as little as $5, and own a piece of every stock inside.</Text>
             </RiseUp>
           </View>
         )}
       </View>
       <View className="gap-4 px-6 pb-safe-offset-4">
         <IntroDots step={step} count={STEPS} />
-        <Button size="lg" onPress={last ? signIn : () => setStep(step + 1)}>
-          {last ? "Sign in with email" : "Next"}
-        </Button>
-        {/* Same height on every step, so the dots and the main button never move. */}
-        <View className="h-14 justify-center">
-          {last ? (
-            <Button size="lg" variant="ghost" onPress={skip}>
-              Skip for now
-            </Button>
-          ) : (
-            <Text className="text-center text-small text-ink-3">Stocks can go down as well as up.</Text>
-          )}
+        {/* The row under the button has the same height on every step, so the dots and the main button never move. */}
+        <View className="gap-1">
+          <Button size="lg" onPress={last ? signIn : () => setStep(step + 1)}>
+            {last ? "Sign in with email" : "Next"}
+          </Button>
+          <View className="h-12 justify-center">
+            {last ? (
+              <Button variant="ghost" onPress={skip}>
+                Skip for now
+              </Button>
+            ) : (
+              <Text className="text-center text-small text-ink-3">Stocks can go down as well as up.</Text>
+            )}
+          </View>
         </View>
       </View>
     </View>
