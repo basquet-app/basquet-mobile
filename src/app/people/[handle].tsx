@@ -31,7 +31,7 @@ export default function PersonScreen() {
   if (!profile && missing) return <StatusView kind="err" icon="users" title="We couldn’t find that person" description="They may have changed their handle or deleted their account." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
   if (!profile)
     return (
-      <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={handle === me.handle ? undefined : <Skeleton className="size-11 rounded-full" />} />}>
+      <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={<Skeleton className="size-11 rounded-full" />} />}>
         <SkeletonGroup className="gap-5">
           <ProfileCardSkeleton follow={handle !== me.handle} />
           <View className="gap-3 px-4">
@@ -43,7 +43,7 @@ export default function PersonScreen() {
     );
   const { person } = profile;
   return (
-    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={handle === me.handle ? undefined : <ProfileMenu person={person} />} />}>
+    <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={<ProfileMenu person={person} mine={handle === me.handle} />} />}>
       <ProfileCard
         person={person}
         stats={[

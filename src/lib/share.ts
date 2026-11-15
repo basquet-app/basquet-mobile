@@ -16,3 +16,5 @@ export const postUrl = (postId: string) => `${SITE}/p/${postId}`;
 export function xIntentUrl(text: string, url: string) {
   return `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 }
+
+export const profileUrl = (handle: string) => `${SITE}/people/${handle}`;
