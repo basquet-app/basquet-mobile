@@ -5,8 +5,8 @@ export type NotificationKind = "gifts" | "recurring" | "social" | "drift";
 export type NotificationPref = { key: NotificationKind; icon: IconName; title: string; detail: string };
 
 export const NOTIFICATION_PREFS: NotificationPref[] = [
-  { key: "drift", icon: "swap", title: "Rebalance alerts", detail: "When a basket you own is 5% or more off its target" },
-  { key: "gifts", icon: "gift", title: "Gifts", detail: "When a gift is claimed or comes back to you" },
+  { key: "drift", icon: "swap", title: "Off target", detail: "A basket you own drifts 5% or more from its weights" },
+  { key: "gifts", icon: "gift", title: "Gifts", detail: "You get a gift, or one you sent is claimed or returned" },
   { key: "recurring", icon: "repeat", title: "Recurring buys", detail: "Each time a scheduled buy goes through" },
-  { key: "social", icon: "users", title: "Copies and followers", detail: "When someone copies your basket or follows you" },
+  { key: "social", icon: "users", title: "Followers and reactions", detail: "Someone follows you or reacts to your post" },
 ];

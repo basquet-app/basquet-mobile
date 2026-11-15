@@ -10,7 +10,7 @@ import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 import { usePushPermission } from "./usePushPermission";
 
-const DETAIL = { granted: "On for this phone", denied: "Turned off in your phone’s Settings", undetermined: "Orders, gifts and big moves" };
+const DETAIL = { granted: "On for this phone", denied: "Off. Turn it on in your phone’s Settings.", undetermined: "Hear about your orders, gifts and big moves" };
 
 // Push for this phone (ask, or send you to Settings if you said no), then each kind of notice, all saved to your account.
 export function NotificationSettings() {
@@ -42,9 +42,9 @@ export function NotificationSettings() {
       />
       <SettingsRow
         icon="trend-up"
-        title="Price-move alerts"
-        detail="When a basket you own moves 3% in a day"
-        end={<Switch label="Price-move alerts" checked={alerts} onChange={(on) => setAlerts(on).catch(failed)} />}
+        title="Price moves"
+        detail="A basket you own moves 3% or more in a day"
+        end={<Switch label="Price moves" checked={alerts} onChange={(on) => setAlerts(on).catch(failed)} />}
       />
       {/* Saved to your account: a kind that is off still shows in Notifications, it just doesn’t reach your phone. */}
       {NOTIFICATION_PREFS.map((p) => (
