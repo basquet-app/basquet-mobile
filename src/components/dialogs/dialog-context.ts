@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 export type DialogButton = { text: string; style?: "default" | "cancel" | "destructive"; onPress?: () => void };
-export type DialogInput = { title: string; message?: string; buttons: DialogButton[] };
+export type DialogInput = { title: string; message?: string; buttons: DialogButton[]; /** Opens with the drawn lime check, for a finished action. */ success?: boolean };
 
 export const DialogContext = createContext<(dialog: DialogInput) => void>(() => {});
 

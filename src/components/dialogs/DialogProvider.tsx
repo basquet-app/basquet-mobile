@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
+import { CheckDraw } from "@/components/motion/CheckDraw";
 import { Button } from "@/components/ui/Button";
 import { StyledBlur } from "@/components/ui/StyledBlur";
 import { Text } from "@/components/ui/Text";
@@ -27,6 +28,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
           <View className="absolute inset-0 bg-canvas opacity-60" />
           {dialog ? (
             <Pressable onPress={() => undefined} accessibilityRole="alert" className="w-full max-w-100 items-center gap-3.5 overflow-hidden rounded-lg border border-glass-line bg-glass-strong px-7 pt-9 pb-6">
+              {dialog.success ? <CheckDraw /> : null}
               <Text className="text-center text-status font-semibold">{dialog.title}</Text>
               {dialog.message ? <Text className="text-center text-body text-ink-2">{dialog.message}</Text> : null}
               <View className="mt-2 w-full gap-2.5">

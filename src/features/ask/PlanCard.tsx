@@ -5,7 +5,6 @@ import { DetailRows } from "@/components/dialogs/DetailRows";
 import { Spheres } from "@/components/market/Spheres";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
-import { GasFree } from "@/components/ui/GasFree";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
@@ -62,7 +61,7 @@ export function PlanCard({ plan }: { plan: AskPlan }) {
         </View>
       ) : (
         <>
-          <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "How often", value: CADENCE[plan.cadence] }, { label: "Pays from", value: "Basquet balance" }, { label: "Network fee", value: <GasFree /> }]} />
+          <DetailRows rows={[{ label: "Basket", value: basket.name }, { label: "How often", value: CADENCE[plan.cadence] }, { label: "Pays from", value: "Basquet balance" }]} />
           <Button size="sm" onPress={review} className="self-start">
             Review recurring buy
           </Button>

@@ -4,7 +4,6 @@ import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
 import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
-import { GasFree } from "@/components/ui/GasFree";
 import { Icon } from "@/components/ui/Icon";
 import { Money } from "@/components/ui/Money";
 import { SwipeButton } from "@/components/ui/SwipeButton";
@@ -35,7 +34,6 @@ export function WithdrawReview({ amount, address, balanceAfter, sending, onBack,
         <DetailRows
           rows={[
             { label: "Network", value: "Base" },
-            { label: "Fee", value: <GasFree /> },
             { label: "Balance after", value: formatUsd(balanceAfter) },
           ]}
         />
