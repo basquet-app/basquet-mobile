@@ -7,7 +7,7 @@ import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
 import { rangeLabels } from "@/lib/range-dates";
 
-// What your baskets are worth over time (cash left out, so deposits don't look like gains), tagged Invested so it isn't read as the total above.
+// What your baskets are worth over time (cash left out, so deposits don't look like gains). The tag shows the latest value.
 export function BalanceChart({ series, current }: { series: Record<string, number[] | undefined>; current?: number }) {
   const [range, setRange] = useState("1Y");
   const loaded = series[range];
@@ -19,7 +19,7 @@ export function BalanceChart({ series, current }: { series: Record<string, numbe
     <View className="gap-4">
       <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} className="px-4" />
       {loaded ? (
-        <LineChart values={values} tip={`Invested ${formatUsd(values[values.length - 1] ?? 0)}`} labels={young ? undefined : rangeLabels(range, values.length)} formatValue={formatUsd} down={changePct(values) < 0} />
+        <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={young ? undefined : rangeLabels(range, values.length)} formatValue={formatUsd} down={changePct(values) < 0} />
       ) : (
         <SkeletonGroup>
           <LineChartSkeleton />
