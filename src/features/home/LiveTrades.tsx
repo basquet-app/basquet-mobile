@@ -9,13 +9,15 @@ import { Delta } from "@/components/ui/Delta";
 import { LiveDot } from "@/components/ui/LiveDot";
 import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
+import { useIsGuest } from "@/features/auth/guest";
 import { tap } from "@/lib/haptics";
 import { useFeedPending, useLiveTrades } from "@/services/social";
 import { LiveTradeSkeleton } from "./LiveTradesSkeleton";
 
-// Trades people are making right now; Copy opens Buy for the same basket.
+// Trades people are making right now; Copy opens Buy for the same basket. Signed out, the rows show without Copy.
 export function LiveTrades() {
   const router = useRouter();
+  const guest = useIsGuest();
   const trades = useLiveTrades();
   const pending = useFeedPending("everyone");
   if (pending)
@@ -57,9 +59,11 @@ export function LiveTrades() {
                 </View>
               </View>
             </Pressable>
-            <Button size="sm" variant="tertiary" icon="copy-trade" label={`Copy ${t.subject.name}`} onPress={() => router.push({ pathname: "/buy/[id]", params: { id: t.subject.id } })}>
-              Copy
-            </Button>
+            {guest ? null : (
+              <Button size="sm" variant="tertiary" icon="copy-trade" label={`Copy ${t.subject.name}`} onPress={() => router.push({ pathname: "/buy/[id]", params: { id: t.subject.id } })}>
+                Copy
+              </Button>
+            )}
           </View>
         ))}
       </GlassList>
