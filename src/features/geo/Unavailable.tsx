@@ -1,7 +1,7 @@
-import { Linking } from "react-native";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { SUPPORT_EMAIL } from "@/constants/copy";
+import { useContactSupport } from "@/hooks/useContactSupport";
 import type { Location } from "@/services/geo";
 
 // Hermes doesn't have Intl.DisplayNames on every platform; the code is fine when it doesn't.
@@ -15,6 +15,7 @@ function countryName(code: string) {
 
 // The whole app is closed where tokenized stocks aren't offered, or when we can't tell where you are.
 export function Unavailable({ location, onRetry }: { location: Location; onRetry: () => void }) {
+  const contactSupport = useContactSupport();
   const unknown = location.reason !== "blocked";
   const detected = location.country ? `Detected: ${countryName(location.country)}. ` : "";
   return (
@@ -32,7 +33,7 @@ export function Unavailable({ location, onRetry }: { location: Location; onRetry
           <Button size="lg" onPress={onRetry}>
             Try again
           </Button>
-          <Button size="lg" variant="ghost" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}>
+          <Button size="lg" variant="ghost" onPress={contactSupport}>
             Contact support
           </Button>
         </>

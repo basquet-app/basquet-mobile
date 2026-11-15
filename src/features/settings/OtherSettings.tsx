@@ -2,7 +2,6 @@ import * as Application from "expo-application";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Linking } from "react-native";
 import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { Tag } from "@/components/ui/Tag";
@@ -10,6 +9,7 @@ import { SUPPORT_EMAIL } from "@/constants/copy";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import { formatUsd } from "@/lib/format";
 import { useCash } from "@/services/session";
+import { useContactSupport } from "@/hooks/useContactSupport";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 
@@ -54,9 +54,10 @@ export function SecuritySettings() {
 const VERSION = `${Application.nativeApplicationVersion ?? "1.0.0"} (${Application.nativeBuildVersion ?? "dev"})`;
 
 export function HelpSettings() {
+  const contactSupport = useContactSupport();
   return (
     <SettingsSection title="Help" hideHead>
-      <SettingsRow icon="mail" title="Contact support" detail={SUPPORT_EMAIL} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
+      <SettingsRow icon="mail" title="Contact support" detail={SUPPORT_EMAIL} onPress={contactSupport} />
       <SettingsRow icon="shield" title="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} />
       <SettingsRow icon="help" title="Terms" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
       <SettingsRow icon="zap" title="App version" detail={`${VERSION} · Base mainnet`} />
