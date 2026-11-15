@@ -13,7 +13,7 @@ import { track } from "@/lib/observability/analytics";
 
 // Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
-  return GUEST_MODE_ONLY ? <MissingConfig /> : <EmailSignIn />;
+  return GUEST_MODE_ONLY ? <MissingConfig onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> : <EmailSignIn />;
 }
 
 function EmailSignIn() {

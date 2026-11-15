@@ -26,6 +26,7 @@ import { PushBridge } from "@/features/push/PushBridge";
 import { PendingGiftBridge } from "@/features/gifts/PendingGiftBridge";
 import { useLocation } from "@/services/geo";
 import { OnboardingGate } from "@/features/auth/OnboardingGate";
+import { IntroGate } from "@/features/intro/IntroGate";
 import { ScreenTracker } from "@/lib/observability/ScreenTracker";
 import { initSentry, Sentry } from "@/lib/observability/sentry";
 
@@ -95,6 +96,7 @@ function App() {
       <StatusBar style="light" />
       <ScreenTracker />
       <OnboardingGate needsName={ready && signedIn && !named} />
+      <IntroGate active={ready && !signedIn} />
       <ToastProvider>
       <DialogProvider>
       {signedIn && named ? <PushBridge /> : null}

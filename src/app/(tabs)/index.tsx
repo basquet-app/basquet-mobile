@@ -8,6 +8,7 @@ import { MainAppBar } from "@/components/navigation/MainAppBar";
 import { Delta } from "@/components/ui/Delta";
 import { ActionRow } from "@/components/wallet/ActionRow";
 import { PortfolioHeader } from "@/components/wallet/PortfolioHeader";
+import { useIsGuest } from "@/features/auth/guest";
 import { LiveTrades } from "@/features/home/LiveTrades";
 import { StartCard } from "@/features/home/StartCard";
 import { formatUsd } from "@/lib/format";
@@ -18,6 +19,7 @@ import { usePortfolio, usePositions } from "@/services/portfolio";
 // Home is the daily glance: balance, actions, your baskets (or a $5 start), live trades, trending. The detail lives on Portfolio.
 export default function HomeScreen() {
   const router = useRouter();
+  const guest = useIsGuest();
   const portfolio = usePortfolio();
   const positions = usePositions();
   const rebalance = useRebalance(positions.map((p) => p.basketId));
@@ -27,18 +29,20 @@ export default function HomeScreen() {
   return (
     <Screen header={<MainAppBar />} backdrop>
       <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} onRetry={portfolio.retry} />
-      <ActionRow
-        items={[
-          { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
-          { icon: "deposit", label: "Deposit", onPress: () => router.push("/deposit") },
-          { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
-          {
-            icon: "swap",
-            label: "Rebalance",
-            onPress: rebalance,
-          },
-        ]}
-      />
+      {guest ? null : (
+        <ActionRow
+          items={[
+            { icon: "plus", label: "Buy", onPress: () => router.push("/baskets") },
+            { icon: "deposit", label: "Deposit", onPress: () => router.push("/deposit") },
+            { icon: "gift", label: "Gift", onPress: () => router.push("/gift") },
+            {
+              icon: "swap",
+              label: "Rebalance",
+              onPress: rebalance,
+            },
+          ]}
+        />
+      )}
       {positions.length ? (
         <Section title="Your baskets" action={{ label: "See all", onPress: () => router.push("/portfolio") }}>
           <Carousel>

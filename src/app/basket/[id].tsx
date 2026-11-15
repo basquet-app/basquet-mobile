@@ -14,6 +14,7 @@ import { BasketSkeleton } from "@/features/baskets/BasketSkeleton";
 import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
 import { useBasket, useBasketMissing, useBasketSeries } from "@/services/catalog";
+import { useIsGuest } from "@/features/auth/guest";
 import { useHeldValue } from "@/services/portfolio";
 import { useCurrentUser } from "@/services/session";
 import { isCurated } from "@/lib/curated";
@@ -29,6 +30,7 @@ export default function BasketScreen() {
   const me = useCurrentUser();
   const missing = useBasketMissing(id);
   const goBack = useGoBack();
+  const guest = useIsGuest();
   if (!basket && missing) return <StatusView kind="err" icon="basket" title="We couldn’t find that basket" description="The link may be old or mistyped." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
   if (!basket) return <BasketSkeleton series={series} />;
   const buy = (side?: "sell") => router.push({ pathname: "/buy/[id]", params: side ? { id: basket.id, side } : { id: basket.id } });
@@ -41,14 +43,20 @@ export default function BasketScreen() {
           left={<BackButton />}
           right={
             <View className="flex-row gap-2">
-              <BookmarkButton basket={basket} />
-              <BasketShareMenu basket={basket} canEdit={Boolean(me.handle) && basket.curator.handle === me.handle && !isCurated(basket)} />
+              {guest ? null : <BookmarkButton basket={basket} />}
+              <BasketShareMenu basket={basket} guest={guest} canEdit={Boolean(me.handle) && basket.curator.handle === me.handle && !isCurated(basket)} />
             </View>
           }
         />
       }
       footer={
         <Dock>
+          {/* Signed out, the page is for looking: one action, to sign in. */}
+          {guest ? (
+            <Button size="lg" onPress={() => router.push("/sign-in")}>
+              Sign in to buy
+            </Button>
+          ) : (
           <View className="flex-row gap-2.5">
             {/* Sell replaces Gift once you own the basket (a web change); Gift stays in the ⋯ menu. */}
             {held ? (
@@ -64,6 +72,7 @@ export default function BasketScreen() {
               Buy
             </Button>
           </View>
+          )}
         </Dock>
       }
     >

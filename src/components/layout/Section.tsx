@@ -22,8 +22,8 @@ export function Section({ title, badge, action, meta, children, className }: Sec
     <View className={cn("gap-3", className)}>
       {title ? (
         <View className="flex-row items-baseline justify-between gap-3 px-4">
-          <View className="flex-row items-center gap-2">
-            <Text className="text-title font-semibold">{title}</Text>
+          <View className="flex-row items-center gap-3">
+            <Text className="pr-0.5 text-title font-semibold">{title}</Text>
             {badge}
           </View>
           {action ? (

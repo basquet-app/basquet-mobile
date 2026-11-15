@@ -8,7 +8,7 @@ export function LiveDot() {
   useEffect(() => {
     pulse.value = withRepeat(withTiming(1, { duration: 1400, reduceMotion: ReduceMotion.System }), -1, false);
   }, [pulse]);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - pulse.value), transform: [{ scale: 1 + pulse.value * 1.6 }] }));
+  const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - pulse.value), transform: [{ scale: 1 + pulse.value * 1.2 }] }));
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2 items-center justify-center">
       <Animated.View style={ring} className="absolute size-2 rounded-full bg-lime" />
