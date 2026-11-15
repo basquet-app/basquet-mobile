@@ -16,7 +16,7 @@ import { trendingBaskets, useBaskets } from "@/services/catalog";
 import { useRebalance } from "@/features/portfolio/useRebalance";
 import { usePortfolio, usePositions } from "@/services/portfolio";
 
-// Home is the daily glance: balance, actions, your baskets (or a $5 start), live trades, trending. The detail lives on Portfolio.
+// Home is the daily glance: balance, actions, your baskets (or a $5 start), live trades, trending. The detail lives on Portfolio. Signed out, the balance and actions are hidden.
 export default function HomeScreen() {
   const router = useRouter();
   const guest = useIsGuest();
@@ -28,7 +28,7 @@ export default function HomeScreen() {
   const featured = baskets.find((b) => b.featured) ?? baskets[0];
   return (
     <Screen header={<MainAppBar />} backdrop>
-      <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} onRetry={portfolio.retry} />
+      {guest ? null : <PortfolioHeader value={portfolio.value} change={portfolio.change} changePct={portfolio.changePct} onRetry={portfolio.retry} />}
       {guest ? null : (
         <ActionRow
           items={[
