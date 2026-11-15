@@ -1,3 +1,4 @@
+import type { NotificationKind } from "@/constants/notification-prefs";
 import type { Basket, BasketTag } from "@/types/basket";
 import type { Person } from "@/types/person";
 import type { AllocationItem } from "@/types/stock";
@@ -9,7 +10,7 @@ export type BasketDto = Omit<Basket, "minAmount" | "curator" | "tags"> & { minAm
 export type StockDto = { ticker: string; name: string; price: string; change: number; tradable?: boolean };
 
 // eligible, xHandle and alerts are newer fields; an older backend leaves them out.
-export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean };
+export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean; notifications?: Partial<Record<NotificationKind, boolean>> };
 
 export type PortfolioDto = {
   cash: string;

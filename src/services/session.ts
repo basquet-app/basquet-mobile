@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { toMoney } from "@/api/mappers";
 import type { MeDto } from "@/api/types";
 import type { Person } from "@/types/person";
+import type { NotificationKind } from "@/constants/notification-prefs";
 
 const NOBODY: Person = { name: "Guest", handle: "" };
 
@@ -34,7 +35,7 @@ export function useAccountEmail() {
   return email && "address" in email ? email.address : "";
 }
 
-export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean }) {
+export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean; notifications?: Partial<Record<NotificationKind, boolean>> }) {
   return (await api<{ user: MeDto }>("/me", { method: "PATCH", body: changes })).user;
 }
 
@@ -43,17 +44,30 @@ export function useAlerts() {
   return useMe()?.alerts ?? true;
 }
 
-// Flips price-move alerts straight away and rolls back if the server says no.
-export function useSetAlerts() {
+// Each other kind of notice is on unless you turned it off.
+export function useNotificationPrefs() {
+  return useMe()?.notifications ?? {};
+}
+
+// Flips a notification switch straight away and rolls back if the server says no.
+function useSetOnMe<T>(apply: (me: MeDto, value: T) => MeDto, save: (value: T) => Promise<unknown>) {
   const client = useQueryClient();
-  return async (alerts: boolean) => {
+  return async (value: T) => {
     const before = client.getQueryData<MeDto>(meQuery.queryKey);
-    if (before) client.setQueryData(meQuery.queryKey, { ...before, alerts });
+    if (before) client.setQueryData(meQuery.queryKey, apply(before, value));
     try {
-      await updateProfile({ alerts });
+      await save(value);
     } catch (error) {
       client.setQueryData(meQuery.queryKey, before);
       throw error;
     }
   };
 }
+
+export const useSetAlerts = () => useSetOnMe<boolean>((me, alerts) => ({ ...me, alerts }), (alerts) => updateProfile({ alerts }));
+
+export const useSetNotificationPref = () =>
+  useSetOnMe<[NotificationKind, boolean]>(
+    (me, [kind, on]) => ({ ...me, notifications: { ...me.notifications, [kind]: on } }),
+    ([kind, on]) => updateProfile({ notifications: { [kind]: on } }),
+  );

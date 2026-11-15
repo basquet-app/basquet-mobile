@@ -1,18 +1,12 @@
 import type { IconName } from "@/constants/icons";
 
-export type NotificationPref = {
-  key: string;
-  icon: IconName;
-  title: string;
-  detail: string;
-  /** One-line version for the Notifications side column. */
-  short: string;
-  on: boolean;
-};
+// The kinds of notice you can switch off, saved to your account; the key is what the backend calls each one.
+export type NotificationKind = "gifts" | "recurring" | "social" | "drift";
+export type NotificationPref = { key: NotificationKind; icon: IconName; title: string; detail: string };
 
-// What people can be told about; shared by Settings and the Notifications side column.
 export const NOTIFICATION_PREFS: NotificationPref[] = [
-  { key: "gifts", icon: "gift", title: "Gifts", detail: "When a gift is claimed or comes back to you", short: "Claimed or returned to you", on: true },
-  { key: "buys", icon: "repeat", title: "Recurring buys", detail: "Each time a scheduled buy goes through", short: "Each scheduled buy", on: true },
-  { key: "social", icon: "users", title: "Copies and followers", detail: "When someone copies your basket or follows you", short: "Copies of your baskets, new followers", on: true },
+  { key: "drift", icon: "swap", title: "Rebalance alerts", detail: "When a basket you own is 5% or more off its target" },
+  { key: "gifts", icon: "gift", title: "Gifts", detail: "When a gift is claimed or comes back to you" },
+  { key: "recurring", icon: "repeat", title: "Recurring buys", detail: "Each time a scheduled buy goes through" },
+  { key: "social", icon: "users", title: "Copies and followers", detail: "When someone copies your basket or follows you" },
 ];

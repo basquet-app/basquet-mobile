@@ -5,22 +5,25 @@ import { Switch } from "@/components/ui/Switch";
 import { Tag } from "@/components/ui/Tag";
 import { NOTIFICATION_PREFS } from "@/constants/notification-prefs";
 import { enablePush } from "@/services/devices";
-import { useAlerts, useSetAlerts } from "@/services/session";
+import { useAlerts, useNotificationPrefs, useSetAlerts, useSetNotificationPref } from "@/services/session";
 import { SettingsRow } from "./SettingsRow";
-import { ToggleList } from "./ToggleList";
+import { SettingsSection } from "./SettingsSection";
 import { usePushPermission } from "./usePushPermission";
 
 const DETAIL = { granted: "On for this phone", denied: "Turned off in your phone’s Settings", undetermined: "Orders, gifts and big moves" };
 
-// Push for this phone (ask, or send you to Settings if you said no), price-move alerts saved to your account, then the other kinds.
+// Push for this phone (ask, or send you to Settings if you said no), then each kind of notice, all saved to your account.
 export function NotificationSettings() {
   const toast = useToast();
   const [permission, setPermission] = usePushPermission();
   const alerts = useAlerts();
   const setAlerts = useSetAlerts();
+  const prefs = useNotificationPrefs();
+  const setPref = useSetNotificationPref();
+  const failed = (e: Error) => toast({ kind: "err", title: "Couldn’t save", description: e.message });
   const turnOn = () => (permission === "denied" ? Linking.openSettings() : enablePush().then(setPermission).catch(() => toast({ kind: "err", title: "Couldn’t turn on notifications" })));
   return (
-    <ToggleList title="Push notifications" description="Choose what we send to your phone." items={NOTIFICATION_PREFS}>
+    <SettingsSection title="Push notifications" description="Choose what we send to your phone." hideHead>
       <SettingsRow
         icon="bell"
         title="This phone"
@@ -41,8 +44,12 @@ export function NotificationSettings() {
         icon="trend-up"
         title="Price-move alerts"
         detail="When a basket you own moves 3% in a day"
-        end={<Switch label="Price-move alerts" checked={alerts} onChange={(on) => setAlerts(on).catch((e: Error) => toast({ kind: "err", title: "Couldn’t save", description: e.message }))} />}
+        end={<Switch label="Price-move alerts" checked={alerts} onChange={(on) => setAlerts(on).catch(failed)} />}
       />
-    </ToggleList>
+      {/* Saved to your account: a kind that is off still shows in Notifications, it just doesn’t reach your phone. */}
+      {NOTIFICATION_PREFS.map((p) => (
+        <SettingsRow key={p.key} icon={p.icon} title={p.title} detail={p.detail} end={<Switch label={p.title} checked={prefs[p.key] !== false} onChange={(on) => setPref([p.key, on]).catch(failed)} />} />
+      ))}
+    </SettingsSection>
   );
 }
