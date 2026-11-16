@@ -8,31 +8,13 @@ import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
 import { pastLabel } from "@/lib/chart-ranges";
 import { rangeLabels } from "@/lib/range-dates";
+import { tradeMarks } from "@/lib/trade-marks";
+import type { Trade } from "@/types/portfolio";
 
-type Trade = { day: string; side: "buy" | "sell"; at?: string };
 type BasketChartProps = { series: Record<string, number[] | undefined>; days?: Record<string, string[] | undefined>; trades?: Trade[] };
 
-// Each trade on the point for its day (or the next one shown), if inside the range; one B and one S per point at most.
-// On 1H and 1D the points are times, so the trade's time places it.
-function tradeMarks(days: string[] | undefined, trades: Trade[] | undefined) {
-  if (!days?.length || !trades?.length) return [];
-  const timed = days[0].length > 10;
-  const seen = new Set<string>();
-  return trades.flatMap((t) => {
-    const when = timed ? t.at : t.day;
-    if (!when) return [];
-    // A trade after the last close (today, before tonight's price) sits on the last point.
-    const found = days.findIndex((d) => d >= when);
-    const index = when < days[0] ? -1 : found < 0 ? days.length - 1 : found;
-    const key = `${index}-${t.side}`;
-    if (index < 0 || seen.has(key)) return [];
-    seen.add(key);
-    return [{ index, label: t.side === "buy" ? "B" : "S", down: t.side === "sell" }];
-  });
-}
-
 // Figma basket chart: the return and ranges on one row, then the line; scrubbing updates the return. On a basket you've traded,
-// small B and S badges mark your buys and sells.
+// small B, S and G badges mark your buys, sells and gifts received.
 export function BasketChart({ series, days, trades }: BasketChartProps) {
   const [range, setRange] = useState("1Y");
   const [index, setIndex] = useState<number | null>(null);

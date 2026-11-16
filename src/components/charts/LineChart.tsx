@@ -6,6 +6,7 @@ import { COLORS, FONT } from "@/constants/theme";
 import { cn } from "@/lib/cn";
 import { areaPath, scalePoints, smoothPath } from "@/lib/chart";
 import { tap } from "@/lib/haptics";
+import { groupMarks, type ChartMark } from "@/lib/trade-marks";
 
 const PAD = 14;
 const GRID = [0.25, 0.5, 0.75];
@@ -14,7 +15,10 @@ const INSET = 8;
 const TAG = { height: 24, gap: 12, char: 6.8, pad: 10 };
 const TICKS = 4;
 // The B / S badges: small enough to sit on the line without hiding it.
+// Buys lime, sells red, gifts white, so a gift reads apart from a buy.
+const MARK_FILL = { buy: COLORS.lime, sell: COLORS.down, gift: COLORS.ink };
 const MARK_R = 7.5;
+const MARK_STEP = 2 * MARK_R + 2;
 
 type LineChartProps = {
   values: number[];
@@ -28,7 +32,7 @@ type LineChartProps = {
   down?: boolean;
   onScrub?: (index: number | null) => void;
   /** Moments worth pointing out, e.g. your buys and sells: a small lettered badge on the line at each point. */
-  marks?: { index: number; label: string; down?: boolean }[];
+  marks?: ChartMark[];
 };
 
 // The web LineChart: dashed grid, and a green line with a green fade, guide, dot and price tag (red when the range is down); dates below; drag to read any point.
@@ -36,6 +40,7 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState<number | null>(null);
   const points = scalePoints(values, box.w - INSET * 2, box.h, PAD).map(([x, y]) => [x + INSET, y] as [number, number]);
+  const shown = groupMarks(marks, (i) => points[i]?.[0], MARK_STEP * 3);
   const line = smoothPath(points);
   const point = points[active ?? points.length - 1];
   const accent = down ? COLORS.down : COLORS.lime;
@@ -86,18 +91,17 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
             {point ? <Line x1={point[0]} x2={point[0]} y1={point[1]} y2={box.h} stroke={accent} strokeWidth={1.5} strokeDasharray="3 4" /> : null}
             {point ? <Circle cx={point[0]} cy={point[1]} r={5} fill={accent} stroke={COLORS.canvas} strokeWidth={2} /> : null}
             {/* Over the end dot, so a trade made today still shows. */}
-            {marks.map((m, i) => {
+            {shown.map((m, i) => {
               const at = points[m.index];
               if (!at) return null;
-              // A buy and a sell on the same day sit side by side instead of one hiding the other.
-              const shared = marks.filter((o) => o.index === m.index);
-              const pair = shared.length > 1;
-              const edge = pair ? 2 * MARK_R + 1 : MARK_R;
+              // Marks on the same day sit side by side instead of hiding each other, kept inside the chart's edges.
+              const shared = shown.filter((o) => o.index === m.index);
+              const edge = MARK_R + ((shared.length - 1) * MARK_STEP) / 2;
               const centre = Math.min(Math.max(at[0], edge), box.w - edge);
-              const x = centre + (pair ? (shared.indexOf(m) === 0 ? -1 : 1) * (MARK_R + 1) : 0);
+              const x = centre + (shared.indexOf(m) - (shared.length - 1) / 2) * MARK_STEP;
               return (
                 <G key={`${m.index}-${m.label}-${i}`}>
-                  <Circle cx={x} cy={at[1]} r={MARK_R} fill={m.down ? COLORS.down : COLORS.lime} stroke={COLORS.canvas} strokeWidth={1.5} />
+                  <Circle cx={x} cy={at[1]} r={MARK_R} fill={MARK_FILL[m.tone]} stroke={COLORS.canvas} strokeWidth={1.5} />
                   <SvgText x={x} y={at[1] + 3.5} textAnchor="middle" fontSize={10} fontWeight="700" fontFamily={FONT} fill={COLORS.onLime}>
                     {m.label}
                   </SvgText>

@@ -3,7 +3,7 @@ import { api } from "@/api/client";
 import { toMoney, toRecurring } from "@/api/mappers";
 import type { HistoryDto, PortfolioDto, RecurringDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
-import type { Portfolio, PortfolioPosition } from "@/types/portfolio";
+import type { Portfolio, PortfolioPosition, Trade } from "@/types/portfolio";
 import { useIsGuest } from "@/features/auth/guest";
 import { CHART_RANGES as PERIODS, LIVE_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
 import type { AllocationItem, Stock } from "@/types/stock";
@@ -42,9 +42,27 @@ export function usePositions(): (PortfolioPosition & { basket: Basket })[] {
 }
 
 // Every day you bought or sold this basket, even if you've since sold it all, for the B and S marks on its chart.
-export function useTradeDays(basketId: string) {
+const NO_TRADES: Record<string, Trade[]> = {};
+
+function useTradeHistory() {
   const enabled = !useIsGuest();
-  return useQuery({ ...portfolioQuery, enabled }).data?.tradeHistory?.[basketId] ?? [];
+  return useQuery({ ...portfolioQuery, enabled }).data?.tradeHistory ?? NO_TRADES;
+}
+
+export function useTradeDays(basketId: string) {
+  return useTradeHistory()[basketId] ?? [];
+}
+
+// Every basket's trades, for the B, S and G marks on the portfolio chart.
+export function useAllTrades(): Trade[] {
+  return Object.values(useTradeHistory()).flat();
+}
+
+// Trades of the baskets holding this stock, for the marks on its chart.
+export function useStockTrades(ticker: string): Trade[] {
+  const history = useTradeHistory();
+  const holding = useBaskets().filter((b) => b.allocation.some((a) => a.label === ticker));
+  return holding.flatMap((b) => history[b.id] ?? []);
 }
 
 export function useHeldPosition(basketId: string) {

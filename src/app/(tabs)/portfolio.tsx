@@ -15,7 +15,7 @@ import { ExposurePanel } from "@/features/portfolio/ExposurePanel";
 import { RecurringBuys } from "@/features/portfolio/RecurringBuys";
 import { formatUsd } from "@/lib/format";
 import { useRebalance } from "@/features/portfolio/useRebalance";
-import { useExposure, usePortfolio, usePortfolioSeries, usePortfolioSeriesDays, usePositions } from "@/services/portfolio";
+import { useAllTrades, useExposure, usePortfolio, usePortfolioSeries, usePortfolioSeriesDays, usePositions } from "@/services/portfolio";
 
 // Portfolio is the detail: total, today's movers, the chart, each basket, recurring buys and the by-stock split.
 export default function PortfolioScreen() {
@@ -26,6 +26,7 @@ export default function PortfolioScreen() {
   const exposure = useExposure();
   const series = usePortfolioSeries();
   const days = usePortfolioSeriesDays();
+  const trades = useAllTrades();
   const stockCount = new Set(positions.flatMap((p) => p.basket.allocation.map((a) => a.label))).size;
   return (
     <Screen backdrop header={<MainAppBar title="Portfolio" />}>
@@ -36,7 +37,7 @@ export default function PortfolioScreen() {
         changePct={portfolio.changePct} onRetry={portfolio.retry}
       />
       <TodayMovers />
-      <BalanceChart series={series} days={days} current={portfolio.value} />
+      <BalanceChart series={series} days={days} trades={trades} current={portfolio.value} />
       <Section
         title="Baskets"
         action={{

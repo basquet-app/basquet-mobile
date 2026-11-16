@@ -1,5 +1,8 @@
 import type { IconName } from "@/constants/icons";
 
+// A trade on a chart: its day, its time (for the 1H and 1D ranges) and whether it was a buy, a sell or a gift received.
+export type Trade = { day: string; side: "buy" | "sell" | "gift"; at?: string };
+
 export type PortfolioPosition = {
   basketId: string;
   value: number;
@@ -8,7 +11,7 @@ export type PortfolioPosition = {
   /** When you first bought it (ISO), for the mark on the basket chart; null for a gift. */
   boughtAt: string | null;
   /** Each day you bought or sold it, for the B and S marks on its chart. */
-  trades: { day: string; side: "buy" | "sell"; at?: string }[];
+  trades: Trade[];
   returnPct: number;
   weight: number;
   /** How far it sits from its target weights, in basis points; null when a price is missing. */

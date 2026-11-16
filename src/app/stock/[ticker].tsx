@@ -11,6 +11,7 @@ import { Text } from "@/components/ui/Text";
 import { BasketChart } from "@/features/baskets/BasketChart";
 import { formatUsd } from "@/lib/format";
 import { useBaskets, useStocks } from "@/services/catalog";
+import { useStockTrades } from "@/services/portfolio";
 import { basketsWith, useStockSeries, useStockSeriesDays } from "@/services/stock";
 
 // One stock: its price and today's move, its price over time, and the baskets that hold it (stocks are bought through a basket).
@@ -19,6 +20,7 @@ export default function StockScreen() {
   const stock = useStocks()[ticker.toUpperCase()];
   const series = useStockSeries(ticker.toUpperCase());
   const days = useStockSeriesDays(ticker.toUpperCase());
+  const trades = useStockTrades(ticker.toUpperCase());
   const holding = basketsWith(useBaskets(), ticker.toUpperCase());
   if (!stock) return null;
   return (
@@ -38,7 +40,7 @@ export default function StockScreen() {
           <Delta value={stock.change} period="Today" />
         </View>
       </View>
-      <BasketChart series={series} days={days} />
+      <BasketChart series={series} days={days} trades={trades} />
       <Section title={holding.length ? `In ${holding.length} ${holding.length === 1 ? "basket" : "baskets"}` : "Not in a basket yet"}>
         {holding.length ? (
           holding.map(({ basket, weight }) => <BasketRow key={basket.id} basket={basket} detail={`${weight}% ${stock.ticker}`} />)

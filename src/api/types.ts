@@ -1,6 +1,7 @@
 import type { NotificationPrefKey } from "@/constants/notification-prefs";
 import type { Basket, BasketTag } from "@/types/basket";
 import type { Person } from "@/types/person";
+import type { Trade } from "@/types/portfolio";
 import type { AllocationItem } from "@/types/stock";
 import type { Reaction, SubjectPreview } from "@/types/social";
 
@@ -13,14 +14,14 @@ export type StockDto = { ticker: string; name: string; price: string; change: nu
 export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean; notifications?: Partial<Record<NotificationPrefKey, boolean>> };
 
 export type PortfolioDto = {
-  tradeHistory?: Record<string, { day: string; side: "buy" | "sell"; at?: string }[]>;
+  tradeHistory?: Record<string, Trade[]>;
   cash: string;
   onHold: string;
   invested: string;
   total: string;
   change: string;
   changePct: number;
-  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; trades?: { day: string; side: "buy" | "sell"; at?: string }[]; returnPct: number; weight: number; driftBps?: number | null }[];
+  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; trades?: Trade[]; returnPct: number; weight: number; driftBps?: number | null }[];
   exposure: { ticker: string; value: string; weight: number }[];
 };
 
