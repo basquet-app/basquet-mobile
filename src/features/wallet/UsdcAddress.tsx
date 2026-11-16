@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { QrCode } from "@/components/ui/QrCode";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
+import { shortAddress } from "@/lib/identity";
 import { useWalletAddress } from "@/services/session";
 
 const TOKEN_AND_NETWORK = [
@@ -13,22 +14,8 @@ const TOKEN_AND_NETWORK = [
   ["Network", "Base"],
 ];
 
-// Groups of four, with the start and end bright: those are the characters people check against the paste in their exchange.
-function AddressGroups({ address }: { address: string }) {
-  const groups = address.match(/.{1,4}/g) ?? [address];
-  return (
-    <Text selectable className="text-center font-mono text-control leading-6 tracking-wide">
-      {groups.map((g, i) => (
-        <Text key={i} className={i === 0 || i === groups.length - 1 ? "text-ink" : "text-ink-2"}>
-          {i ? ` ${g}` : g}
-        </Text>
-      ))}
-    </Text>
-  );
-}
-
-// Paying in USDC means sending it here from any wallet or exchange: the token and network up top, the QR, the address grouped
-// so it's easy to check, then copy or share, and the warning about other tokens and networks.
+// Paying in USDC means sending it here from any wallet or exchange: the token and network up top, the QR, the address on one
+// line as 0x1234…abcd (Copy and Share always give the full address), and the warning about other tokens and networks.
 export function UsdcAddress() {
   const wallet = useWalletAddress();
   const toast = useToast();
@@ -48,7 +35,7 @@ export function UsdcAddress() {
         <QrCode value={wallet} label="Your Basquet wallet address as a QR code" />
         <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copy} className="w-full gap-1.5 rounded-md bg-glass-3 px-4 py-3 active:opacity-80">
           <Text className="text-center text-small text-ink-2">Your deposit address</Text>
-          <AddressGroups address={wallet} />
+          <Text selectable className="text-center font-mono text-lead font-semibold">{shortAddress(wallet)}</Text>
         </Pressable>
         <View className="w-full flex-row gap-2.5">
           <Button variant="tertiary" size="lg" icon="share" onPress={() => Share.share({ message: wallet })} className="flex-1">
