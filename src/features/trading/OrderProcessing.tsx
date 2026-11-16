@@ -46,7 +46,7 @@ export function OrderProcessing({ side, basketName, amount, tickers, order, onCl
       icon="basket"
       visual={<ActivityIndicator size="large" color={COLORS.lime} className="size-18" />}
       title={`${sell ? "Selling" : "Buying"} ${basketName}`}
-      description="This takes a few seconds. You can close this, it keeps going and shows in Portfolio."
+      description="This takes a few seconds. You can close this. We’ll let you know when it’s done."
       actions={
         <Button size="lg" variant="tertiary" onPress={onClose}>
           Close
