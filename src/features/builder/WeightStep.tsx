@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
+import { useState } from "react";
 import { Glass } from "@/components/layout/Glass";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Icon } from "@/components/ui/Icon";
@@ -9,37 +10,66 @@ import { stockName, useStocks } from "@/services/catalog";
 import type { AllocationItem } from "@/types/stock";
 import { weightPct } from "./draft";
 
-const STEP = 5;
+type WeightStepProps = { items: AllocationItem[]; onSet: (ticker: string, pct: number) => void };
 
-// Figma stock cards in the builder, with the web's − 30% + pill so each weight can be nudged.
-export function WeightStep({ items, onNudge }: { items: AllocationItem[]; onNudge: (ticker: string, delta: number) => void }) {
+// Figma stock cards in the builder, with the web's − 30% + pill: the buttons move a weight by 1%, and tapping the number lets
+// you type any weight. The other stocks share what's left, so the total stays 100%.
+export function WeightStep({ items, onSet }: WeightStepProps) {
   const stocks = useStocks();
-  const nudge = (ticker: string, delta: number) => {
-    tap();
-    onNudge(ticker, delta);
-  };
+  const most = 100 - (items.length - 1);
   return (
     <View className="gap-2">
-      {items.map((it) => (
-        <Glass key={it.label} radius="md" className="flex-row items-center gap-3 px-4 py-3">
-          <StockIcon ticker={it.label} color={it.color} size={40} />
-          <View className="min-w-0 flex-1">
-            <Text numberOfLines={1} className="text-lead font-semibold">
-              {stockName(stocks, it.label)}
-            </Text>
-            <Text className="text-small font-semibold tracking-ticker text-ink-3">{it.label}</Text>
-          </View>
-          <View className="flex-row items-center rounded-full border border-glass-line bg-glass-2 p-1">
-            <Pressable accessibilityLabel={`Less ${it.label}`} disabled={it.weight <= STEP} onPress={() => nudge(it.label, -STEP)} className={cn("size-7 items-center justify-center rounded-full active:bg-glass-3", it.weight <= STEP && "opacity-40")}>
-              <Icon name="minus" size={14} strokeWidth={2} className="text-ink-2" />
-            </Pressable>
-            <Text className="w-11 text-center text-control font-semibold">{weightPct(items, it)}%</Text>
-            <Pressable accessibilityLabel={`More ${it.label}`} onPress={() => nudge(it.label, STEP)} className="size-7 items-center justify-center rounded-full active:bg-glass-3">
-              <Icon name="plus" size={14} strokeWidth={2} className="text-ink-2" />
-            </Pressable>
-          </View>
-        </Glass>
-      ))}
+      {items.map((it) => {
+        const pct = weightPct(items, it);
+        const step = (delta: number) => (tap(), onSet(it.label, pct + delta));
+        return (
+          <Glass key={it.label} radius="md" className="flex-row items-center gap-3 px-4 py-3">
+            <StockIcon ticker={it.label} color={it.color} size={40} />
+            <View className="min-w-0 flex-1">
+              <Text numberOfLines={1} className="text-lead font-semibold">
+                {stockName(stocks, it.label)}
+              </Text>
+              <Text className="text-small font-semibold tracking-ticker text-ink-3">{it.label}</Text>
+            </View>
+            <View className="flex-row items-center rounded-full border border-glass-line bg-glass-2 p-1">
+              <Pressable accessibilityLabel={`Less ${it.label}`} disabled={pct <= 1} onPress={() => step(-1)} className={cn("size-7 items-center justify-center rounded-full active:bg-glass-3", pct <= 1 && "opacity-40")}>
+                <Icon name="minus" size={14} strokeWidth={2} className="text-ink-2" />
+              </Pressable>
+              <WeightInput label={it.label} value={pct} onSet={(v) => onSet(it.label, v)} />
+              <Pressable accessibilityLabel={`More ${it.label}`} disabled={pct >= most} onPress={() => step(1)} className={cn("size-7 items-center justify-center rounded-full active:bg-glass-3", pct >= most && "opacity-40")}>
+                <Icon name="plus" size={14} strokeWidth={2} className="text-ink-2" />
+              </Pressable>
+            </View>
+          </Glass>
+        );
+      })}
+    </View>
+  );
+}
+
+// The percent as a number field: what you type is applied when you finish (or tap away); an empty field puts the old value back.
+function WeightInput({ label, value, onSet }: { label: string; value: number; onSet: (pct: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const done = () => {
+    const n = parseInt(typed ?? "", 10);
+    if (Number.isFinite(n)) onSet(n);
+    setTyped(null);
+  };
+  return (
+    <View className="w-12 flex-row items-center justify-center">
+      <TextInput
+        accessibilityLabel={`${label} weight`}
+        value={typed ?? String(value)}
+        onChangeText={(t) => setTyped(t.replace(/[^0-9]/g, "").slice(0, 3))}
+        onFocus={() => setTyped("")}
+        onBlur={done}
+        onSubmitEditing={done}
+        keyboardType="number-pad"
+        returnKeyType="done"
+        selectTextOnFocus
+        className="min-w-5 text-right font-sans text-control font-semibold text-ink"
+      />
+      <Text className="text-control font-semibold">%</Text>
     </View>
   );
 }

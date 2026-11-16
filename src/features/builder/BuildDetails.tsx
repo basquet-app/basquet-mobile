@@ -11,12 +11,12 @@ type BuildDetailsProps = {
   items: AllocationItem[];
   onName: (v: string) => void;
   onDescription: (v: string) => void;
-  onNudge: (ticker: string, delta: number) => void;
+  onSet: (ticker: string, pct: number) => void;
   onEditStocks: () => void;
 };
 
 // Step two of New basket: what it's called, what ties it together, and how much of each stock.
-export function BuildDetails({ name, description, items, onName, onDescription, onNudge, onEditStocks }: BuildDetailsProps) {
+export function BuildDetails({ name, description, items, onName, onDescription, onSet, onEditStocks }: BuildDetailsProps) {
   return (
     <View className="gap-4 px-4">
       <TextField label="Name" placeholder="Name your basket" value={name} onChangeText={onName} maxLength={40} autoFocus />
@@ -27,7 +27,7 @@ export function BuildDetails({ name, description, items, onName, onDescription, 
           Edit stocks
         </Button>
       </View>
-      <WeightStep items={items} onNudge={onNudge} />
+      <WeightStep items={items} onSet={onSet} />
     </View>
   );
 }

@@ -12,7 +12,7 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { BasketCreated } from "@/features/builder/BasketCreated";
 import { BuildDetails } from "@/features/builder/BuildDetails";
-import { addToDraft, MAX_STOCKS, nudgeWeight, removeFromDraft, toWeights } from "@/features/builder/draft";
+import { addToDraft, MAX_STOCKS, removeFromDraft, setWeight, toWeights } from "@/features/builder/draft";
 import { PickStep } from "@/features/builder/PickStep";
 import { ApiError } from "@/api/client";
 import { errorStatus } from "@/api/optional";
@@ -95,7 +95,7 @@ function BuildScreen() {
           items={items}
           onName={setName}
           onDescription={setDescription}
-          onNudge={(t, d) => setItems(nudgeWeight(items, t, d))}
+          onSet={(t, pct) => setItems(setWeight(items, t, pct))}
           onEditStocks={() => setStep("pick")}
         />
       )}

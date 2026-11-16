@@ -10,7 +10,7 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { guestGated } from "@/features/auth/guest";
-import { nudgeWeight, toWeights } from "@/features/builder/draft";
+import { setWeight, toWeights } from "@/features/builder/draft";
 import { WeightStep } from "@/features/builder/WeightStep";
 import { useGoBack } from "@/hooks/useGoBack";
 import { useBasket } from "@/services/catalog";
@@ -61,7 +61,7 @@ function WeightsEditor({ basket }: { basket: Basket }) {
     >
       <View className="gap-5 px-4">
         <Text className="text-ink-2">Holders get a note and choose whether to rebalance. You can change weights once a day.</Text>
-        <WeightStep items={items} onNudge={(ticker, delta) => setItems((now) => nudgeWeight(now, ticker, delta))} />
+        <WeightStep items={items} onSet={(ticker, pct) => setItems((now) => setWeight(now, ticker, pct))} />
         <TextField label="What changed (optional)" placeholder="e.g. More AMD after its new chips" value={note} maxLength={200} onChangeText={setNote} />
       </View>
     </Screen>

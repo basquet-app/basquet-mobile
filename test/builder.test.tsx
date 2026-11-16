@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { api } from "@/api/client";
-import { toWeights } from "@/features/builder/draft";
+import { setWeight, toWeights } from "@/features/builder/draft";
 import { stockPool, useCopyBasket, useCreateBasket } from "@/services/builder";
 
 jest.mock("@/api/client", () => ({ api: jest.fn() }));
@@ -21,6 +21,16 @@ describe("draft weights", () => {
     expect(thirds.map((w) => w.weight)).toEqual([34, 33, 33]);
     const odd = toWeights([{ label: "A", weight: 35 }, { label: "B", weight: 25 }, { label: "C", weight: 20 }, { label: "D", weight: 20 }, { label: "E", weight: 10 }]);
     expect(odd.reduce((s, w) => s + w.weight, 0)).toBe(100);
+  });
+
+  it("sets any whole weight exactly and the others share the rest", () => {
+    const three = [{ label: "A", weight: 50 }, { label: "B", weight: 30 }, { label: "C", weight: 20 }];
+    const a37 = setWeight(three, "A", 37);
+    expect(a37.map((i) => i.weight)).toEqual([37, 38, 25]);
+    expect(setWeight(three, "B", 31).map((i) => i.weight)).toEqual([49, 31, 20]);
+    // Never more than leaves 1% for each other stock, never under 1%.
+    expect(setWeight(three, "A", 100).map((i) => i.weight)).toEqual([98, 1, 1]);
+    expect(setWeight(three, "A", 0)[0].weight).toBe(1);
   });
 
   it("seeds from the live stocks, picked ones first", () => {
