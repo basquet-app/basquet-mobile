@@ -42,3 +42,12 @@ describe("grouping marks", () => {
     ]);
   });
 });
+
+describe("short ranges that started late", () => {
+  it("pin a trade from inside the range but before the first price to the first point", () => {
+    const times = ["2026-11-16T19:06:00.000Z", "2026-11-16T19:07:00.000Z"];
+    const trade = { day: "2026-11-16", side: "buy" as const, at: "2026-11-16T10:00:00.000Z" };
+    expect(tradeMarks(times, [trade], "2026-11-15T19:07:00.000Z")).toEqual([{ index: 0, label: "B", tone: "buy" }]);
+    expect(tradeMarks(times, [trade], "2026-11-16T18:07:00.000Z")).toEqual([]);
+  });
+});

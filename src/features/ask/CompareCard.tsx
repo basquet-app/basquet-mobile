@@ -18,7 +18,7 @@ export function CompareCard({ ids }: { ids: [string, string] }) {
             {b.name}
           </Text>
           <Delta value={b.returnPct} size="sm" period={returnPeriod(b)} />
-          <HolderCount count={b.holders} lead={`${b.swing ?? "Medium"} swings`} />
+          <HolderCount count={b.holders} lead={b.swing ? `${b.swing} swings` : undefined} />
         </View>
       ))}
     </View>

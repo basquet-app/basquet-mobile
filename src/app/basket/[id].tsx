@@ -82,9 +82,8 @@ export default function BasketScreen() {
     >
       <BasketHero basket={basket} />
       {position ? <HoldingSummary position={position} /> : null}
+      {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
       <BasketChart series={series} days={days} trades={trades} />
-      {/* Under the chart, so the price line stays in view; the card is a nudge, not the headline. */}
-      {held ? <HolderRebalance basketId={basket.id} /> : null}
       <BasketTabs basket={basket} />
     </Screen>
   );

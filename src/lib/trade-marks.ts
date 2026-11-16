@@ -5,8 +5,9 @@ export type ChartMark = { index: number; label: string; tone: Trade["side"] };
 const LABELS: Record<Trade["side"], string> = { buy: "B", sell: "S", gift: "G" };
 
 // Each trade on the point for its day (or the next one shown), if inside the range; one mark per side per point at most.
-// On 1H and 1D the points are times, so the trade's time places it.
-export function tradeMarks(days: string[] | undefined, trades: Trade[] | undefined): ChartMark[] {
+// On 1H and 1D the points are times, so the trade's time places it. `from` is when the range starts: a trade after it but before the
+// first point (prices only started being kept part way through) sits on the first point instead of being dropped.
+export function tradeMarks(days: string[] | undefined, trades: Trade[] | undefined, from?: string): ChartMark[] {
   if (!days?.length || !trades?.length) return [];
   const timed = days[0].length > 10;
   const seen = new Set<string>();
@@ -15,7 +16,8 @@ export function tradeMarks(days: string[] | undefined, trades: Trade[] | undefin
     if (!when) return [];
     // A trade after the last close (today, before tonight's price) sits on the last point.
     const found = days.findIndex((d) => d >= when);
-    const index = when < days[0] ? -1 : found < 0 ? days.length - 1 : found;
+    const early = when < days[0];
+    const index = early ? (from && when >= from ? 0 : -1) : found < 0 ? days.length - 1 : found;
     const key = `${index}-${t.side}`;
     if (index < 0 || seen.has(key)) return [];
     seen.add(key);

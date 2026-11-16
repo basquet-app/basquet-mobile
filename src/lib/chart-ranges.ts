@@ -14,5 +14,10 @@ export const rangeQuery = (range: string) => (isIntraday(range) ? { refetchInter
 // Each point's day, or its time on 1H and 1D, from a history response.
 export const pointTimes = (points?: { day: string; at?: string }[]) => points?.map((p) => p.at ?? p.day);
 
+const RANGE_MS: Record<string, number> = { "1H": 3_600_000, "1D": 86_400_000 };
+
+// When a short range starts (now minus an hour or a day), as an ISO time; longer ranges don't need it.
+export const rangeStart = (range: string, now = Date.now()) => (RANGE_MS[range] ? new Date(now - RANGE_MS[range]).toISOString() : undefined);
+
 // What the change next to a chart covers: "Past hour", "Past day", "Past 1M".
 export const pastLabel = (range: string) => (range === "1H" ? "Past hour" : range === "1D" ? "Past day" : `Past ${range}`);

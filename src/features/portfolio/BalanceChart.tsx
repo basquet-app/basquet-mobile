@@ -6,6 +6,7 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
 import { rangeLabels } from "@/lib/range-dates";
+import { rangeStart } from "@/lib/chart-ranges";
 import { tradeMarks } from "@/lib/trade-marks";
 import type { Trade } from "@/types/portfolio";
 
@@ -24,7 +25,7 @@ export function BalanceChart({ series, days, trades, current }: BalanceChartProp
     <View className="gap-4">
       <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} className="px-4" />
       {loaded ? (
-        <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={young ? undefined : rangeLabels(range, values.length, undefined, undefined, days?.[range])} formatValue={formatUsd} down={changePct(values) < 0} marks={young ? [] : tradeMarks(days?.[range], trades)} />
+        <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={young ? undefined : rangeLabels(range, values.length, undefined, undefined, days?.[range])} formatValue={formatUsd} down={changePct(values) < 0} marks={young ? [] : tradeMarks(days?.[range], trades, rangeStart(range))} />
       ) : (
         <SkeletonGroup>
           <LineChartSkeleton />

@@ -1,49 +1,65 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
+import { BottomSheet } from "@/components/dialogs/BottomSheet";
 import { Button } from "@/components/ui/Button";
-import { IconChip } from "@/components/ui/IconChip";
 import { Text } from "@/components/ui/Text";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { pct, SHOW_DRIFT_BPS } from "@/lib/drift";
 import { rebalancePreview } from "@/lib/rebalance-preview";
 import { useHeldPosition } from "@/services/rebalance";
+import { RebalanceBanner } from "./RebalanceBanner";
 import { WeightBars } from "./WeightBars";
 import { WeightsUpdateCard } from "./WeightsUpdateCard";
 
 // "Keep my current mix" holds for this app session, so the same update doesn't keep asking.
 const kept = new Set<string>();
 
-// For holders on the basket screen: a waiting weights update first, else how far the basket has drifted, with Rebalance.
-export function HolderRebalance({ basketId }: { basketId: string }) {
+// For holders on the basket screen: "Rebalance needed" up top when the maker changed the weights or prices pushed the mix off
+// target; tapping it opens a sheet with what moved and what a rebalance would trade.
+export function HolderRebalance({ basketId, basketName }: { basketId: string; basketName: string }) {
   const position = useHeldPosition(basketId);
   const router = useRouter();
   const allowed = useTradeGuard();
+  const [open, setOpen] = useState(false);
   const [, redraw] = useState(0);
   if (!position) return null;
   const key = `${basketId}:${position.latestVersion}`;
-  const open = (mode?: "update") => allowed() && router.push({ pathname: "/rebalance/[id]", params: mode ? { id: basketId, mode } : { id: basketId } });
+  const review = (mode?: "update") => {
+    setOpen(false);
+    if (allowed()) router.push({ pathname: "/rebalance/[id]", params: mode ? { id: basketId, mode } : { id: basketId } });
+  };
   const drift = position.driftBps ?? 0;
+  const update = position.update && !kept.has(key) ? position.update : null;
+  const trades = rebalancePreview(position.weights, Number(position.value));
+  // On target, with no update waiting, is the normal state, so it shows nothing. So is drift on a holding too small for any
+  // swap to clear the $1 minimum: a rebalance would trade nothing, so asking for one would never go away.
+  if (!update && (drift < SHOW_DRIFT_BPS || !trades.length)) return null;
 
-  if (position.update && !kept.has(key))
-    return <WeightsUpdateCard update={position.update} onAccept={() => open("update")} onKeep={() => (kept.add(key), redraw((n) => n + 1))} />;
-  if (drift >= SHOW_DRIFT_BPS)
-    return (
-      // A warning, not a note: the mix has moved, and here is what putting it back would trade, stock by stock.
-      <View className="mx-4 gap-4 rounded-lg border border-amber/30 bg-amber-soft p-4">
-        <View className="flex-row items-center gap-3">
-          <IconChip icon="swap" size="sm" />
-          <View className="min-w-0 flex-1">
-            <Text className="text-control font-semibold">{`${pct(drift)} off target`}</Text>
-            <Text className="text-small text-ink-2">{"Prices moved, so the mix drifted."}</Text>
+  return (
+    <>
+      <RebalanceBanner title="Rebalance needed" detail={update ? "The maker changed the weights" : `${pct(drift)} off target`} onPress={() => setOpen(true)} />
+      <BottomSheet visible={open} onClose={() => setOpen(false)} label="Rebalance details">
+        {update ? (
+          <WeightsUpdateCard update={update} onAccept={() => review("update")} onKeep={() => (kept.add(key), setOpen(false), redraw((n) => n + 1))} className="" />
+        ) : (
+          <View className="gap-5">
+            <View className="gap-1">
+              <Text className="text-status font-semibold">{`${basketName} is ${pct(drift)} off target`}</Text>
+              <Text className="text-ink-2">Prices moved, so your mix drifted from the basket’s weights. Rebalancing sells what’s over and buys what’s under.</Text>
+            </View>
+            <WeightBars rows={position.weights} trades={trades} />
+            <View className="gap-2.5">
+              <Button size="lg" icon="swap" onPress={() => review()}>
+                Review rebalance
+              </Button>
+              <Button size="lg" variant="ghost" onPress={() => setOpen(false)}>
+                Not now
+              </Button>
+            </View>
           </View>
-        </View>
-        <WeightBars rows={position.weights} trades={rebalancePreview(position.weights, Number(position.value))} />
-        <Button variant="secondary" icon="swap" onPress={() => open()}>
-          Review rebalance
-        </Button>
-      </View>
-    );
-  // On target is the normal state, so it shows nothing.
-  return null;
+        )}
+      </BottomSheet>
+    </>
+  );
 }

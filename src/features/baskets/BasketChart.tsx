@@ -6,7 +6,7 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Delta } from "@/components/ui/Delta";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
-import { pastLabel } from "@/lib/chart-ranges";
+import { pastLabel, rangeStart } from "@/lib/chart-ranges";
 import { rangeLabels } from "@/lib/range-dates";
 import { tradeMarks } from "@/lib/trade-marks";
 import type { Trade } from "@/types/portfolio";
@@ -23,7 +23,7 @@ export function BasketChart({ series, days, trades }: BasketChartProps) {
   const at = index ?? values.length - 1;
   const labels = rangeLabels(range, values.length, undefined, undefined, days?.[range]);
   const period = index == null ? pastLabel(range) : labels[at];
-  const marks = tradeMarks(days?.[range], trades);
+  const marks = tradeMarks(days?.[range], trades, rangeStart(range));
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between px-4">
