@@ -64,9 +64,12 @@ async function send<T>(path: string, { method = "GET", body, idempotencyKey }: R
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json().catch(() => undefined);
+  // A body cut off mid-download (connection dropped, app backgrounded) is a failed request, so the query retries instead of
+  // treating an empty object as the answer.
+  if (res.ok && data === undefined) throw new ApiError(0, "incomplete_response", "The connection dropped. Try again.");
   if (!res.ok) {
-    const error = (data as { error?: { code?: string; message?: string; reasons?: string[] } & Record<string, unknown> }).error;
+    const error = ((data ?? {}) as { error?: { code?: string; message?: string; reasons?: string[] } & Record<string, unknown> }).error;
     throw new ApiError(res.status, error?.code ?? "error", error?.message ?? `Request failed (${res.status})`, error?.reasons ?? [], error ?? {});
   }
   return data as T;

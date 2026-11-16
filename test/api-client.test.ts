@@ -35,4 +35,9 @@ describe("api client", () => {
     fetchMock.mockResolvedValue(reply(409, { error: { code: "basket_exists", message: "Chip Kings already has these stocks and weights", basketId: "chip-kings", basketName: "Chip Kings" } }));
     await expect(api("/baskets")).rejects.toEqual(expect.objectContaining({ code: "basket_exists", details: expect.objectContaining({ basketId: "chip-kings", basketName: "Chip Kings" }) }));
   });
+
+  it("fails a response cut off mid-download instead of returning an empty answer", async () => {
+    fetchMock.mockResolvedValue({ status: 200, ok: true, json: async () => Promise.reject(new SyntaxError("JSON Parse error")) });
+    await expect(api("/baskets/x/holders")).rejects.toEqual(expect.objectContaining({ code: "incomplete_response" }));
+  });
 });
