@@ -46,6 +46,7 @@ export default function PersonScreen() {
     <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={<ProfileMenu person={person} mine={handle === me.handle} />} />}>
       <ProfileCard
         person={person}
+        xHandle={profile.xHandle}
         stats={[
           { label: "followers", value: profile.followers },
           { label: "following", value: profile.following },

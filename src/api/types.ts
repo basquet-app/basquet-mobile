@@ -37,7 +37,7 @@ export type PostDto = {
 };
 export type PageDto<T> = { posts: T[]; next: string | null };
 
-export type ProfileDto = { person: Person; followers: number; following: number; isFollowing: boolean };
+export type ProfileDto = { person: Person; xHandle?: string | null; followers: number; following: number; isFollowing: boolean };
 
 export type NotificationDto = { id: string; icon: string; title: string; body: string; href: string; createdAt: string; unread: boolean };
 
