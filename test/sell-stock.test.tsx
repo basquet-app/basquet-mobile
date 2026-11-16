@@ -23,6 +23,9 @@ describe("sell one stock", () => {
     const { result } = await renderHook(() => useOrder({ basketId: "chip-kings", side: "Sell", balance: 40, minAmount: 1, initialAmount: "40", ticker: "NVDA" }), { wrapper });
     await act(() => result.current.submit());
     expect(mockApi).toHaveBeenCalledWith("/orders", { method: "POST", body: { kind: "sell_stock", basketId: "chip-kings", ticker: "NVDA", amount: "all" }, idempotencyKey: "key-1" });
+    // A filled order stays on processing until the steps have all been shown, then the result opens.
+    expect(result.current.step).toBe("processing");
+    await act(async () => result.current.showResult());
     expect(result.current.step).toBe("done");
   });
 });

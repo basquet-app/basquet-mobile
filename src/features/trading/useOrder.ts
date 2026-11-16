@@ -6,7 +6,6 @@ import { useToast } from "@/components/toasts/toast-context";
 import { CADENCE } from "@/constants/frequencies";
 import { intentKeys } from "@/lib/intent-keys";
 import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
-import { STEP_MS } from "./OrderProcessing";
 
 type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
 
@@ -25,6 +24,8 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
   // The latest state of the order while it runs, so processing shows what has really filled.
   const [live, setLive] = useState<OrderDto | undefined>();
   const [error, setError] = useState<string | undefined>();
+  // A filled order waits here until the processing screen has shown all three steps.
+  const [filled, setFilled] = useState(false);
   const client = useQueryClient();
   const place = usePlaceOrder();
   const startRecurring = useStartRecurring();
@@ -32,7 +33,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
 
   async function submit() {
     setStep("processing");
-    const started = Date.now();
+    setFilled(false);
     try {
       // Selling everything you hold sends "all", so rounding never leaves dust behind.
       const all = side === "Sell" && Math.abs(value - balance) < 0.01;
@@ -42,6 +43,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
       const order = await place(request, keys.for(JSON.stringify(request)), setLive);
       keys.settled();
       setResult(order);
+      setLive(order);
       if (order.status === "failed") throw new Error(order.failureReason ?? "Nothing was charged. Try again in a moment.");
       // The buy is done either way: a repeat that couldn't be set up is its own message, never "your order failed".
       if (side === "Buy" && CADENCE[frequency]) {
@@ -49,10 +51,9 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
           toast({ kind: "err", title: "Couldn’t set up the recurring buy", description: "Your buy went through. Set up the recurring buy again from the basket." }),
         );
       }
-      // Let the fill's last steps finish ticking (they never run ahead of the real fill) before the result shows.
-      const steps = 3;
-      await new Promise((r) => setTimeout(r, Math.max(0, steps * STEP_MS - (Date.now() - started))));
-      setStep(isPending(order) ? "pending" : "done");
+      // Still running: say so now. Filled: the processing screen finishes ticking its steps, then calls showResult.
+      if (isPending(order)) setStep("pending");
+      else setFilled(true);
     } catch (e) {
       // Refreshing your account flips the screen to the not-eligible state.
       if (errorCode(e) === "not_eligible") client.invalidateQueries({ queryKey: ["me"] });
@@ -75,6 +76,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
     invalid: value <= 0 || value > balance + 0.005 || (side === "Buy" && value < minAmount),
     repeats: frequency === "once" ? undefined : frequency,
     submit,
+    showResult: () => filled && setStep("done"),
     retry: () => setStep("form"),
   };
 }

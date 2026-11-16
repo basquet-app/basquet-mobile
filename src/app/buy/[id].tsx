@@ -34,7 +34,7 @@ function OrderScreen() {
   if (tradingOff) return <TurnOnTrading onClose={close} />;
 
   if (order.step === "processing")
-    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} order={order.live} onClose={close} />;
+    return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} order={order.live} onClose={close} onShown={order.showResult} />;
   if (order.step === "failed")
     return (
       <StatusView
@@ -60,7 +60,7 @@ function OrderScreen() {
         kind="ok"
         icon="repeat"
         title={`Still ${side === "Sell" ? "selling" : "buying"} ${ticker ?? basket.name}`}
-        description="This is taking longer than usual. It will show in Portfolio when it’s done, and we’ll let you know. You don’t need to try again."
+        description="This is taking longer than usual. It will show in Portfolio when it’s done. You don’t need to try again."
         actions={
           <Button size="lg" onPress={close}>
             Done
