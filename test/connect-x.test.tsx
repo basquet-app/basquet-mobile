@@ -10,7 +10,9 @@ const mockLink = jest.fn(async () => ({}));
 jest.mock("@privy-io/expo", () => ({
   usePrivy: () => ({ user: { id: "privy-1", linked_accounts: [] } }),
   useLinkWithOAuth: () => ({ link: mockLink, state: { status: "initial" } }),
+  useUnlinkOAuth: () => ({ unlinkOAuth: mockUnlink }),
 }));
+const mockUnlink = jest.fn(async () => ({}));
 
 beforeEach(() => {
   toast.mockClear();
@@ -18,6 +20,14 @@ beforeEach(() => {
 });
 
 describe("Connect X", () => {
+  it("disconnects X and clears the handle", async () => {
+    mockApi.mockImplementation(async (path: string) => (path === "/me" ? { user: { handle: "nia", xHandle: "nia_x" } } : { user: { handle: "nia", xHandle: null } }));
+    await renderWithData(<XAccountRow />);
+    await userEvent.press(await screen.findByRole("button", { name: "Disconnect" }));
+    expect(mockApi).toHaveBeenCalledWith("/me/x", { method: "DELETE" });
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({ kind: "ok", title: "X disconnected" }));
+  });
+
   it("links X through Privy, syncs it, then shows the handle", async () => {
     mockApi.mockImplementation(async (path: string) => (path === "/me" ? { user: { handle: "nia", xHandle: null } } : { user: { handle: "nia", xHandle: "nia_x" } }));
     await renderWithData(<XAccountRow />);
