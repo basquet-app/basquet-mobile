@@ -10,6 +10,8 @@ import { CountUp } from "@/components/motion/CountUp";
 import { Rise } from "@/components/motion/Reveal";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
+import { AppBar } from "@/components/navigation/AppBar";
+import { CardShareButtons } from "@/features/share/CardShareButtons";
 import { useCardShare } from "@/features/share/useCardShare";
 import { basketUrl, postUrl } from "@/lib/share";
 import { enablePush } from "@/services/devices";
@@ -39,8 +41,7 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
     setPosted(id);
     return postUrl(id);
   };
-  const { cardRef, shareCard } = useCardShare();
-  const shareSheet = async () => shareCard(line, await link());
+  const { cardRef, shareToX, copyImage } = useCardShare();
   const close = () => {
     // Only a written note becomes a post; the backend ties it to this filled order.
     if (!posted && note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
@@ -49,18 +50,18 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
   return (
     <Screen
       backdrop
-      header={<View className="pt-safe" />}
-      footer={
-        <Dock>
-          {/* Side by side so the dock stays one row tall; Done closes, so there's no × up top. */}
-          <View className="flex-row gap-2.5">
-            <Button size="lg" variant="tertiary" onPress={close} className="flex-1">
+      header={
+        <AppBar
+          right={
+            <Button variant="ghost" size="sm" onPress={close}>
               Done
             </Button>
-            <Button size="lg" icon="share" onPress={shareSheet} className="flex-1">
-              Share
-            </Button>
-          </View>
+          }
+        />
+      }
+      footer={
+        <Dock>
+          <CardShareButtons onCopy={copyImage} onX={() => shareToX(line, link())} />
         </Dock>
       }
     >
