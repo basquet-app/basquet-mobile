@@ -9,7 +9,7 @@ import { rangeLabels } from "@/lib/range-dates";
 
 // Your whole balance over time, baskets plus cash, matching the total above it; deposits and withdrawals show as steps.
 // The tag shows the latest value.
-export function BalanceChart({ series, current }: { series: Record<string, number[] | undefined>; current?: number }) {
+export function BalanceChart({ series, days, current }: { series: Record<string, number[] | undefined>; days?: Record<string, string[] | undefined>; current?: number }) {
   const [range, setRange] = useState("1Y");
   const loaded = series[range];
   const history = loaded ?? [];
@@ -20,7 +20,7 @@ export function BalanceChart({ series, current }: { series: Record<string, numbe
     <View className="gap-4">
       <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} className="px-4" />
       {loaded ? (
-        <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={young ? undefined : rangeLabels(range, values.length)} formatValue={formatUsd} down={changePct(values) < 0} />
+        <LineChart values={values} tip={formatUsd(values[values.length - 1] ?? 0)} labels={young ? undefined : rangeLabels(range, values.length, undefined, undefined, days?.[range])} formatValue={formatUsd} down={changePct(values) < 0} />
       ) : (
         <SkeletonGroup>
           <LineChartSkeleton />

@@ -6,19 +6,24 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Delta } from "@/components/ui/Delta";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
+import { pastLabel } from "@/lib/chart-ranges";
 import { rangeLabels } from "@/lib/range-dates";
 
-type Trade = { day: string; side: "buy" | "sell" };
+type Trade = { day: string; side: "buy" | "sell"; at?: string };
 type BasketChartProps = { series: Record<string, number[] | undefined>; days?: Record<string, string[] | undefined>; trades?: Trade[] };
 
 // Each trade on the point for its day (or the next one shown), if inside the range; one B and one S per point at most.
+// On 1H and 1D the points are times, so the trade's time places it.
 function tradeMarks(days: string[] | undefined, trades: Trade[] | undefined) {
   if (!days?.length || !trades?.length) return [];
+  const timed = days[0].length > 10;
   const seen = new Set<string>();
   return trades.flatMap((t) => {
+    const when = timed ? t.at : t.day;
+    if (!when) return [];
     // A trade after the last close (today, before tonight's price) sits on the last point.
-    const found = days.findIndex((d) => d >= t.day);
-    const index = t.day < days[0] ? -1 : found < 0 ? days.length - 1 : found;
+    const found = days.findIndex((d) => d >= when);
+    const index = when < days[0] ? -1 : found < 0 ? days.length - 1 : found;
     const key = `${index}-${t.side}`;
     if (index < 0 || seen.has(key)) return [];
     seen.add(key);
@@ -34,7 +39,8 @@ export function BasketChart({ series, days, trades }: BasketChartProps) {
   const loaded = series[range];
   const values = loaded ?? [];
   const at = index ?? values.length - 1;
-  const period = index == null ? `Past ${range}` : rangeLabels(range, values.length)[at];
+  const labels = rangeLabels(range, values.length, undefined, undefined, days?.[range]);
+  const period = index == null ? pastLabel(range) : labels[at];
   const marks = tradeMarks(days?.[range], trades);
   return (
     <View className="gap-3">
@@ -43,7 +49,7 @@ export function BasketChart({ series, days, trades }: BasketChartProps) {
         <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} />
       </View>
       {loaded ? (
-        <LineChart values={values} onScrub={setIndex} className="h-55" tip={formatUsd(values[values.length - 1] ?? 0)} labels={rangeLabels(range, values.length)} formatValue={formatUsd} down={changePct(values) < 0} marks={marks} />
+        <LineChart values={values} onScrub={setIndex} className="h-55" tip={formatUsd(values[values.length - 1] ?? 0)} labels={labels} formatValue={formatUsd} down={changePct(values) < 0} marks={marks} />
       ) : (
         <SkeletonGroup>
           <LineChartSkeleton className="h-55" />

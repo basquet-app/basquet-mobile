@@ -13,7 +13,7 @@ type DeltaProps = {
 };
 
 export function Delta({ value, period, size = "md", className }: DeltaProps) {
-  const dir = direction(value);
+  const dir = direction(Number(value.toFixed(2)));
   return (
     <Text className={cn("font-semibold", SIZES[size], COLORS[dir], className)}>
       {formatPct(value)}

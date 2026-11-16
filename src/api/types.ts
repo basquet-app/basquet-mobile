@@ -13,18 +13,18 @@ export type StockDto = { ticker: string; name: string; price: string; change: nu
 export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean; notifications?: Partial<Record<NotificationPrefKey, boolean>> };
 
 export type PortfolioDto = {
-  tradeHistory?: Record<string, { day: string; side: "buy" | "sell" }[]>;
+  tradeHistory?: Record<string, { day: string; side: "buy" | "sell"; at?: string }[]>;
   cash: string;
   onHold: string;
   invested: string;
   total: string;
   change: string;
   changePct: number;
-  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; trades?: { day: string; side: "buy" | "sell" }[]; returnPct: number; weight: number; driftBps?: number | null }[];
+  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; trades?: { day: string; side: "buy" | "sell"; at?: string }[]; returnPct: number; weight: number; driftBps?: number | null }[];
   exposure: { ticker: string; value: string; weight: number }[];
 };
 
-export type HistoryDto = { period: string; points: { day: string; value: number | string }[] };
+export type HistoryDto = { period: string; points: { day: string; at?: string; value: number | string }[] };
 
 export type PostDto = {
   id: string;

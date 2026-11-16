@@ -2,12 +2,12 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { toBasket, toStock } from "@/api/mappers";
 import type { BasketDto, HistoryDto, StockDto } from "@/api/types";
+import { ASSET_RANGES as SERIES_PERIODS, LIVE_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
 import type { Basket } from "@/types/basket";
 import type { Stock } from "@/types/stock";
 
 const NONE: Basket[] = [];
 const NO_STOCKS: Record<string, Stock> = {};
-const SERIES_PERIODS = ["1M", "6M", "1Y"] as const;
 
 export const basketsQuery = {
   queryKey: ["baskets"],
@@ -17,6 +17,7 @@ export const basketsQuery = {
 export const stocksQuery = {
   queryKey: ["stocks"],
   queryFn: async () => Object.fromEntries((await api<{ stocks: StockDto[] }>("/stocks")).stocks.map((s) => [s.ticker, toStock(s)])),
+  refetchInterval: LIVE_MS,
 };
 
 export function useBaskets(): Basket[] {
@@ -53,15 +54,16 @@ export function useBasketSeries(id: string): Record<string, number[] | undefined
     queries: SERIES_PERIODS.map((period) => ({
       queryKey: ["basket-history", id, period],
       queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`),
+      ...rangeQuery(period),
     })),
   });
   return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, results[i].isPending ? undefined : (results[i].data?.points ?? []).map((p) => Number(p.value) * 100)]));
 }
 
-// The day of each point in useBasketSeries (same queries, so no extra requests), to place marks like "Bought".
+// The day (or time, on 1H and 1D) of each point in useBasketSeries (same queries, so no extra requests), to place the B and S marks.
 export function useBasketSeriesDays(id: string): Record<string, string[] | undefined> {
-  const results = useQueries({ queries: SERIES_PERIODS.map((period) => ({ queryKey: ["basket-history", id, period], queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`) })) });
-  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, results[i].data?.points.map((p) => p.day)]));
+  const results = useQueries({ queries: SERIES_PERIODS.map((period) => ({ queryKey: ["basket-history", id, period], queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`), ...rangeQuery(period) })) });
+  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, pointTimes(results[i].data?.points)]));
 }
 
 export const basketsBy = (baskets: Basket[], handle: string) => baskets.filter((b) => b.curator.handle === handle);

@@ -16,8 +16,10 @@ export function formatUsdShort(value: number) {
 }
 
 export function formatPct(value: number, digits = 2) {
-  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
-  return `${sign}${Math.abs(value).toFixed(digits)}%`;
+  // Signed after rounding, so a tiny dip reads 0.00%, not −0.00%.
+  const shown = Number(value.toFixed(digits));
+  const sign = shown > 0 ? "+" : shown < 0 ? "−" : "";
+  return `${sign}${Math.abs(shown).toFixed(digits)}%`;
 }
 
 export function formatSignedUsd(value: number) {

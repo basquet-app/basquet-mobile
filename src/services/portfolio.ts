@@ -5,14 +5,14 @@ import type { HistoryDto, PortfolioDto, RecurringDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
 import type { Portfolio, PortfolioPosition } from "@/types/portfolio";
 import { useIsGuest } from "@/features/auth/guest";
+import { CHART_RANGES as PERIODS, LIVE_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
 import type { AllocationItem, Stock } from "@/types/stock";
 import { basketStocks, useBaskets, useStocks } from "./catalog";
 
-const PERIODS = ["1M", "6M", "1Y", "ALL"] as const;
 // By stock shows the five biggest holdings, then the rest as one "Other" slice.
 const TOP_STOCKS = 5;
 
-export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<PortfolioDto>("/portfolio") };
+export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<PortfolioDto>("/portfolio"), refetchInterval: LIVE_MS };
 export const recurringQuery = { queryKey: ["recurring"], queryFn: async () => (await api<{ recurring: RecurringDto[] }>("/recurring")).recurring.map(toRecurring) };
 
 export function usePortfolio(): Portfolio {
@@ -62,12 +62,21 @@ export function useExposure(): AllocationItem[] {
   return rest > 0 ? [...top, { label: "Other", weight: Math.round(rest), color: "other" as const }] : top;
 }
 
+const usePortfolioHistory = () =>
+  useQueries({
+    queries: PERIODS.map((period) => ({ queryKey: ["portfolio-history", period], queryFn: () => api<HistoryDto>(`/portfolio/history?period=${period}`), ...rangeQuery(period) })),
+  });
+
 // What you hold, day by day, for each chart range; undefined while that range loads.
 export function usePortfolioSeries(): Record<string, number[] | undefined> {
-  const results = useQueries({
-    queries: PERIODS.map((period) => ({ queryKey: ["portfolio-history", period], queryFn: () => api<HistoryDto>(`/portfolio/history?period=${period}`) })),
-  });
+  const results = usePortfolioHistory();
   return Object.fromEntries(PERIODS.map((period, i) => [period, results[i].isPending ? undefined : (results[i].data?.points ?? []).map((p) => Number(p.value))]));
+}
+
+// The day (or time, on 1H and 1D) of each point in usePortfolioSeries, from the same queries.
+export function usePortfolioSeriesDays(): Record<string, string[] | undefined> {
+  const results = usePortfolioHistory();
+  return Object.fromEntries(PERIODS.map((period, i) => [period, pointTimes(results[i].data?.points)]));
 }
 
 // The stocks inside your baskets that moved most today, biggest swing first.

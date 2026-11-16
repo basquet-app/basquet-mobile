@@ -1,5 +1,4 @@
 export { SUPPORT_EMAIL } from "./env";
-export const RANGES = ["1M", "6M", "1Y", "ALL"] as const;
 export const HIDDEN_AMOUNT = "******";
 
 export const ASK_NOTE = "Ask can be wrong. Not financial advice.";
