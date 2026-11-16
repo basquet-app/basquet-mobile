@@ -23,7 +23,8 @@ export function Section({ title, badge, action, meta, children, className }: Sec
       {title ? (
         <View className="flex-row items-baseline justify-between gap-3 px-4">
           <View className="flex-row items-center gap-3">
-            <Text className="pr-0.5 text-title font-semibold">{title}</Text>
+            {/* Room after the last letter: iOS clips the final glyph of tightly spaced titles otherwise. */}
+            <Text className="pr-1.5 text-title font-semibold">{title}</Text>
             {badge}
           </View>
           {action ? (

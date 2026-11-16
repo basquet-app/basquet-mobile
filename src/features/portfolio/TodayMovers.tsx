@@ -6,7 +6,7 @@ import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
 import { useTodaysMovers } from "@/services/portfolio";
 
-// Under the balance, why it moved today: the biggest movers in your baskets as small glass chips.
+// Under the balance, why it moved today: the biggest movers in your baskets as small glass chips; each opens its stock page.
 export function TodayMovers() {
   const router = useRouter();
   const movers = useTodaysMovers();
@@ -18,7 +18,7 @@ export function TodayMovers() {
           key={s.ticker}
           onPress={() => {
             tap();
-            router.push("/portfolio");
+            router.push({ pathname: "/stock/[ticker]", params: { ticker: s.ticker } });
           }}
           className="flex-row items-center gap-1.5 rounded-full border border-glass-line bg-glass py-1 pr-3 pl-1 active:opacity-80"
         >
