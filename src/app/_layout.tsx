@@ -58,7 +58,7 @@ function RootLayout() {
   }
   if (!PRIVY_APP_ID) return <MissingConfig />;
   return (
-    <PrivyProvider appId={PRIVY_APP_ID} clientId={PRIVY_CLIENT_ID} config={{ embedded: { ethereum: { createOnLogin: "users-without-wallets" } } }}>
+    <PrivyProvider appId={PRIVY_APP_ID} clientId={PRIVY_CLIENT_ID} config={{ embedded: { ethereum: { createOnLogin: "off" } } }}>
       <QueryClientProvider client={queryClient}>
         <AuthBridge />
         <App />
