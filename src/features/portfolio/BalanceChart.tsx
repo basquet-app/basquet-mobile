@@ -7,7 +7,8 @@ import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
 import { rangeLabels } from "@/lib/range-dates";
 
-// What your baskets are worth over time (cash left out, so deposits don't look like gains). The tag shows the latest value.
+// Your whole balance over time, baskets plus cash, matching the total above it; deposits and withdrawals show as steps.
+// The tag shows the latest value.
 export function BalanceChart({ series, current }: { series: Record<string, number[] | undefined>; current?: number }) {
   const [range, setRange] = useState("1Y");
   const loaded = series[range];

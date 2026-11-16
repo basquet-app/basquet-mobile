@@ -35,7 +35,7 @@ export default function PortfolioScreen() {
         changePct={portfolio.changePct} onRetry={portfolio.retry}
       />
       <TodayMovers />
-      <BalanceChart series={series} current={portfolio.invested} />
+      <BalanceChart series={series} current={portfolio.value} />
       <Section
         title="Baskets"
         action={{
