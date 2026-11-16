@@ -41,6 +41,12 @@ export function usePositions(): (PortfolioPosition & { basket: Basket })[] {
   });
 }
 
+// Every day you bought or sold this basket, even if you've since sold it all, for the B and S marks on its chart.
+export function useTradeDays(basketId: string) {
+  const enabled = !useIsGuest();
+  return useQuery({ ...portfolioQuery, enabled }).data?.tradeHistory?.[basketId] ?? [];
+}
+
 export function useHeldPosition(basketId: string) {
   return usePortfolio().positions.find((p) => p.basketId === basketId);
 }

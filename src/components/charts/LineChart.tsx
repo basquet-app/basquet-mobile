@@ -86,13 +86,19 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
             {point ? <Line x1={point[0]} x2={point[0]} y1={point[1]} y2={box.h} stroke={accent} strokeWidth={1.5} strokeDasharray="3 4" /> : null}
             {point ? <Circle cx={point[0]} cy={point[1]} r={5} fill={accent} stroke={COLORS.canvas} strokeWidth={2} /> : null}
             {/* Over the end dot, so a trade made today still shows. */}
-            {marks.map((m) => {
+            {marks.map((m, i) => {
               const at = points[m.index];
               if (!at) return null;
+              // A buy and a sell on the same day sit side by side instead of one hiding the other.
+              const shared = marks.filter((o) => o.index === m.index);
+              const pair = shared.length > 1;
+              const edge = pair ? 2 * MARK_R + 1 : MARK_R;
+              const centre = Math.min(Math.max(at[0], edge), box.w - edge);
+              const x = centre + (pair ? (shared.indexOf(m) === 0 ? -1 : 1) * (MARK_R + 1) : 0);
               return (
-                <G key={`${m.index}-${m.label}`}>
-                  <Circle cx={at[0]} cy={at[1]} r={MARK_R} fill={m.down ? COLORS.down : COLORS.lime} stroke={COLORS.canvas} strokeWidth={1.5} />
-                  <SvgText x={at[0]} y={at[1] + 3.5} textAnchor="middle" fontSize={10} fontWeight="700" fontFamily={FONT} fill={COLORS.onLime}>
+                <G key={`${m.index}-${m.label}-${i}`}>
+                  <Circle cx={x} cy={at[1]} r={MARK_R} fill={m.down ? COLORS.down : COLORS.lime} stroke={COLORS.canvas} strokeWidth={1.5} />
+                  <SvgText x={x} y={at[1] + 3.5} textAnchor="middle" fontSize={10} fontWeight="700" fontFamily={FONT} fill={COLORS.onLime}>
                     {m.label}
                   </SvgText>
                 </G>

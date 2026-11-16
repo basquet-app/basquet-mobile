@@ -13,6 +13,7 @@ export type StockDto = { ticker: string; name: string; price: string; change: nu
 export type MeDto = Person & { id: string; walletAddress: string | null; walletDelegated: boolean; cash: string; eligible?: boolean; xHandle?: string | null; alerts?: boolean; notifications?: Partial<Record<NotificationPrefKey, boolean>> };
 
 export type PortfolioDto = {
+  tradeHistory?: Record<string, { day: string; side: "buy" | "sell" }[]>;
   cash: string;
   onHold: string;
   invested: string;

@@ -15,7 +15,7 @@ import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
 import { useBasket, useBasketMissing, useBasketSeries, useBasketSeriesDays } from "@/services/catalog";
 import { useIsGuest } from "@/features/auth/guest";
-import { useHeldPosition } from "@/services/portfolio";
+import { useHeldPosition, useTradeDays } from "@/services/portfolio";
 import { HoldingSummary } from "@/features/baskets/HoldingSummary";
 import { useCurrentUser } from "@/services/session";
 import { isCurated } from "@/lib/curated";
@@ -30,6 +30,7 @@ export default function BasketScreen() {
   const held = position?.value;
   const series = useBasketSeries(id);
   const days = useBasketSeriesDays(id);
+  const trades = useTradeDays(id);
   const me = useCurrentUser();
   const missing = useBasketMissing(id);
   const goBack = useGoBack();
@@ -82,7 +83,7 @@ export default function BasketScreen() {
       <BasketHero basket={basket} />
       {position ? <HoldingSummary position={position} /> : null}
       {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
-      <BasketChart series={series} days={days} trades={position?.trades} />
+      <BasketChart series={series} days={days} trades={trades} />
       <BasketTabs basket={basket} />
     </Screen>
   );
