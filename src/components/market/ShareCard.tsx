@@ -7,25 +7,28 @@ import { isCurated } from "@/lib/curated";
 import { formatPct } from "@/lib/format";
 import { returnPeriod } from "@/lib/return-period";
 import type { Basket } from "@/types/basket";
+import { ShareCardGlow } from "./ShareCardGlow";
 import { StockIcon, type StockIconSize } from "./StockIcon";
 
 // Ball sizes by weight, the design system's 40–72px scale brought down to the phone card.
 const BALLS: StockIconSize[] = [24, 28, 32, 36];
 
-// The design system's ShareCard at phone size: the same card the basket link unfurls as on X, so what you see is what you post.
-export function ShareCard({ basket }: { basket: Basket }) {
+// The design system's ShareCard at phone size: the same card the basket link unfurls as on X (glows included), so what you
+// see is what you post. `noMaker` leaves out the maker pill, e.g. on your own new basket, where the basket is the subject.
+export function ShareCard({ basket, noMaker }: { basket: Basket; noMaker?: boolean }) {
   const up = basket.returnPct >= 0;
   const top = basket.allocation.slice(0, 6);
   const maxW = Math.max(1, ...top.map((a) => a.weight || 1));
   return (
-    <View className="w-full gap-6 overflow-hidden rounded-lg border border-glass-line bg-surface p-5">
+    <View className="w-full gap-6 overflow-hidden rounded-lg border border-glass-line p-5">
+      <ShareCardGlow />
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
           <LogoMark size={20} />
           <Text className="text-control font-bold">basquet</Text>
         </View>
         {/* Basquet's own baskets don't name a maker, matching the basket page and the X card. */}
-        {isCurated(basket) ? null : (
+        {isCurated(basket) || noMaker ? null : (
           <View className="flex-row items-center gap-1.5 rounded-full border border-glass-line bg-glass-2 py-0.5 pr-2.5 pl-0.5">
             <Avatar name={basket.curator.name} src={basket.curator.avatar} size="sm" />
             <Text className="text-small font-semibold">@{basket.curator.handle}</Text>

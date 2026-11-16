@@ -47,7 +47,7 @@ export function BasketCreated({ basket, onOpen }: { basket: Basket; onOpen: () =
       </View>
       <Rise step={2} className="px-4 pt-5">
         <View ref={cardRef} collapsable={false}>
-          <ShareCard basket={basket} />
+          <ShareCard basket={basket} noMaker />
         </View>
       </Rise>
     </Screen>
