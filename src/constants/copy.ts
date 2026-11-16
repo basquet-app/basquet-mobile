@@ -3,8 +3,6 @@ export const RANGES = ["1M", "6M", "1Y", "ALL"] as const;
 export const HIDDEN_AMOUNT = "******";
 
 export const ASK_NOTE = "Ask can be wrong. Not financial advice.";
-// Starter questions on the empty Ask screen (the web shows the same three).
-export const ASK_SUGGESTIONS = ["What’s inside Big Tech?", "How do gifts work?", "Explain tokenized stocks"];
 
 // Shown in place of the trade button until the person approves Basquet's key on their wallet.
 export const TRADING_OFF = {
