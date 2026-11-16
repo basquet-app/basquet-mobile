@@ -1,9 +1,6 @@
 import * as Application from "expo-application";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
-import { SegmentedControl } from "@/components/forms/SegmentedControl";
-import { Switch } from "@/components/ui/Switch";
 import { Tag } from "@/components/ui/Tag";
 import { SUPPORT_EMAIL } from "@/constants/copy";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
@@ -12,23 +9,6 @@ import { useCash } from "@/services/session";
 import { useContactSupport } from "@/hooks/useContactSupport";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
-
-const THEMES = [
-  { value: "System", label: "System", icon: "monitor" as const },
-  { value: "Dark", label: "Dark", icon: "moon" as const },
-  { value: "Light", label: "Light", icon: "sun" as const },
-];
-
-export function PreferencesSettings() {
-  const [theme, setTheme] = useState("Dark");
-  const [hidden, setHidden] = useState(false);
-  return (
-    <SettingsSection title="Preferences" hideHead>
-      <SettingsRow icon="sliders" title="Appearance" end={<SegmentedControl block iconOnly options={THEMES} value={theme} onChange={setTheme} />} />
-      <SettingsRow icon="lock" title="Hide balances" detail="Show asterisks until you tap the eye" end={<Switch label="Hide balances" checked={hidden} onChange={setHidden} />} />
-    </SettingsSection>
-  );
-}
 
 export function PaymentsSettings() {
   const cash = useCash();

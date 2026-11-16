@@ -6,12 +6,11 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { findSettingsSection, type SettingsSectionKey } from "@/constants/settings";
 import { AccountSettings } from "@/features/settings/AccountSettings";
 import { NotificationSettings } from "@/features/settings/NotificationSettings";
-import { HelpSettings, PaymentsSettings, PreferencesSettings, SecuritySettings } from "@/features/settings/OtherSettings";
+import { HelpSettings, PaymentsSettings, SecuritySettings } from "@/features/settings/OtherSettings";
 
 const SECTIONS: Record<SettingsSectionKey, () => ReactNode> = {
   account: () => <AccountSettings />,
   notifications: () => <NotificationSettings />,
-  preferences: () => <PreferencesSettings />,
   payments: () => <PaymentsSettings />,
   security: () => <SecuritySettings />,
   help: () => <HelpSettings />,
