@@ -32,9 +32,9 @@ export function UsdcAddress() {
       </View>
       <View className="items-center gap-4 rounded-lg border border-glass-line bg-glass-2 p-5">
         <QrCode value={wallet} label="Your Basquet wallet address as a QR code" />
-        <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copy} className="w-full gap-1.5 rounded-md bg-glass-3 px-4 py-3 active:opacity-80">
+        <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copy} className="w-full active:opacity-70">
           {/* The whole address on one line, shrunk to fit the width, so it can be checked against what the exchange shows. */}
-          <Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className="text-center font-mono text-control font-semibold">
+          <Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} className="text-center text-lead font-semibold tracking-tight">
             {wallet}
           </Text>
         </Pressable>
