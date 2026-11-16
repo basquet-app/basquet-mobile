@@ -2,11 +2,11 @@ import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Backdrop } from "@/components/brand/Backdrop";
+import { LogoMark } from "@/components/brand/LogoMark";
 import { RiseUp } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useIsGuest } from "@/features/auth/guest";
-import { IntroBowl } from "@/features/intro/IntroBowl";
 import { IntroDots } from "@/features/intro/IntroDots";
 import { IntroPoints } from "@/features/intro/IntroPoints";
 import { markIntroSeen } from "@/features/intro/intro-seen";
@@ -36,11 +36,13 @@ export default function IntroScreen() {
           <IntroPoints key={step} step={how} />
         ) : (
           <View className="gap-4">
-            <IntroBowl />
-            <RiseUp step={6}>
+            <RiseUp>
+              <LogoMark size={52} />
+            </RiseUp>
+            <RiseUp step={1}>
               <Text className="text-page font-semibold">Many stocks.{"\n"}One tap.</Text>
             </RiseUp>
-            <RiseUp step={7}>
+            <RiseUp step={2}>
               <Text className="text-lead text-ink-2">Pick a basket, put in as little as $5, and own a piece of every stock inside.</Text>
             </RiseUp>
           </View>
