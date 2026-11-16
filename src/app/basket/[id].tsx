@@ -80,9 +80,8 @@ export default function BasketScreen() {
         </Dock>
       }
     >
-      <BasketHero basket={basket} />
+      <BasketHero basket={basket} badge={held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null} />
       {position ? <HoldingSummary position={position} /> : null}
-      {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
       <BasketChart series={series} days={days} trades={trades} />
       <BasketTabs basket={basket} />
     </Screen>

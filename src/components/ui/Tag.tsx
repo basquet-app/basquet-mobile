@@ -10,6 +10,7 @@ const TONES: Record<TagTone, [string, string]> = {
   accent: ["bg-lime", "text-on-lime"],
   up: ["bg-up-soft", "text-up"],
   down: ["bg-down-soft", "text-down"],
+  warn: ["border border-amber/40 bg-amber-soft", "text-amber"],
 };
 
 export function Tag({ children, tone = "neutral", icon }: { children: string; tone?: TagTone; icon?: IconName }) {
