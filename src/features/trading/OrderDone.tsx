@@ -31,20 +31,20 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
   useEffect(() => {
     enablePush().catch((error) => console.info("Push: couldn't turn on", error));
   }, []);
-  // Sharing posts the trade first (your note, or a plain line) and links its own page, which unfurls as the "@you bought …" card.
-  // If posting fails the basket's link goes out instead, so sharing never dead-ends.
+  // The trade is already on the feed (posted when it filled). Sharing links its page, which unfurls as the "@you bought …" card;
+  // the X text is your note or a plain line, but only your note ever goes on the feed post. If that fails the basket link goes out.
   const line = note.trim() || `${sold ? "Sold" : "Just bought"} ${basket.name} on Basquet`;
   const link = async () => {
     if (!orderId) return basketUrl(basket.id);
-    const id = posted ?? (await shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: line, orderId }).then((p) => p.id).catch(() => null));
+    const id = posted ?? (await shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).then((p) => p.id).catch(() => null));
     if (!id) return basketUrl(basket.id);
     setPosted(id);
     return postUrl(id);
   };
   const { cardRef, shareToX, copyImage } = useCardShare();
   const close = () => {
-    // Only a written note becomes a post; the backend ties it to this filled order.
-    if (!posted && note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
+    // A note typed (even after sharing) fills in this trade's feed post; the backend finds it by the order.
+    if (note.trim() && orderId) shareTrade({ basketId: basket.id, action: sold ? "Sold" : "Bought", body: note.trim(), orderId }).catch(() => undefined);
     onClose();
   };
   return (
