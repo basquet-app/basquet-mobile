@@ -65,7 +65,7 @@ export function PostCard({ post, hideFollow }: { post: Post; hideFollow?: boolea
         </Text>
       ) : null}
       {post.preview ? <PostSubject subject={post.subject} preview={post.preview} spark={spark} /> : null}
-      <Reactions initial={post.reactions} />
+      <Reactions postId={post.id} initial={post.reactions} />
     </Glass>
   );
 }

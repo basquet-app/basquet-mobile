@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
@@ -6,18 +7,27 @@ import type { ReactionOption } from "@/constants/reactions";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { toggleReaction } from "@/lib/reactions";
+import { useIsGuest } from "@/features/auth/guest";
+import { saveReaction } from "@/services/reactions";
 import type { Reaction } from "@/types/social";
 import { ReactionPicker } from "./ReactionPicker";
 
 // The web Reactions row: your reactions in lime, others in glass, and the smile-plus button that opens a floating picker.
-export function Reactions({ initial }: { initial: Reaction[] }) {
+// A tap shows at once and is saved; if saving fails the row goes back to how it was. Signed out, it asks you to sign in.
+export function Reactions({ postId, initial }: { postId: string; initial: Reaction[] }) {
+  const router = useRouter();
+  const guest = useIsGuest();
   const [list, setList] = useState(initial);
   const [anchor, setAnchor] = useState<{ top: number; bottom: number } | null>(null);
   const button = useRef<ComponentRef<typeof View>>(null);
   const react = (r: ReactionOption) => {
     tap();
-    setList((l) => toggleReaction(l, r.emoji, r.label));
     setAnchor(null);
+    if (guest) return router.push("/sign-in");
+    const before = list;
+    const on = !list.find((x) => x.emoji === r.emoji)?.mine;
+    setList(toggleReaction(list, r.emoji, r.label));
+    saveReaction(postId, r.emoji, on).catch(() => setList(before));
   };
   const openPicker = () => {
     tap();
