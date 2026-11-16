@@ -48,6 +48,8 @@ export function WeightStep({ items, onSet }: WeightStepProps) {
 }
 
 // The percent as a number field: what you type is applied when you finish (or tap away); an empty field puts the old value back.
+// The percent as one label, centred like the − and + beside it; tapping it swaps in a number field until you finish typing.
+// What you type is applied when you finish (or tap away); an empty field keeps the old value.
 function WeightInput({ label, value, onSet }: { label: string; value: number; onSet: (pct: number) => void }) {
   const [typed, setTyped] = useState<string | null>(null);
   const done = () => {
@@ -56,21 +58,25 @@ function WeightInput({ label, value, onSet }: { label: string; value: number; on
     setTyped(null);
   };
   return (
-    <View className="w-12 flex-row items-center justify-center">
-      <TextInput
-        accessibilityLabel={`${label} weight`}
-        value={typed ?? String(value)}
-        onChangeText={(t) => setTyped(t.replace(/[^0-9]/g, "").slice(0, 3))}
-        onFocus={() => setTyped("")}
-        onBlur={done}
-        onSubmitEditing={done}
-        keyboardType="number-pad"
-        returnKeyType="done"
-        selectTextOnFocus
-        // No line height on the field: iOS pushes the digits down inside one, off the % beside it.
-        className="min-w-5 translate-y-px p-0 text-right font-sans text-control leading-none font-semibold text-ink"
-      />
-      <Text className="text-control leading-none font-semibold">%</Text>
+    <View className="h-7 w-12 items-center justify-center">
+      {typed == null ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label} weight, ${value}%. Tap to type a weight.`} onPress={() => setTyped("")} hitSlop={6}>
+          <Text className="text-control font-semibold tabular-nums">{`${value}%`}</Text>
+        </Pressable>
+      ) : (
+        <TextInput
+          accessibilityLabel={`${label} weight`}
+          value={typed}
+          placeholder={String(value)}
+          onChangeText={(t) => setTyped(t.replace(/[^0-9]/g, "").slice(0, 3))}
+          onBlur={done}
+          onSubmitEditing={done}
+          autoFocus
+          keyboardType="number-pad"
+          returnKeyType="done"
+          className="h-7 w-12 p-0 text-center font-sans text-control leading-none font-semibold text-ink"
+        />
+      )}
     </View>
   );
 }
