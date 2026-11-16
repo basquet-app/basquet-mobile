@@ -7,8 +7,8 @@ import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { pct, SHOW_DRIFT_BPS } from "@/lib/drift";
 import { rebalancePreview } from "@/lib/rebalance-preview";
 import { useHeldPosition } from "@/services/rebalance";
-import { DriftDetails } from "./DriftDetails";
-import { WeightsUpdateCard } from "./WeightsUpdateCard";
+import { driftCopy, updateCopy, updateRows } from "./rebalance-copy";
+import { RebalanceDetails } from "./RebalanceDetails";
 
 // "Keep my current mix" holds for this app session, so the same update doesn't keep asking.
 const kept = new Set<string>();
@@ -33,6 +33,7 @@ export function HolderRebalance({ basketId, basketName }: { basketId: string; ba
   // On target, with no update waiting, is the normal state, so it shows nothing. So is drift on a holding too small for any
   // swap to clear the $1 minimum: a rebalance would trade nothing, so asking for one would never go away.
   if (!update && (drift < SHOW_DRIFT_BPS || !trades.length)) return null;
+  const newRows = update ? updateRows(position.weights, update) : [];
 
   return (
     <>
@@ -43,9 +44,15 @@ export function HolderRebalance({ basketId, basketName }: { basketId: string; ba
       </Pressable>
       <BottomSheet visible={open} onClose={() => setOpen(false)} label="Rebalance details">
         {update ? (
-          <WeightsUpdateCard update={update} onAccept={() => review("update")} onKeep={() => (kept.add(key), setOpen(false), redraw((n) => n + 1))} className="" />
+          <RebalanceDetails
+            {...updateCopy(basketName, update, newRows)}
+            rows={newRows}
+            trades={rebalancePreview(newRows, Number(position.value))}
+            primary={{ label: "Rebalance to new weights", onPress: () => review("update") }}
+            secondary={{ label: "Keep my current mix", onPress: () => (kept.add(key), setOpen(false), redraw((n) => n + 1)) }}
+          />
         ) : (
-          <DriftDetails basketName={basketName} driftBps={drift} rows={position.weights} trades={trades} onReview={() => review()} onClose={() => setOpen(false)} />
+          <RebalanceDetails {...driftCopy(basketName, drift, position.weights)} rows={position.weights} trades={trades} primary={{ label: "Review rebalance", onPress: () => review() }} secondary={{ label: "Not now", onPress: () => setOpen(false) }} />
         )}
       </BottomSheet>
     </>
