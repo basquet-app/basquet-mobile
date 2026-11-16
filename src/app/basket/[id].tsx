@@ -13,9 +13,10 @@ import { BasketShareMenu } from "@/features/baskets/BasketShareMenu";
 import { BasketSkeleton } from "@/features/baskets/BasketSkeleton";
 import { BookmarkButton } from "@/features/baskets/BookmarkButton";
 import { BasketTabs } from "@/features/baskets/BasketTabs";
-import { useBasket, useBasketMissing, useBasketSeries } from "@/services/catalog";
+import { useBasket, useBasketMissing, useBasketSeries, useBasketSeriesDays } from "@/services/catalog";
 import { useIsGuest } from "@/features/auth/guest";
-import { useHeldValue } from "@/services/portfolio";
+import { useHeldPosition } from "@/services/portfolio";
+import { HoldingSummary } from "@/features/baskets/HoldingSummary";
 import { useCurrentUser } from "@/services/session";
 import { isCurated } from "@/lib/curated";
 import { HolderRebalance } from "@/features/rebalance/HolderRebalance";
@@ -25,8 +26,10 @@ export default function BasketScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const basket = useBasket(id);
-  const held = useHeldValue(id);
+  const position = useHeldPosition(id);
+  const held = position?.value;
   const series = useBasketSeries(id);
+  const days = useBasketSeriesDays(id);
   const me = useCurrentUser();
   const missing = useBasketMissing(id);
   const goBack = useGoBack();
@@ -77,8 +80,9 @@ export default function BasketScreen() {
       }
     >
       <BasketHero basket={basket} />
+      {position ? <HoldingSummary position={position} /> : null}
       {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
-      <BasketChart series={series} />
+      <BasketChart series={series} days={days} boughtAt={position?.boughtAt} />
       <BasketTabs basket={basket} />
     </Screen>
   );

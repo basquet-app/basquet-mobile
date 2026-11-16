@@ -26,7 +26,7 @@ export function usePortfolio(): Portfolio {
     change: toMoney(dto?.change),
     changePct: dto?.changePct ?? 0,
     balance: toMoney(dto?.cash),
-    positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), returnPct: p.returnPct, weight: p.weight, driftBps: p.driftBps ?? null })),
+    positions: (dto?.positions ?? []).map((p) => ({ basketId: p.basketId, value: toMoney(p.value), cost: toMoney(p.cost), boughtAt: p.boughtAt ?? null, returnPct: p.returnPct, weight: p.weight, driftBps: p.driftBps ?? null })),
     recurring,
     retry: isError && !dto ? () => void refetch() : undefined,
   };
@@ -39,6 +39,10 @@ export function usePositions(): (PortfolioPosition & { basket: Basket })[] {
     const basket = baskets.find((b) => b.id === p.basketId);
     return basket ? [{ ...p, basket }] : [];
   });
+}
+
+export function useHeldPosition(basketId: string) {
+  return usePortfolio().positions.find((p) => p.basketId === basketId);
 }
 
 export function useHeldValue(basketId: string) {

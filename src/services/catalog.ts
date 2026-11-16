@@ -58,6 +58,12 @@ export function useBasketSeries(id: string): Record<string, number[] | undefined
   return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, results[i].isPending ? undefined : (results[i].data?.points ?? []).map((p) => Number(p.value) * 100)]));
 }
 
+// The day of each point in useBasketSeries (same queries, so no extra requests), to place marks like "Bought".
+export function useBasketSeriesDays(id: string): Record<string, string[] | undefined> {
+  const results = useQueries({ queries: SERIES_PERIODS.map((period) => ({ queryKey: ["basket-history", id, period], queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`) })) });
+  return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, results[i].data?.points.map((p) => p.day)]));
+}
+
 export const basketsBy = (baskets: Basket[], handle: string) => baskets.filter((b) => b.curator.handle === handle);
 
 export const basketsByIds = (baskets: Basket[], ids: string[]) => ids.flatMap((id) => baskets.find((b) => b.id === id) ?? []);

@@ -3,6 +3,10 @@ import type { IconName } from "@/constants/icons";
 export type PortfolioPosition = {
   basketId: string;
   value: number;
+  /** What you paid for what you still hold. */
+  cost: number;
+  /** When you first bought it (ISO), for the mark on the basket chart; null for a gift. */
+  boughtAt: string | null;
   returnPct: number;
   weight: number;
   /** How far it sits from its target weights, in basis points; null when a price is missing. */
