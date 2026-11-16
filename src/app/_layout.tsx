@@ -7,7 +7,8 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { COLORS } from "@/constants/theme";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
@@ -88,6 +89,9 @@ function App() {
   const blocked = ready && geo.data && !geo.data.allowed ? geo.data : null;
   // Signed in but your account didn't load (no network, or the backend is down): say so instead of showing an empty app.
   const offline = ready && signedIn && boot.failed;
+  // Just signed in and the account is still loading: cover the screen, so a new account goes straight to Welcome instead of
+  // flashing Home first (the stack assumes a handle until the account arrives).
+  const loadingAccount = signedIn && !boot.me && !boot.failed;
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
@@ -120,6 +124,10 @@ function App() {
       {blocked || offline ? (
         <View className="absolute inset-0 bg-canvas">
           {blocked ? <Unavailable location={blocked} onRetry={() => geo.refetch()} /> : <Offline onRetry={boot.retry} />}
+        </View>
+      ) : loadingAccount ? (
+        <View className="absolute inset-0 items-center justify-center bg-canvas">
+          <ActivityIndicator color={COLORS.lime} />
         </View>
       ) : null}
       </DialogProvider>
