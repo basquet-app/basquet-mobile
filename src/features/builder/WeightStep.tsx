@@ -67,9 +67,10 @@ function WeightInput({ label, value, onSet }: { label: string; value: number; on
         keyboardType="number-pad"
         returnKeyType="done"
         selectTextOnFocus
-        className="min-w-5 text-right font-sans text-control font-semibold text-ink"
+        // No line height on the field: iOS pushes the digits down inside one, off the % beside it.
+        className="min-w-5 translate-y-px p-0 text-right font-sans text-control leading-none font-semibold text-ink"
       />
-      <Text className="text-control font-semibold">%</Text>
+      <Text className="text-control leading-none font-semibold">%</Text>
     </View>
   );
 }
