@@ -7,6 +7,8 @@ export type PortfolioPosition = {
   cost: number;
   /** When you first bought it (ISO), for the mark on the basket chart; null for a gift. */
   boughtAt: string | null;
+  /** Each day you bought or sold it, for the B and S marks on its chart. */
+  trades: { day: string; side: "buy" | "sell" }[];
   returnPct: number;
   weight: number;
   /** How far it sits from its target weights, in basis points; null when a price is missing. */

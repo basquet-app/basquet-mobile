@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { Text } from "@/components/ui/Text";
 import { COLORS, FONT } from "@/constants/theme";
 import { cn } from "@/lib/cn";
@@ -13,6 +13,8 @@ const GRID = [0.25, 0.5, 0.75];
 const INSET = 8;
 const TAG = { height: 24, gap: 12, char: 6.8, pad: 10 };
 const TICKS = 4;
+// The B / S badges: small enough to sit on the line without hiding it.
+const MARK_R = 7.5;
 
 type LineChartProps = {
   values: number[];
@@ -25,18 +27,17 @@ type LineChartProps = {
   /** Marker, guide and tag turn red, for a range that ended in a loss. */
   down?: boolean;
   onScrub?: (index: number | null) => void;
-  /** A moment worth pointing out, e.g. when you bought: a thin guide and a dot at that point, with a small label. */
-  mark?: { index: number; label: string };
+  /** Moments worth pointing out, e.g. your buys and sells: a small lettered badge on the line at each point. */
+  marks?: { index: number; label: string; down?: boolean }[];
 };
 
 // The web LineChart: dashed grid, and a green line with a green fade, guide, dot and price tag (red when the range is down); dates below; drag to read any point.
-export function LineChart({ values, className = "h-42.5", tip, labels, formatValue, down, onScrub, mark }: LineChartProps) {
+export function LineChart({ values, className = "h-42.5", tip, labels, formatValue, down, onScrub, marks = [] }: LineChartProps) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState<number | null>(null);
   const points = scalePoints(values, box.w - INSET * 2, box.h, PAD).map(([x, y]) => [x + INSET, y] as [number, number]);
   const line = smoothPath(points);
   const point = points[active ?? points.length - 1];
-  const marked = mark ? points[mark.index] : undefined;
   const accent = down ? COLORS.down : COLORS.lime;
   const text = active != null && formatValue ? `${formatValue(values[active])}${labels ? ` · ${labels[active]}` : ""}` : tip;
   const tagW = text ? text.length * TAG.char + TAG.pad * 2 : 0;
@@ -82,17 +83,21 @@ export function LineChart({ values, className = "h-42.5", tip, labels, formatVal
             ))}
             <Path d={areaPath(line, box.w - INSET, box.h)} fill="url(#area)" />
             <Path d={line} stroke={accent} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            {marked && mark ? (
-              <>
-                <Line x1={marked[0]} x2={marked[0]} y1={12} y2={box.h} stroke={COLORS.ink3} strokeWidth={1} strokeDasharray="2 4" />
-                <SvgText x={Math.min(Math.max(marked[0], 24), box.w - 24)} y={9} textAnchor="middle" fontSize={11} fontWeight="600" fontFamily={FONT} fill={COLORS.ink2}>
-                  {mark.label}
-                </SvgText>
-                <Circle cx={marked[0]} cy={marked[1]} r={4} fill={COLORS.canvas} stroke={COLORS.ink} strokeWidth={2} />
-              </>
-            ) : null}
             {point ? <Line x1={point[0]} x2={point[0]} y1={point[1]} y2={box.h} stroke={accent} strokeWidth={1.5} strokeDasharray="3 4" /> : null}
             {point ? <Circle cx={point[0]} cy={point[1]} r={5} fill={accent} stroke={COLORS.canvas} strokeWidth={2} /> : null}
+            {/* Over the end dot, so a trade made today still shows. */}
+            {marks.map((m) => {
+              const at = points[m.index];
+              if (!at) return null;
+              return (
+                <G key={`${m.index}-${m.label}`}>
+                  <Circle cx={at[0]} cy={at[1]} r={MARK_R} fill={m.down ? COLORS.down : COLORS.lime} stroke={COLORS.canvas} strokeWidth={1.5} />
+                  <SvgText x={at[0]} y={at[1] + 3.5} textAnchor="middle" fontSize={10} fontWeight="700" fontFamily={FONT} fill={COLORS.onLime}>
+                    {m.label}
+                  </SvgText>
+                </G>
+              );
+            })}
             {point && text ? (
               <>
                 <Rect x={tagX} y={tagY} width={tagW} height={TAG.height} rx={TAG.height / 2} fill={accent} />

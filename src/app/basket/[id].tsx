@@ -82,7 +82,7 @@ export default function BasketScreen() {
       <BasketHero basket={basket} />
       {position ? <HoldingSummary position={position} /> : null}
       {held ? <HolderRebalance basketId={basket.id} basketName={basket.name} /> : null}
-      <BasketChart series={series} days={days} boughtAt={position?.boughtAt} />
+      <BasketChart series={series} days={days} trades={position?.trades} />
       <BasketTabs basket={basket} />
     </Screen>
   );

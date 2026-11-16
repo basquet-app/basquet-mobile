@@ -19,7 +19,7 @@ export type PortfolioDto = {
   total: string;
   change: string;
   changePct: number;
-  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; returnPct: number; weight: number; driftBps?: number | null }[];
+  positions: { basketId: string; name: string; value: string; cost: string; boughtAt?: string | null; trades?: { day: string; side: "buy" | "sell" }[]; returnPct: number; weight: number; driftBps?: number | null }[];
   exposure: { ticker: string; value: string; weight: number }[];
 };
 
