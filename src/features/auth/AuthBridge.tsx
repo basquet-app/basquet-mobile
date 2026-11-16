@@ -30,13 +30,10 @@ export function AuthBridge() {
     // Once per account per launch, so a re-render can never start a second create.
     if (done.current === userId) return;
     done.current = userId;
-    // Then look for USDC sent straight to the wallet, so the balance is right when the app opens.
     ensureWallet(() => create())
       // Trading is part of having an account: the key goes on now, so nobody is asked before their first buy.
       .then((me) => enableTrading(me, addSigners).catch((error: unknown) => Sentry.captureException(error, { tags: { where: "enable-trading" } })))
       .then(() => queryClient.invalidateQueries({ queryKey: ["me"] }))
-      .then(() => api<{ credited: string }>("/me/wallet/refresh", { method: "POST" }))
-      .then(({ credited }) => (Number(credited) > 0 ? queryClient.invalidateQueries() : undefined))
       .catch((error: unknown) => {
         done.current = null;
         Sentry.captureException(error, { tags: { where: "ensure-wallet" } });

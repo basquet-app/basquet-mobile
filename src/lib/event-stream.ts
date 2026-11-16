@@ -45,7 +45,9 @@ export function openEventStream(url: string, onEvent: (data: string) => void, on
     const retry = () => {
       onState("closed");
       if (stopped) return;
-      timer = setTimeout(connect, RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]);
+      // Up to half again at random, so thousands of apps dropped by one deploy don't all reconnect in the same second.
+      const base = RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)] ?? 30_000;
+      timer = setTimeout(connect, base + Math.random() * base * 0.5);
     };
     request.onerror = retry;
     request.onload = retry;
