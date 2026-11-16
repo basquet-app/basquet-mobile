@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { BottomSheet } from "@/components/dialogs/BottomSheet";
-import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
-import { Text } from "@/components/ui/Text";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { pct, SHOW_DRIFT_BPS } from "@/lib/drift";
 import { rebalancePreview } from "@/lib/rebalance-preview";
 import { useHeldPosition } from "@/services/rebalance";
-import { WeightBars } from "./WeightBars";
+import { DriftDetails } from "./DriftDetails";
 import { WeightsUpdateCard } from "./WeightsUpdateCard";
 
 // "Keep my current mix" holds for this app session, so the same update doesn't keep asking.
@@ -47,21 +45,7 @@ export function HolderRebalance({ basketId, basketName }: { basketId: string; ba
         {update ? (
           <WeightsUpdateCard update={update} onAccept={() => review("update")} onKeep={() => (kept.add(key), setOpen(false), redraw((n) => n + 1))} className="" />
         ) : (
-          <View className="gap-5">
-            <View className="gap-1">
-              <Text className="text-status font-semibold">{`${basketName} is ${pct(drift)} off target`}</Text>
-              <Text className="text-ink-2">Prices moved, so your mix drifted from the basket’s weights. Rebalancing sells what’s over and buys what’s under.</Text>
-            </View>
-            <WeightBars rows={position.weights} trades={trades} />
-            <View className="gap-2.5">
-              <Button size="lg" icon="swap" onPress={() => review()}>
-                Review rebalance
-              </Button>
-              <Button size="lg" variant="ghost" onPress={() => setOpen(false)}>
-                Not now
-              </Button>
-            </View>
-          </View>
+          <DriftDetails basketName={basketName} driftBps={drift} rows={position.weights} trades={trades} onReview={() => review()} onClose={() => setOpen(false)} />
         )}
       </BottomSheet>
     </>
