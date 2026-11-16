@@ -1,31 +1,35 @@
-import { useState } from "react";
 import { Linking } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { NOTIFICATION_PREFS } from "@/constants/notification-prefs";
-import { pushSwitchedOff } from "@/lib/push-off";
-import { disablePush, enablePush } from "@/services/devices";
+import { enablePush } from "@/services/devices";
 import { useAlerts, useNotificationPrefs, useSetAlerts, useSetNotificationPref } from "@/services/session";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 import { usePushPermission } from "./usePushPermission";
 
 const DETAIL = { granted: "On for this phone", denied: "Off. Turn it on in your phone’s Settings.", undetermined: "Hear about your orders, gifts and big moves" };
-const OFF = "Off for this phone. Notices still show in the app.";
+const OFF = "Off. Notices still show in the app.";
 
-// Push for this phone (ask, or send you to Settings if you said no), then each kind of notice, all saved to your account.
+// Push for this phone (ask, or send you to Settings if you said no), then each kind of notice. The main switch and each kind
+// are saved to your account (push_prefs), so they hold on every phone and the backend respects them.
 export function NotificationSettings() {
   const toast = useToast();
   const [permission, setPermission] = usePushPermission();
-  const [off, setOff] = useState(pushSwitchedOff);
   const alerts = useAlerts();
   const setAlerts = useSetAlerts();
   const prefs = useNotificationPrefs();
   const setPref = useSetNotificationPref();
   const failed = (e: Error) => toast({ kind: "err", title: "Couldn’t save", description: e.message });
-  const turnOn = () => (permission === "denied" ? Linking.openSettings() : enablePush().then((p) => (setPermission(p), setOff(false))).catch(() => toast({ kind: "err", title: "Couldn’t turn on notifications" })));
-  const turnOff = () => (setOff(true), disablePush().catch(failed));
+  const off = prefs.all === false;
+  const turnOn = () =>
+    permission === "denied"
+      ? Linking.openSettings()
+      : enablePush()
+          .then((p) => (setPermission(p), setPref(["all", true])))
+          .catch(() => toast({ kind: "err", title: "Couldn’t turn on notifications" }));
+  const turnOff = () => setPref(["all", false]).catch(failed);
   return (
     <SettingsSection title="Push notifications" description="Choose what we send to your phone." hideHead>
       <SettingsRow

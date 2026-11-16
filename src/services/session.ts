@@ -4,7 +4,7 @@ import { api } from "@/api/client";
 import { toMoney } from "@/api/mappers";
 import type { MeDto } from "@/api/types";
 import type { Person } from "@/types/person";
-import type { NotificationKind } from "@/constants/notification-prefs";
+import type { NotificationPrefKey } from "@/constants/notification-prefs";
 
 const NOBODY: Person = { name: "Guest", handle: "" };
 
@@ -35,7 +35,7 @@ export function useAccountEmail() {
   return email && "address" in email ? email.address : "";
 }
 
-export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean; notifications?: Partial<Record<NotificationKind, boolean>> }) {
+export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean; notifications?: Partial<Record<NotificationPrefKey, boolean>> }) {
   return (await api<{ user: MeDto }>("/me", { method: "PATCH", body: changes })).user;
 }
 
@@ -67,7 +67,7 @@ function useSetOnMe<T>(apply: (me: MeDto, value: T) => MeDto, save: (value: T) =
 export const useSetAlerts = () => useSetOnMe<boolean>((me, alerts) => ({ ...me, alerts }), (alerts) => updateProfile({ alerts }));
 
 export const useSetNotificationPref = () =>
-  useSetOnMe<[NotificationKind, boolean]>(
+  useSetOnMe<[NotificationPrefKey, boolean]>(
     (me, [kind, on]) => ({ ...me, notifications: { ...me.notifications, [kind]: on } }),
     ([kind, on]) => updateProfile({ notifications: { [kind]: on } }),
   );

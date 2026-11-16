@@ -2,6 +2,8 @@ import type { IconName } from "@/constants/icons";
 
 // The kinds of notice you can switch off, saved to your account; the key is what the backend calls each one.
 export type NotificationKind = "gifts" | "recurring" | "social" | "drift";
+// The master switch: off means nothing reaches the phone at all, saved to the account like the others.
+export type NotificationPrefKey = NotificationKind | "all";
 export type NotificationPref = { key: NotificationKind; icon: IconName; title: string; detail: string };
 
 export const NOTIFICATION_PREFS: NotificationPref[] = [

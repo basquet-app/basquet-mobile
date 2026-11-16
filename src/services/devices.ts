@@ -1,7 +1,6 @@
 import { Platform } from "react-native";
 import { api } from "@/api/client";
 import { askPushPermission, expoPushToken, pushPermission } from "@/lib/push";
-import { pushSwitchedOff, setPushSwitchedOff } from "@/lib/push-off";
 
 // The token this phone registered, so signing out can remove exactly it.
 let registered: string | null = null;
@@ -13,14 +12,13 @@ async function register() {
   registered = token;
 }
 
-// Registers silently when push is already allowed and not switched off in Settings; never prompts.
+// Registers silently when push is already allowed; never prompts.
 export async function registerIfAllowed() {
-  if (!pushSwitchedOff() && (await pushPermission()) === "granted") await register();
+  if ((await pushPermission()) === "granted") await register();
 }
 
 // Prompts (only if never asked), then registers when allowed. Resolves to the permission.
 export async function enablePush() {
-  setPushSwitchedOff(false);
   const current = await pushPermission();
   const permission = current === "undetermined" ? await askPushPermission() : current;
   if (permission === "granted") await register();
@@ -38,11 +36,3 @@ export async function unregisterPush() {
   registered = null;
 }
 
-// The Settings switch: this phone stops getting pushes (the backend forgets its token) until it is switched back on.
-// Notices still show in the Notifications tab.
-export async function disablePush() {
-  setPushSwitchedOff(true);
-  const token = registered ?? (await expoPushToken());
-  if (token) await api("/me/devices", { method: "DELETE", body: { token } });
-  registered = null;
-}
