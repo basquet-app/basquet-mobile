@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Spheres } from "@/components/market/Spheres";
+import { Avatar } from "@/components/ui/Avatar";
 import { Delta } from "@/components/ui/Delta";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
@@ -16,7 +17,7 @@ export function SearchHitRow({ hit }: { hit: SearchHit }) {
       }}
       className="flex-row items-center gap-3 px-4 py-3 active:bg-glass"
     >
-      <Spheres items={hit.items} size={28} />
+      {hit.person ? <Avatar name={hit.person.name} src={hit.person.avatar} size="md" /> : <Spheres items={hit.items} size={28} />}
       <View className="min-w-0 flex-1 gap-0.5">
         <Text numberOfLines={1} className="font-semibold">
           {hit.title}
