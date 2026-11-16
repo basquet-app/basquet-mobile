@@ -11,7 +11,7 @@ export function BottomSheet({ visible, onClose, label, children }: BottomSheetPr
       <Pressable accessibilityLabel="Close" onPress={onClose} className="flex-1 justify-end">
         <StyledBlur intensity={24} tint="dark" className="absolute inset-0" />
         <View className="absolute inset-0 bg-canvas opacity-80" />
-        <Pressable onPress={() => undefined} accessibilityLabel={label} className="gap-5 rounded-t-lg border-t border-glass-line bg-surface-2 px-6 pt-3 pb-safe-offset-6">
+        <Pressable onPress={() => undefined} accessibilityLabel={label} className="gap-5 rounded-t-lg border-t border-glass-line bg-surface-2 px-6 pt-3 pb-safe">
           <View className="h-1 w-10 self-center rounded-full bg-ink-3" />
           {children}
         </Pressable>
