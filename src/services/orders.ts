@@ -16,6 +16,21 @@ type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; a
 
 export const isPending = (order: OrderDto) => order.status === "created" || order.status === "submitted";
 
+// Polls an order until it fills or fails (a failed status check isn't a failed order, so it waits for the next one); an order
+// still pending after about a minute is returned as pending.
+export async function waitForOrder(first: OrderDto, onProgress?: (order: OrderDto) => void): Promise<OrderDto> {
+  let order = first;
+  for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
+    await wait(POLL_MS);
+    order = (await api<{ order: OrderDto }>(`/orders/${order.id}`).catch(() => ({ order }))).order;
+    onProgress?.(order);
+  }
+  return order;
+}
+
+// Everything that shows money or holdings, refetched once an order has settled.
+export const ORDER_QUERIES = ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings", "position", "feed", "posts"];
+
 // Places the order, then polls until it fills or fails. The caller owns the key: trying the same order again after a dropped
 // connection reuses it and can't buy twice. A failed status check isn't a failed order, so it waits for the next one; an order
 // still pending at the end is returned as pending.
@@ -24,15 +39,11 @@ export function usePlaceOrder() {
   return async ({ kind, basketId, ticker, amount, targetVersion }: PlaceOrder, idempotencyKey: string, onProgress?: (order: OrderDto) => void): Promise<OrderDto> => {
     const body = { kind, basketId, ticker, targetVersion, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
     track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
-    let { order } = await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey });
-    onProgress?.(order);
-    for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
-      await wait(POLL_MS);
-      order = (await api<{ order: OrderDto }>(`/orders/${order.id}`).catch(() => ({ order }))).order;
-      onProgress?.(order);
-    }
+    const placed = (await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey })).order;
+    onProgress?.(placed);
+    const order = await waitForOrder(placed, onProgress);
     track(`order_${order.status === "created" ? "submitted" : order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
-    for (const key of ["portfolio", "me", "portfolio-history", "notifications", "activity", "holders", "holdings", "position"]) client.invalidateQueries({ queryKey: [key] });
+    for (const key of ORDER_QUERIES) client.invalidateQueries({ queryKey: [key] });
     return order;
   };
 }

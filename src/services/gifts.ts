@@ -7,6 +7,7 @@ import type { Basket } from "@/types/basket";
 import type { Person } from "@/types/person";
 import type { ReceivedGift, SentGift } from "@/types/gift";
 import { useBaskets } from "./catalog";
+import { ORDER_QUERIES, waitForOrder } from "./orders";
 import { track } from "@/lib/observability/analytics";
 
 // A gift sent as a link has no recipient until someone claims it.
@@ -83,10 +84,11 @@ export function useSendGift() {
 export function useClaimGift() {
   const client = useQueryClient();
   return async (code: string) => {
-    const { order } = await api<{ order: OrderDto }>(`/gifts/${code}/claim`, { method: "POST" });
+    const { order: placed } = await api<{ order: OrderDto }>(`/gifts/${code}/claim`, { method: "POST" });
     track("gift_claimed");
-    client.invalidateQueries({ queryKey: ["gifts"] });
-    client.invalidateQueries({ queryKey: ["portfolio"] });
+    // The claim is a buy that fills a few seconds later; refresh only once it has, so Portfolio shows the basket.
+    const order = await waitForOrder(placed);
+    for (const key of ["gifts", ...ORDER_QUERIES]) client.invalidateQueries({ queryKey: [key] });
     return order;
   };
 }

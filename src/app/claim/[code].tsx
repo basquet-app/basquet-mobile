@@ -11,6 +11,7 @@ import { useIsGuest } from "@/features/auth/guest";
 import { ClaimHero } from "@/features/gifts/ClaimHero";
 import { ClaimReady } from "@/features/gifts/ClaimReady";
 import { ClaimSkeleton } from "@/features/gifts/ClaimSkeleton";
+import { GiftClaimed } from "@/features/gifts/GiftClaimed";
 import { claimState, GONE } from "@/features/gifts/claim-state";
 import { useTradeGuard } from "@/features/trading/useTradeGuard";
 import { useGoBack } from "@/hooks/useGoBack";
@@ -33,7 +34,8 @@ export default function ClaimGiftScreen() {
   const claimGift = useClaimGift();
   const allowed = useTradeGuard();
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  // After claiming: whether the gift's buy has filled yet (null until claimed).
+  const [done, setDone] = useState<{ pending: boolean } | null>(null);
   const [wrongEmail, setWrongEmail] = useState<string | null>(null);
   const signOut = useSignOut();
   const gift = query.data;
@@ -51,13 +53,24 @@ export default function ClaimGiftScreen() {
     if (!allowed()) return;
     setBusy(true);
     claimGift(code)
-      .then(() => setDone(true))
+      .then((order) => setDone({ pending: order.status !== "filled" }))
       .catch((e: Error) => (errorCode(e) === "wrong_email" ? setWrongEmail(e.message) : toast({ kind: "err", title: "Couldn’t claim the gift", description: e.message })))
       .finally(() => setBusy(false));
   };
 
-  if (done)
-    return <StatusView kind="ok" icon="gift" title="It’s yours" description={`${gift?.basketName} is being added to your portfolio.`} actions={<Button size="lg" onPress={() => router.replace("/")}>Go to portfolio</Button>} />;
+  if (done && gift)
+    return (
+      <GiftClaimed
+        amount={toMoney(gift.amount)}
+        basketName={gift.basketName}
+        basket={basket}
+        from={gift.from}
+        message={gift.message}
+        pending={done.pending}
+        onOpen={() => router.replace({ pathname: "/basket/[id]", params: { id: gift.basketId } })}
+        onDone={() => router.replace("/")}
+      />
+    );
   // An email gift opened while signed in with another address: say so, and offer to sign in with the right one.
   if (wrongEmail)
     return (
