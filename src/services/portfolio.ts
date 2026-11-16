@@ -5,14 +5,15 @@ import type { HistoryDto, PortfolioDto, RecurringDto } from "@/api/types";
 import type { Basket } from "@/types/basket";
 import type { Portfolio, PortfolioPosition, Trade } from "@/types/portfolio";
 import { useIsGuest } from "@/features/auth/guest";
-import { CHART_RANGES as PERIODS, LIVE_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
+import { CHART_RANGES as PERIODS, CHART_REFRESH_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
 import type { AllocationItem, Stock } from "@/types/stock";
 import { basketStocks, useBaskets, useStocks } from "./catalog";
 
 // By stock shows the five biggest holdings, then the rest as one "Other" slice.
 const TOP_STOCKS = 5;
 
-export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<PortfolioDto>("/portfolio"), refetchInterval: LIVE_MS };
+// Once a minute while open (trades, deposits and gifts refresh it at once on their own), not every 15 seconds.
+export const portfolioQuery = { queryKey: ["portfolio"], queryFn: () => api<PortfolioDto>("/portfolio"), refetchInterval: CHART_REFRESH_MS };
 export const recurringQuery = { queryKey: ["recurring"], queryFn: async () => (await api<{ recurring: RecurringDto[] }>("/recurring")).recurring.map(toRecurring) };
 
 export function usePortfolio(): Portfolio {

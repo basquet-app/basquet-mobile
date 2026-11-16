@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { toBasket, toStock } from "@/api/mappers";
 import type { BasketDto, HistoryDto, StockDto } from "@/api/types";
 import { ASSET_RANGES as SERIES_PERIODS, LIVE_MS, pointTimes, rangeQuery } from "@/lib/chart-ranges";
+import { priceStreamLive, toStockMap } from "./price-stream";
 import type { Basket } from "@/types/basket";
 import type { Stock } from "@/types/stock";
 
@@ -16,8 +17,9 @@ export const basketsQuery = {
 
 export const stocksQuery = {
   queryKey: ["stocks"],
-  queryFn: async () => Object.fromEntries((await api<{ stocks: StockDto[] }>("/stocks")).stocks.map((s) => [s.ticker, toStock(s)])),
-  refetchInterval: LIVE_MS,
+  queryFn: async () => toStockMap(await api<{ stocks: StockDto[] }>("/stocks")),
+  // Prices arrive over the live stream; polling is only the fallback while the stream is down.
+  refetchInterval: () => (priceStreamLive() ? false : LIVE_MS),
 };
 
 export function useBaskets(): Basket[] {

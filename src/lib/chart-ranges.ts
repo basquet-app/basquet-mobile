@@ -8,8 +8,9 @@ export const LIVE_MS = 15_000;
 
 export const isIntraday = (range: string) => range === "1H" || range === "1D";
 
-// The short ranges move by the minute, so they refresh while the app is open; the longer ones only change once a day.
-export const rangeQuery = (range: string) => (isIntraday(range) ? { refetchInterval: LIVE_MS, staleTime: LIVE_MS } : {});
+// The short charts get a new point each minute, so they refresh once a minute while open; the longer ones change once a day.
+export const CHART_REFRESH_MS = 60_000;
+export const rangeQuery = (range: string) => (isIntraday(range) ? { refetchInterval: CHART_REFRESH_MS, staleTime: CHART_REFRESH_MS } : {});
 
 // Each point's day, or its time on 1H and 1D, from a history response.
 export const pointTimes = (points?: { day: string; at?: string }[]) => points?.map((p) => p.at ?? p.day);

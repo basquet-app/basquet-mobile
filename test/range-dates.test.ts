@@ -30,7 +30,7 @@ describe("chart ranges", () => {
   });
 
   it("refresh only the short ranges while open", () => {
-    expect(rangeQuery("1H")).toMatchObject({ refetchInterval: 15_000 });
+    expect(rangeQuery("1H")).toMatchObject({ refetchInterval: 60_000 });
     expect(rangeQuery("1M")).toEqual({});
   });
 });

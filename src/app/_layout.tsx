@@ -24,6 +24,7 @@ import { Offline } from "@/features/auth/Offline";
 import { useBootData } from "@/features/auth/useBootData";
 import { Unavailable } from "@/features/geo/Unavailable";
 import { PushBridge } from "@/features/push/PushBridge";
+import { PriceStreamBridge } from "@/features/prices/PriceStreamBridge";
 import { PendingGiftBridge } from "@/features/gifts/PendingGiftBridge";
 import { useLocation } from "@/services/geo";
 import { OnboardingGate } from "@/features/auth/OnboardingGate";
@@ -103,6 +104,7 @@ function App() {
       <IntroGate active={ready && !signedIn} />
       <ToastProvider>
       <DialogProvider>
+      <PriceStreamBridge />
       {signedIn && named ? <PushBridge /> : null}
       {signedIn ? <PendingGiftBridge named={named} /> : null}
       <Stack screenOptions={STACK}>
