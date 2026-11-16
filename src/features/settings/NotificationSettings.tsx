@@ -1,36 +1,40 @@
+import { useState } from "react";
 import { Linking } from "react-native";
 import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
-import { Tag } from "@/components/ui/Tag";
 import { NOTIFICATION_PREFS } from "@/constants/notification-prefs";
-import { enablePush } from "@/services/devices";
+import { pushSwitchedOff } from "@/lib/push-off";
+import { disablePush, enablePush } from "@/services/devices";
 import { useAlerts, useNotificationPrefs, useSetAlerts, useSetNotificationPref } from "@/services/session";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
 import { usePushPermission } from "./usePushPermission";
 
 const DETAIL = { granted: "On for this phone", denied: "Off. Turn it on in your phone’s Settings.", undetermined: "Hear about your orders, gifts and big moves" };
+const OFF = "Off for this phone. Notices still show in the app.";
 
 // Push for this phone (ask, or send you to Settings if you said no), then each kind of notice, all saved to your account.
 export function NotificationSettings() {
   const toast = useToast();
   const [permission, setPermission] = usePushPermission();
+  const [off, setOff] = useState(pushSwitchedOff);
   const alerts = useAlerts();
   const setAlerts = useSetAlerts();
   const prefs = useNotificationPrefs();
   const setPref = useSetNotificationPref();
   const failed = (e: Error) => toast({ kind: "err", title: "Couldn’t save", description: e.message });
-  const turnOn = () => (permission === "denied" ? Linking.openSettings() : enablePush().then(setPermission).catch(() => toast({ kind: "err", title: "Couldn’t turn on notifications" })));
+  const turnOn = () => (permission === "denied" ? Linking.openSettings() : enablePush().then((p) => (setPermission(p), setOff(false))).catch(() => toast({ kind: "err", title: "Couldn’t turn on notifications" })));
+  const turnOff = () => (setOff(true), disablePush().catch(failed));
   return (
     <SettingsSection title="Push notifications" description="Choose what we send to your phone." hideHead>
       <SettingsRow
         icon="bell"
         title="This phone"
-        detail={permission ? DETAIL[permission] : undefined}
+        detail={permission === "granted" && off ? OFF : permission ? DETAIL[permission] : undefined}
         end={
           permission === "granted" ? (
-            <Tag tone="up">On</Tag>
+            <Switch label="Push notifications" checked={!off} onChange={(on) => (on ? turnOn() : turnOff())} />
           ) : permission === "denied" ? (
             <Button variant="tertiary" size="sm" icon="sliders" label="Open Settings" onPress={turnOn} />
           ) : permission ? (
