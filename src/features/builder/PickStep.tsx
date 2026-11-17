@@ -20,7 +20,7 @@ export function PickStep({ pool, picked, full, onToggle }: PickStepProps) {
   return (
     <View className="gap-3">
       <SearchField value={query} onChange={setQuery} placeholder={`Search ${pool.length} stocks`} />
-      <View className="-mx-2">
+      <View className="-mx-2 gap-1.5">
         {shown.map((s) => {
           const on = picked.includes(s.ticker);
           return (
