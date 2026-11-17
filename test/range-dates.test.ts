@@ -1,5 +1,5 @@
 import { pastLabel, rangeQuery } from "@/lib/chart-ranges";
-import { rangeLabels } from "@/lib/range-dates";
+import { periodLabel, rangeLabels } from "@/lib/range-dates";
 
 const UTC_TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
 
@@ -10,6 +10,15 @@ describe("chart date labels", () => {
     expect(labels[30]).toBe("Today");
     expect(labels[29]).toBe("Nov 15");
     expect(labels[0]).toBe("Oct 17");
+  });
+
+  it("use the points' own days when history starts after the range does", () => {
+    const nov17 = Date.UTC(2026, 10, 17, 18);
+    const days = ["2026-10-23", "2026-10-26", "2026-11-17"];
+    expect(rangeLabels("1Y", 3, nov17, undefined, days)).toEqual(["Oct 23", "Oct 26", "Today"]);
+    expect(periodLabel("1Y", days, nov17)).toBe("Since Oct 23");
+    expect(periodLabel("1M", days, nov17)).toBe("Past 1M");
+    expect(periodLabel("1Y", ["2025-11-18", "2026-11-17"], nov17)).toBe("Past 1Y");
   });
 
   it("are times on 1H and 1D, ending at now", () => {

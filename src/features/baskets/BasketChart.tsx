@@ -6,8 +6,8 @@ import { SegmentedControl } from "@/components/forms/SegmentedControl";
 import { Delta } from "@/components/ui/Delta";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { changePct, formatUsd } from "@/lib/format";
-import { pastLabel, rangeStart } from "@/lib/chart-ranges";
-import { rangeLabels } from "@/lib/range-dates";
+import { rangeStart } from "@/lib/chart-ranges";
+import { periodLabel, rangeLabels } from "@/lib/range-dates";
 import { tradeMarks } from "@/lib/trade-marks";
 import type { Trade } from "@/types/portfolio";
 
@@ -22,12 +22,12 @@ export function BasketChart({ series, days, trades }: BasketChartProps) {
   const values = loaded ?? [];
   const at = index ?? values.length - 1;
   const labels = rangeLabels(range, values.length, undefined, undefined, days?.[range]);
-  const period = index == null ? pastLabel(range) : labels[at];
+  const period = index == null ? periodLabel(range, days?.[range]) : labels[at];
   const marks = tradeMarks(days?.[range], trades, rangeStart(range));
   return (
     <View className="gap-3">
-      <View className="flex-row items-center justify-between px-4">
-        {loaded ? <Delta value={changePct(values.slice(0, at + 1))} size="lg" period={period} /> : <Skeleton line="section" className="w-36" />}
+      <View className="flex-row items-center justify-between gap-2 px-4">
+        {loaded ? <Delta value={changePct(values.slice(0, at + 1))} size="lg" period={period} className="shrink" oneLine /> : <Skeleton line="section" className="w-36" />}
         <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} />
       </View>
       {loaded ? (
