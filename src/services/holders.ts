@@ -11,7 +11,8 @@ const NOBODY = { count: 0, people: NO_PEOPLE };
 
 export const holdersQuery = (basketId: string, scope: "everyone" | "following") => ({
   queryKey: ["holders", basketId, scope],
-  queryFn: async () => (await apiOr<{ count: number; people: Person[] }>(`/baskets/${basketId}/holders?scope=${scope}`, NOBODY)).people,
+  // A query must never resolve to undefined (React Query throws), so a reply without people reads as nobody.
+  queryFn: async () => (await apiOr<{ count: number; people?: Person[] }>(`/baskets/${basketId}/holders?scope=${scope}`, NOBODY)).people ?? NO_PEOPLE,
   enabled: !!basketId,
 });
 
