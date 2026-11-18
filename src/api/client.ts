@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { APP_VERSION } from "@/constants/app-version";
 import { API_URL } from "@/constants/env";
 
 // A failed request, with the backend's message so screens can show it.
@@ -56,6 +57,7 @@ async function send<T>(path: string, { method = "GET", body, idempotencyKey }: R
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: {
+      "x-app-version": APP_VERSION,
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),

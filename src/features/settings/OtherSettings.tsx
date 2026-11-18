@@ -1,7 +1,7 @@
-import * as Application from "expo-application";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Tag } from "@/components/ui/Tag";
+import { APP_VERSION } from "@/constants/app-version";
 import { SUPPORT_EMAIL } from "@/constants/copy";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import { formatUsd } from "@/lib/format";
@@ -31,8 +31,6 @@ export function SecuritySettings() {
   );
 }
 
-const VERSION = `${Application.nativeApplicationVersion ?? "1.0.0"} (${Application.nativeBuildVersion ?? "dev"})`;
-
 export function HelpSettings() {
   const contactSupport = useContactSupport();
   return (
@@ -40,7 +38,7 @@ export function HelpSettings() {
       <SettingsRow icon="mail" title="Contact support" detail={SUPPORT_EMAIL} onPress={contactSupport} />
       <SettingsRow icon="shield" title="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} />
       <SettingsRow icon="help" title="Terms" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
-      <SettingsRow icon="zap" title="App version" detail={`${VERSION} · Base mainnet`} />
+      <SettingsRow icon="zap" title="App version" detail={`${APP_VERSION} · Base mainnet`} />
     </SettingsSection>
   );
 }
