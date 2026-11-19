@@ -7,11 +7,11 @@ Basquet lets people outside the United States buy baskets of tokenized stocks on
 - Sign-in is by email one-time code through Privy. Use the demo account below; the code is fixed.
 - On first sign-in the app asks where you live and whether you're a US person. US persons and US residents can't trade, and the app is not offered in the US storefront.
 - A wallet on Base is created for the user by Privy (no seed phrase). Basquet pays network fees. Trades only happen when the user confirms with swipe-to-confirm.
-- Money comes in through Coinbase Onramp (card or Apple Pay inside Coinbase's own flow). Basquet doesn't process card payments itself and sells no digital goods, so in-app purchase doesn't apply.
+- Money comes in as USDC sent on Base to the user's own wallet address (Deposit screen). Basquet takes no card payments in the app and sells no digital goods, so in-app purchase doesn't apply.
 - Account deletion: Settings → Delete account (at the bottom).
 - Privacy policy and Terms: Settings → Help, and under the sign-in button.
 
-Demo account: email `<set in Privy as a test account>`, code `<fixed code>`. The account is pre-funded with test USDC so Buy, Sell and Gift can be tried.
+Demo account: the email and its fixed one-time code are in the Sign-in information fields. The demo account can be used from any location, including the US, so the full app can be reviewed. It holds a small USDC balance on Base (real money, mainnet), so Buy, Sell and Gift can be tried with $5.
 
 ## TestFlight: What to Test
 
