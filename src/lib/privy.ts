@@ -1,4 +1,5 @@
 import * as Privy from "@privy-io/expo";
+import * as PrivyUI from "@privy-io/expo/ui";
 import { DEV_SIGN_IN_AS, PRIVY_APP_ID } from "@/constants/env";
 
 // Without Privy keys, a development build runs as a guest (so every screen can be opened and screenshotted) instead of
@@ -25,5 +26,9 @@ const noSigners = { addSigners: async () => ({ user: null }), removeSigners: asy
 export const useSigners: typeof Privy.useSigners = PRIVY_ENABLED ? Privy.useSigners : () => noSigners;
 const noWallet = { wallets: [], create: async () => undefined } as unknown as ReturnType<typeof Privy.useEmbeddedEthereumWallet>;
 export const useEmbeddedEthereumWallet: typeof Privy.useEmbeddedEthereumWallet = PRIVY_ENABLED ? Privy.useEmbeddedEthereumWallet : () => noWallet;
+// Card, Apple Pay and Google Pay funding through the onramps enabled in the Privy Dashboard; its sheet draws in PrivyElements.
+const noFund = { fundWallet: async () => {} } as ReturnType<typeof PrivyUI.useFundWallet>;
+export const useFundWallet: typeof PrivyUI.useFundWallet = PRIVY_ENABLED ? PrivyUI.useFundWallet : () => noFund;
+export const PrivyElements = PrivyUI.PrivyElements;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
 export const PrivyProvider = Privy.PrivyProvider;
