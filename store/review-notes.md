@@ -60,6 +60,8 @@ BEFORE YOU START
 
 9. ASK
 - Ask a question about your portfolio or a basket.
+- Ask a follow-up, tap + for a new chat, then reopen the first one from Recent chats.
+- Delete a chat with the bin icon.
 
 10. SETTINGS
 - Notifications: allow them, then turn each kind on or off.
