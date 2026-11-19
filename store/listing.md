@@ -16,7 +16,7 @@ Text for App Store Connect and the Google Play Console. Character limits are in 
 
 - **Subtitle** [30]: Buy a whole theme from $5
 - **Promotional text** [170]: Baskets of tokenized stocks on Base. Buy a theme in one tap, gift it to a friend, or copy what people you follow are buying. Gas-free, from $5.
-- **Keywords** [100]: stocks,baskets,invest,portfolio,tokenized,base,themes,etf,gift,copy,dca,recurring,wallet,crypto
+- **Keywords** [100]: stocks,baskets,invest,portfolio,tokenized,base,themes,index,gift,copy,dca,recurring,wallet,crypto
 - **Age rating:** answer the questionnaire honestly (no gambling, no unrestricted web content); then set it to 17+ in "Age Rating Override" if offered, since the Terms require 18+.
 
 ## Google Play
@@ -28,13 +28,13 @@ Text for App Store Connect and the Google Play Console. Character limits are in 
 
 ## Description (both) [4000]
 
-Basquet lets you buy a whole theme in one tap. Each basket is a handful of tokenized stocks on Base, weighted and ready to go: the chip makers behind AI, the apps you use every day, the companies building clean energy.
+Basquet lets you buy a whole theme in one tap. Each basket is a handful of tokenized stocks on Base, weighted and ready to go: the chip makers behind AI, the apps you use every day, the companies behind health and pharma.
 
 PICK A BASKET
 Curated baskets show exactly what's inside, how each stock is weighted and how the basket has done. Or build your own: pick the stocks, set the weights, and share it.
 
 BUY FROM $5
-One tap, no broker account. Basquet covers the network fees, so $5 buys $5. Buy once, or set a weekly or monthly buy and let it run.
+One tap, no broker account. Basquet covers the network fees, so there is no gas to pay. Buy once, or set a weekly or monthly buy and let it run.
 
 GIFT IT
 Send $5 or more of any basket to a friend's handle or as a link. New to Basquet? The gift brings them in, wallet and all.
