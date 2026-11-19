@@ -14,6 +14,7 @@ import { AskBubble } from "@/features/ask/AskBubble";
 import { AskIllustration } from "@/features/ask/AskIllustration";
 import { CompareCard } from "@/features/ask/CompareCard";
 import { PlanCard } from "@/features/ask/PlanCard";
+import { RecentChats } from "@/features/ask/RecentChats";
 import { useChat } from "@/features/ask/useChat";
 
 function AskScreen() {
@@ -29,11 +30,13 @@ function AskScreen() {
       <AppBar left={<BackButton />} title="Ask" right={<Button size="sm" icon="plus" label="New chat" disabled={empty} onPress={chat.reset} />} />
       <ScrollView ref={scroll} className="flex-1" contentContainerClassName="gap-5 pt-2 pb-6" onContentSizeChange={() => scroll.current?.scrollToEnd()} keyboardDismissMode="on-drag">
         {empty ? (
-          <View className="items-center gap-4 px-4 pt-10">
+          <View className="items-center gap-4 pt-10">
             <AskIllustration />
             <Text className="text-title font-semibold">What do you want to know?</Text>
-            <Text className="text-center text-ink-2">Ask about any basket, stock or your portfolio.</Text>
+            <Text className="px-4 text-center text-ink-2">Ask about any basket, stock or your portfolio.</Text>
             <Text className="text-caption text-ink-3">{ASK_NOTE}</Text>
+            <View className="h-4" />
+            {chat.opening ? <Text className="text-ink-2">Opening chat…</Text> : <RecentChats chats={chat.recent} onOpen={chat.open} onDelete={chat.remove} />}
           </View>
         ) : (
           chat.messages.map((m) => (

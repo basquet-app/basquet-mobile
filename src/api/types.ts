@@ -91,3 +91,7 @@ export type ActivityDto = {
 };
 
 export type AskReplyDto = { takeaway: string; points: string[]; paragraphs: string[]; compare?: [string, string]; plan?: { basketId: string; amount: number; cadence: "weekly" | "monthly" } };
+export type AskChatSummaryDto = { id: string; title: string; updatedAt: string };
+// A saved question is { text }; a saved answer is the reply exactly as it came back.
+export type AskSavedMessageDto = { role: "user" | "assistant"; content: { text: string } | AskReplyDto; createdAt: string };
+export type AskChatDto = AskChatSummaryDto & { messages: AskSavedMessageDto[] };
