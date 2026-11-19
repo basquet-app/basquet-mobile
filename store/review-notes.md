@@ -11,7 +11,7 @@ Basquet lets people outside the United States buy baskets of tokenized stocks on
 - Account deletion: Settings → Delete account (at the bottom).
 - Privacy policy and Terms: Settings → Help, and under the sign-in button.
 
-Demo account: the email and its fixed one-time code are in the Sign-in information fields. It can be used from any location, including the US. It has no USDC balance, because trades use real money on Base mainnet. Without a balance you can browse baskets and stocks, see their charts, read the Feed, use Ask, build a basket, and open Buy: with no balance, the Buy screen shows Deposit where swipe-to-confirm would be. If you'd like to complete a buy, reply here and we'll fund the account.
+Demo account: the email and its fixed one-time code are in the Sign-in information fields. It can be used from any location, including the US, so the full app can be reviewed. It holds a small USDC balance on Base (real money, mainnet), so Buy, Sell and Gift can be tried with $5.
 
 ## TestFlight: What to Test
 
