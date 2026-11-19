@@ -33,22 +33,25 @@ export function CountryPicker({ value, onChange }: { value?: string; onChange: (
   const found = q ? COUNTRIES.filter(([code, name]) => name.toLowerCase().includes(q) || code.toLowerCase() === q) : [];
   const matches = found.sort((a, b) => starts(b[1]) - starts(a[1])).slice(0, SHOWN);
   return (
-    <View className="gap-2">
+    // The matches float over what's below (on an opaque backing, since glass is see-through) instead of pushing it down.
+    <View className="z-20">
       <TextField label="Where you live" placeholder="Search countries" value={query} onChangeText={setQuery} autoCorrect={false} />
       {matches.length ? (
-        <GlassList>
-          {matches.map(([code, name]) => (
-            <GlassRow
-              key={code}
-              title={name}
-              onPress={() => {
-                onChange(code);
-                setQuery("");
-              }}
-              end={<Text className="text-small font-semibold text-ink-3">{code}</Text>}
-            />
-          ))}
-        </GlassList>
+        <View className="absolute inset-x-0 top-full mt-2 rounded-md bg-canvas">
+          <GlassList>
+            {matches.map(([code, name]) => (
+              <GlassRow
+                key={code}
+                title={name}
+                onPress={() => {
+                  onChange(code);
+                  setQuery("");
+                }}
+                end={<Text className="text-small font-semibold text-ink-3">{code}</Text>}
+              />
+            ))}
+          </GlassList>
+        </View>
       ) : null}
     </View>
   );
