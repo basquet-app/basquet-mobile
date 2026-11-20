@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
+import { Backdrop } from "@/components/brand/Backdrop";
 import { StatusIcon, type StatusKind } from "@/components/ui/StatusIcon";
 import { Text } from "@/components/ui/Text";
 import { Pop, Rise } from "@/components/motion/Reveal";
@@ -18,11 +19,12 @@ type StatusViewProps = {
   actions: ReactNode;
 };
 
-// Result screen (sent, added, processing): icon, title, line, details, extras, stacked actions, each arriving in turn.
+// Result screen (sent, added, processing), centred on the backdrop like sign-in: icon, title, line, details, extras, actions.
 export function StatusView({ kind, icon, visual, title, description, details, children, actions }: StatusViewProps) {
   return (
     <View className="flex-1 bg-canvas pt-safe">
-    <SheetBody className="pt-12">
+    <Backdrop />
+    <SheetBody className="grow justify-center pt-12">
       <Pop>{visual ?? <StatusIcon kind={kind} icon={icon} />}</Pop>
       <Rise step={1} className="items-center gap-3">
         <Text className="text-center text-status font-semibold">{title}</Text>
