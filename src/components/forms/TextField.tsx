@@ -28,7 +28,7 @@ export function TextField({ label, hint, error, className, placeholder, readOnly
             {placeholder}
           </Text>
         ) : null}
-        <TextInput selectionColor={COLORS.lime} editable={!readOnly} className={cn("font-sans text-input font-normal", readOnly ? "text-ink-2" : "text-ink")} {...input} />
+        <TextInput accessibilityLabel={label ?? placeholder} selectionColor={COLORS.lime} editable={!readOnly} className={cn("font-sans text-input font-normal", readOnly ? "text-ink-2" : "text-ink")} {...input} />
         {overlay ? <View className="absolute -inset-x-px top-full mt-1.5">{overlay}</View> : null}
       </View>
       {message ? <Text className={cn("text-caption", error ? "text-down" : "text-ink-2", overlay ? "opacity-0" : null)}>{message}</Text> : null}

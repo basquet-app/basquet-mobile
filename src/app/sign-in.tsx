@@ -9,6 +9,7 @@ import { TextField } from "@/components/forms/TextField";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LegalNote } from "@/features/auth/LegalNote";
+import { signInErrorMessage } from "@/features/auth/sign-in-error";
 import { track } from "@/lib/observability/analytics";
 
 // Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
@@ -21,20 +22,32 @@ function EmailSignIn() {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | undefined>();
-  const { sendCode, loginWithCode, state } = useLoginWithEmail({ onError: (e) => setError(e.message) });
+  const fail = (e: unknown) => setError(signInErrorMessage(e));
+  const { sendCode, loginWithCode, state } = useLoginWithEmail({ onError: fail });
   const busy = state.status === "sending-code" || state.status === "submitting-code";
 
   const send = async () => {
     setError(undefined);
-    await sendCode({ email: email.trim() });
-    setSent(true);
+    try {
+      await sendCode({ email: email.trim() });
+      setSent(true);
+    } catch (e) {
+      fail(e);
+    }
   };
-  const verify = () => {
+  const verify = async () => {
     setError(undefined);
-    return loginWithCode({ code: code.trim(), email: email.trim() }).then((user) => {
+    try {
+      const user = await loginWithCode({ code: code.trim(), email: email.trim() });
       if (user) track("signed_in");
-      return user;
-    });
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const changeEmail = () => {
+    setError(undefined);
+    setCode("");
+    setSent(false);
   };
 
   return (
@@ -52,7 +65,7 @@ function EmailSignIn() {
             <Button size="lg" loading={busy} disabled={code.trim().length < 6} onPress={verify}>
               Sign in
             </Button>
-            <Button variant="ghost" onPress={() => setSent(false)}>
+            <Button variant="ghost" onPress={changeEmail}>
               Use a different email
             </Button>
           </View>
