@@ -17,10 +17,12 @@ type GlassRowProps = {
   href?: Href;
   onPress?: () => void;
   danger?: boolean;
+  /** Colours the second line, e.g. amber for something still processing. */
+  detailClassName?: string;
 };
 
 // The Figma list-row: round glass icon, title and line, then a control or chevron.
-export function GlassRow({ title, detail, icon, end, href, onPress, danger }: GlassRowProps) {
+export function GlassRow({ title, detail, icon, end, href, onPress, danger, detailClassName }: GlassRowProps) {
   const router = useRouter();
   const press = href || onPress;
   return (
@@ -47,7 +49,7 @@ export function GlassRow({ title, detail, icon, end, href, onPress, danger }: Gl
           {title}
         </Text>
         {detail ? (
-          <Text numberOfLines={2} className="text-small text-ink-2">
+          <Text numberOfLines={2} className={cn("text-small text-ink-2", detailClassName)}>
             {detail}
           </Text>
         ) : null}

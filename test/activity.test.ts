@@ -24,9 +24,19 @@ describe("optional endpoints", () => {
 });
 
 describe("activity", () => {
-  it("maps a row to an icon, a detail with the time, an amount and a link", () => {
-    expect(toActivity(ITEM)).toEqual({ id: "a1", icon: "plus", title: "Bought Chip Kings", detail: "Recurring · now", amount: 25, href: "/basket/chip-kings" });
-    expect(toActivity({ ...ITEM, kind: "deposit", detail: "", amount: null, href: null })).toMatchObject({ icon: "deposit", detail: "now", amount: undefined, href: undefined });
+  it("maps a row to an icon, a status line with the clock time, an amount and a link", () => {
+    const row = toActivity(ITEM);
+    expect(row).toMatchObject({ id: "a1", kind: "buy", icon: "plus", title: "Bought Chip Kings", amount: 25, href: "/basket/chip-kings", incoming: false, pending: false });
+    expect(row.detail).toMatch(/^Recurring · \d{1,2}:\d{2} (AM|PM)$/);
+    // "Completed" is said by the row already; a card deposit says where it came from, with a +.
+    expect(toActivity({ ...ITEM, detail: "Completed" }).detail).toMatch(/^\d{1,2}:\d{2} (AM|PM)$/);
+    expect(toActivity({ ...ITEM, kind: "deposit", detail: "USDC", source: "card", amount: "50.00", href: null })).toMatchObject({ icon: "deposit", incoming: true, href: undefined, source: "card" });
+    expect(toActivity({ ...ITEM, kind: "deposit", detail: "USDC", source: "card" }).detail).toMatch(/^Card · /);
+    expect(toActivity({ ...ITEM, detail: "Processing" })).toMatchObject({ pending: true, failed: false });
+    expect(toActivity({ ...ITEM, detail: "Failed: no liquidity" })).toMatchObject({ pending: false, failed: true });
+    expect(toActivity({ ...ITEM, kind: "gift_received" }).incoming).toBe(false);
+    expect(toActivity({ ...ITEM, kind: "gift_claimed" }).incoming).toBe(true);
+    expect(toActivity({ ...ITEM, txHash: "0xabc" }).txUrl).toBe("https://basescan.org/tx/0xabc");
   });
 
   it("is empty when the backend has no activity endpoint", async () => {

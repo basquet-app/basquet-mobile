@@ -5,6 +5,8 @@ import type { Basket } from "@/types/basket";
 import type { AppNotification } from "@/types/notification";
 import type { Person } from "@/types/person";
 import type { ActivityItem, RecurringBuy } from "@/types/portfolio";
+import { clockTime } from "@/lib/activity-groups";
+import { txUrl } from "@/lib/explorer";
 import type { Post } from "@/types/social";
 import type { Stock } from "@/types/stock";
 import type { ActivityDto, BasketDto, NotificationDto, PostDto, RecurringDto, StockDto } from "./types";
@@ -39,8 +41,8 @@ export function toRecurring(dto: RecurringDto): RecurringBuy {
 
 const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   buy: "plus",
-  sell: "arrow-up",
-  rebalance: "swap",
+  sell: "minus",
+  rebalance: "repeat",
   deposit: "deposit",
   gift_sent: "gift",
   gift_received: "gift",
@@ -48,14 +50,29 @@ const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   withdrawal: "withdraw",
 };
 
+// A gift sent to you only becomes yours when you claim it, so the claim row carries the +, not the "sent you" row.
+const INCOMING = new Set<ActivityDto["kind"]>(["sell", "deposit", "gift_claimed"]);
+// Said by the row's icon and title already, so the second line keeps only what's worth noticing.
+const QUIET = new Set(["Completed", "Sent", "USDC"]);
+const SOURCE = { card: "Card", wallet: "Wallet" } as const;
+
 export function toActivity(dto: ActivityDto): ActivityItem {
+  const status = dto.source ? SOURCE[dto.source] : QUIET.has(dto.detail) ? "" : dto.detail;
   return {
     id: dto.id,
+    kind: dto.kind,
     icon: ACTIVITY_ICONS[dto.kind] ?? "swap",
     title: dto.title,
-    detail: [dto.detail, timeAgo(dto.createdAt)].filter(Boolean).join(" · "),
+    detail: [status, clockTime(dto.createdAt)].filter(Boolean).join(" · "),
+    status: dto.detail,
+    pending: dto.detail === "Processing" || dto.detail === "Sending",
+    failed: dto.detail.startsWith("Failed"),
     amount: dto.amount ? toMoney(dto.amount) : undefined,
+    incoming: INCOMING.has(dto.kind),
     href: dto.href ?? undefined,
-    txUrl: dto.txHash ? `https://basescan.org/tx/${dto.txHash}` : undefined,
+    txHash: dto.txHash ?? undefined,
+    txUrl: dto.txHash ? txUrl(dto.txHash) : undefined,
+    source: dto.source ?? undefined,
+    createdAt: dto.createdAt,
   };
 }

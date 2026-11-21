@@ -18,14 +18,26 @@ export type PortfolioPosition = {
   driftBps?: number | null;
 };
 
+export type ActivityKind = "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed";
+
 export type ActivityItem = {
   id: string;
+  kind: ActivityKind;
   icon: IconName;
   title: string;
+  /** The row's second line: status (when worth saying) and the clock time. */
   detail: string;
+  status: string;
+  pending: boolean;
+  failed: boolean;
   amount?: number;
+  /** Money that came to you (sells, deposits, claimed gifts), shown with a +. */
+  incoming: boolean;
   href?: string;
+  txHash?: string;
   txUrl?: string;
+  source?: "card" | "wallet";
+  createdAt: string;
 };
 
 export type RecurringBuy = {

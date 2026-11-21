@@ -70,8 +70,10 @@ export type OrderDto = {
   failureReason: string | null;
   txHash: string | null;
   createdAt: string;
-  /** One per stock; price is set once that stock's trade has filled. */
-  legs?: { ticker: string; price: string | null }[];
+  /** Last status change; for a filled order, when it filled. */
+  updatedAt?: string;
+  /** One per stock and side; shares and price are set once that stock's trade has filled. */
+  legs?: { ticker: string; side?: "buy" | "sell"; amount?: string; shares?: string | null; price: string | null }[];
 };
 
 export type RecurringDto = { id: string; basketId: string; amount: string; cadence: "weekly" | "monthly"; status: "active" | "paused"; nextRunAt: string; buys: number; lastError: string | null };
@@ -88,6 +90,8 @@ export type ActivityDto = {
   amount: string | null;
   href: string | null;
   createdAt: string;
+  /** Deposits only: how the money came in. */
+  source?: "card" | "wallet" | null;
 };
 
 export type AskReplyDto = { takeaway: string; points: string[]; paragraphs: string[]; compare?: [string, string]; plan?: { basketId: string; amount: number; cadence: "weekly" | "monthly" } };
