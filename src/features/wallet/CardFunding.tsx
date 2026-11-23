@@ -17,7 +17,7 @@ export function CardFunding() {
   // Closing the sheet rejects too, so there's nothing to report; the balance check on this screen picks up the deposit.
   const open = () => fundWallet({ address: wallet, chain: base, asset: "USDC", amount: START_AMOUNT, defaultPaymentMethod: "card" }).catch(() => undefined);
   return (
-    <Button size="lg" icon="card" onPress={open}>
+    <Button size="lg" variant="tertiary" icon="card" onPress={open}>
       {`Buy with card or ${WALLET_PAY}`}
     </Button>
   );
