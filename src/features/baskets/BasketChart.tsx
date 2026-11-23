@@ -11,11 +11,17 @@ import { periodLabel, rangeLabels } from "@/lib/range-dates";
 import { tradeMarks } from "@/lib/trade-marks";
 import type { Trade } from "@/types/portfolio";
 
-type BasketChartProps = { series: Record<string, number[] | undefined>; days?: Record<string, string[] | undefined>; trades?: Trade[] };
+type BasketChartProps = {
+  series: Record<string, number[] | undefined>;
+  days?: Record<string, string[] | undefined>;
+  trades?: Trade[];
+  /** The live price shown above the chart, so the end tag never disagrees with it (history lags the quote). */
+  last?: number;
+};
 
 // Figma basket chart: the return and ranges on one row, then the line; scrubbing updates the return. On a basket you've traded,
 // small B, S and G badges mark your buys, sells and gifts received.
-export function BasketChart({ series, days, trades }: BasketChartProps) {
+export function BasketChart({ series, days, trades, last }: BasketChartProps) {
   const [range, setRange] = useState("1Y");
   const [index, setIndex] = useState<number | null>(null);
   const loaded = series[range];
@@ -31,7 +37,7 @@ export function BasketChart({ series, days, trades }: BasketChartProps) {
         <SegmentedControl options={Object.keys(series)} value={range} onChange={setRange} />
       </View>
       {loaded ? (
-        <LineChart values={values} onScrub={setIndex} className="h-55" tip={formatUsd(values[values.length - 1] ?? 0)} labels={labels} formatValue={formatUsd} down={changePct(values) < 0} marks={marks} />
+        <LineChart values={values} onScrub={setIndex} className="h-55" tip={formatUsd(last ?? values[values.length - 1] ?? 0)} labels={labels} formatValue={formatUsd} down={changePct(values) < 0} marks={marks} />
       ) : (
         <SkeletonGroup>
           <LineChartSkeleton className="h-55" />

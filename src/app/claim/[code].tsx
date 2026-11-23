@@ -48,6 +48,15 @@ export default function ClaimGiftScreen() {
   const what = gift ? `${formatUsd(toMoney(gift.amount))} of ${gift.basketName}` : "";
   const from = gift?.from ? atHandle(gift.from.handle) : "Someone";
   const close = <Button size="lg" variant="tertiary" onPress={goBack}>Close</Button>;
+  // A dead link still leads somewhere: the gift's basket when we know it, otherwise the baskets list.
+  const browse = (
+    <>
+      <Button size="lg" onPress={() => (basket ? router.replace({ pathname: "/basket/[id]", params: { id: basket.id } }) : router.replace("/baskets"))}>
+        {basket ? `See ${basket.name}` : "Browse baskets"}
+      </Button>
+      {close}
+    </>
+  );
 
   const claim = () => {
     if (!allowed()) return;
@@ -87,9 +96,9 @@ export default function ClaimGiftScreen() {
         }
       />
     );
-  if (state === "missing") return <StatusView kind="err" icon="gift" title="This gift link doesn’t work" description="Check the link with whoever sent it." actions={close} />;
-  if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={close} />;
-  if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={close} />;
+  if (state === "missing") return <StatusView kind="err" icon="gift" title="This gift link doesn’t work" description="Check the link with whoever sent it, or ask them for a new one." actions={browse} />;
+  if (state === "claimed") return <StatusView kind="info" icon="gift" title="This gift was already claimed" description="Each gift link works once." actions={browse} />;
+  if (state === "gone") return <StatusView kind="info" icon="gift" title="This gift is no longer available" description={GONE[gift!.status] ?? ""} actions={browse} />;
 
   // Waiting for you (or for you to sign in): the full gift page with Claim docked.
   if (gift && (state === "ready" || state === "guest"))

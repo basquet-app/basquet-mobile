@@ -40,7 +40,7 @@ export default function StockScreen() {
           <Delta value={stock.change} period="Today" />
         </View>
       </View>
-      <BasketChart series={series} days={days} trades={trades} />
+      <BasketChart series={series} days={days} trades={trades} last={stock.price} />
       <Section title={holding.length ? `In ${holding.length} ${holding.length === 1 ? "basket" : "baskets"}` : "Not in a basket yet"}>
         {holding.length ? (
           holding.map(({ basket, weight }) => <BasketRow key={basket.id} basket={basket} detail={`${weight}% ${stock.ticker}`} />)

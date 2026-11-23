@@ -10,6 +10,13 @@ import type { Basket } from "@/types/basket";
 import { ShareCardGlow } from "./ShareCardGlow";
 import { StockIcon, type StockIconSize } from "./StockIcon";
 
+// The top stocks by weight, e.g. "SPCX 40% · TSLA 35% · MSTR 25%".
+const mix = (basket: Basket) => {
+  const top = basket.allocation.slice(0, 3).map((a) => `${a.label} ${Math.round(a.weight)}%`);
+  const more = basket.allocation.length - top.length;
+  return [...top, ...(more > 0 ? [`+${more} more`] : [])].join(" · ");
+};
+
 // Ball sizes by weight, the design system's 40–72px scale brought down to the phone card.
 const BALLS: StockIconSize[] = [24, 28, 32, 36];
 
@@ -39,12 +46,17 @@ export function ShareCard({ basket, noMaker }: { basket: Basket; noMaker?: boole
         <Text numberOfLines={1} className="text-title font-semibold">
           {basket.name}
         </Text>
-        <View className="flex-row items-baseline gap-2">
-          <Text className={cn("text-amount font-semibold tabular-nums", up ? "text-up" : "text-down")}>
-            {formatPct(basket.returnPct, 1)}
+        {/* These cards show at happy moments (a buy, a new basket, a gift), so a loss gives way to what's inside. */}
+        {up ? (
+          <View className="flex-row items-baseline gap-2">
+            <Text className="text-amount font-semibold tabular-nums text-up">{formatPct(basket.returnPct, 1)}</Text>
+            <Text className="text-small font-semibold text-ink-2">{returnPeriod(basket)}</Text>
+          </View>
+        ) : (
+          <Text numberOfLines={1} className="text-control font-semibold tabular-nums text-ink-2">
+            {mix(basket)}
           </Text>
-          <Text className="text-small font-semibold text-ink-2">{returnPeriod(basket)}</Text>
-        </View>
+        )}
       </View>
       <View className="flex-row items-end justify-between gap-3">
         <View className="flex-row items-center">

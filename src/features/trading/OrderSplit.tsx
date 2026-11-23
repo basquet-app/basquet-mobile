@@ -8,6 +8,9 @@ import { useStocks } from "@/services/catalog";
 import { useMe } from "@/services/session";
 import type { Basket } from "@/types/basket";
 
+// About how many shares a dollar amount buys at today's price; empty until the price loads.
+const estShares = (dollars: number, price?: number) => (price && dollars > 0 ? ` · ≈${(dollars / price).toFixed(4)} sh` : "");
+
 // What the amount turns into: each stock, its weight and its dollars, so the order reads as this basket and not just a number.
 // A buy of someone else's basket ends with the maker's fee, which comes out of the same amount.
 export function OrderSplit({ basket, amount, sell }: { basket: Basket; amount: number; sell?: boolean }) {
@@ -28,8 +31,8 @@ export function OrderSplit({ basket, amount, sell }: { basket: Basket; amount: n
               <Text numberOfLines={1} className="text-control font-semibold">
                 {stocks[a.label]?.name ?? a.label}
               </Text>
-              <Text className="text-small text-ink-3">
-                {a.label} · {Math.round(a.weight)}%
+              <Text className="text-small tabular-nums text-ink-3">
+                {a.label} · {Math.round(a.weight)}%{estShares((invested * a.weight) / 100, stocks[a.label]?.price)}
               </Text>
             </View>
             <Text className="text-control font-semibold tabular-nums">{formatUsd((invested * a.weight) / 100)}</Text>

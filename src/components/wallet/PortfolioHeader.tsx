@@ -36,7 +36,8 @@ export function PortfolioHeader({ label = "Total balance", value, change, change
         </Pressable>
       </View>
       {hidden ? <Text className="text-display-xl font-semibold">$******</Text> : <Money value={value} size="display-xl" />}
-      <BalanceChange value={changePct} amount={change} />
+      {/* The change is your baskets against what you paid for them, so it covers all time, not today. */}
+      <BalanceChange value={changePct} amount={change} period="all time" />
     </View>
   );
 }

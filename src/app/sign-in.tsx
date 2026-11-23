@@ -9,6 +9,7 @@ import { TextField } from "@/components/forms/TextField";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LegalNote } from "@/features/auth/LegalNote";
+import { ResendCode } from "@/features/auth/ResendCode";
 import { signInErrorMessage } from "@/features/auth/sign-in-error";
 import { track } from "@/lib/observability/analytics";
 
@@ -31,8 +32,10 @@ function EmailSignIn() {
     try {
       await sendCode({ email: email.trim() });
       setSent(true);
+      return true;
     } catch (e) {
       fail(e);
+      return false;
     }
   };
   const verify = async () => {
@@ -61,10 +64,12 @@ function EmailSignIn() {
         </View>
         {sent ? (
           <View className="gap-4">
-            <TextField placeholder="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" autoFocus maxLength={6} error={error} />
+            {/* oneTimeCode lets iOS offer the code from Mail or Messages above the keyboard. */}
+            <TextField placeholder="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" autoFocus maxLength={6} error={error} />
             <Button size="lg" loading={busy} disabled={code.trim().length < 6} onPress={verify}>
               Sign in
             </Button>
+            <ResendCode onResend={send} />
             <Button variant="ghost" onPress={changeEmail}>
               Use a different email
             </Button>

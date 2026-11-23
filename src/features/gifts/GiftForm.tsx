@@ -13,9 +13,11 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { Chip } from "@/components/ui/Chip";
 import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
+import { BalanceLine } from "@/components/wallet/BalanceLine";
 import { GIFT_AMOUNTS } from "@/constants/gifts";
 import { formatUsdShort } from "@/lib/format";
 import { useSendGift } from "@/services/gifts";
+import { usePortfolio } from "@/services/portfolio";
 import type { Basket } from "@/types/basket";
 import { GiftBasketRow } from "./GiftBasketRow";
 import { GiftHero } from "./GiftHero";
@@ -41,6 +43,7 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
   const [error, setError] = useState<{ field: Field; text: string } | null>(null);
   const errorOn = (field: Field) => (error?.field === field ? error.text : undefined);
   const sendGift = useSendGift();
+  const cash = usePortfolio().balance;
   const [keys] = useState(intentKeys);
   const client = useQueryClient();
   const basket = baskets.find((b) => b.id === basketId) ?? baskets[0];
@@ -78,6 +81,9 @@ export function GiftForm({ baskets, initialBasketId, initialTo = "", onSent }: G
       header={<AppBar left={<BackButton />} title="Send a gift" />}
       footer={
         <Dock>
+          {/* Like Buy: the balance it comes from, and that an unclaimed gift isn't lost. */}
+          <BalanceLine balance={cash} amount={amount} />
+          <Text className="text-center text-caption text-ink-3">Not claimed in 30 days? It comes back to you.</Text>
           <SwipeButton disabled={!basket} loading={sending} onConfirm={send} label={`Swipe to send ${formatUsdShort(amount)}`} />
         </Dock>
       }

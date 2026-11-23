@@ -72,7 +72,7 @@ function OrderScreen() {
         }
       />
     );
-  if (order.step === "done") return <OrderDone side={side} basket={basket} ticker={ticker} amount={order.value} repeats={order.repeats} orderId={order.result?.id} onClose={close} />;
+  if (order.step === "done") return <OrderDone side={side} basket={basket} ticker={ticker} amount={order.value} repeats={order.repeats} order={order.result} onClose={close} />;
   return <OrderForm basket={basket} order={order} side={side} balance={balance} cash={cash} ticker={ticker} />;
 }
 

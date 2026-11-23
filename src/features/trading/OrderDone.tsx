@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useRouter, type Href } from "expo-router";
 import { View } from "react-native";
+import type { OrderDto } from "@/api/types";
 import { TextField } from "@/components/forms/TextField";
 import { Dock } from "@/components/layout/Dock";
 import { Screen } from "@/components/layout/Screen";
@@ -11,6 +13,7 @@ import { Rise } from "@/components/motion/Reveal";
 import { Text } from "@/components/ui/Text";
 import { formatUsd } from "@/lib/format";
 import { AppBar } from "@/components/navigation/AppBar";
+import { OrderLegs } from "@/features/activity/OrderLegs";
 import { CardShareButtons } from "@/features/share/CardShareButtons";
 import { useCardShare } from "@/features/share/useCardShare";
 import { basketUrl, postUrl } from "@/lib/share";
@@ -18,10 +21,13 @@ import { enablePush } from "@/services/devices";
 import { useShareTrade } from "@/services/social";
 import type { Basket } from "@/types/basket";
 
-type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; amount: number; repeats?: string; orderId?: string; onClose: () => void };
+type OrderDoneProps = { side: "Buy" | "Sell"; basket: Basket; ticker?: string; amount: number; repeats?: string; order?: OrderDto; onClose: () => void };
 
 // Figma Bought screen: big check, what happened, the share card (as it shows on X), an optional note (a web addition), Done / Share (the card as a picture with its link, through the share sheet, where X is too).
-export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onClose }: OrderDoneProps) {
+export function OrderDone({ side, basket, ticker, amount, repeats, order, onClose }: OrderDoneProps) {
+  const orderId = order?.id;
+  const router = useRouter();
+  const filled = (order?.legs ?? []).filter((l) => l.shares && l.price);
   const [note, setNote] = useState("");
   // Set once Share has posted the trade, so closing doesn't post it a second time.
   const [posted, setPosted] = useState<string | null>(null);
@@ -77,8 +83,17 @@ export function OrderDone({ side, basket, ticker, amount, repeats, orderId, onCl
         </Rise>
       </View>
       <View className="gap-5 px-4">
+        {/* What actually filled, stock by stock, so the result is the order and not the basket's history. */}
+        {filled.length ? (
+          <Rise step={2} className="gap-2.5">
+            <OrderLegs title={sold ? "What you sold" : "What you got"} legs={filled} />
+            <Button variant="ghost" onPress={() => router.push(`/activity/${encodeURIComponent(`order:${orderId}`)}` as Href)}>
+              View order details
+            </Button>
+          </Rise>
+        ) : null}
         {sold ? null : (
-          <Rise step={2}>
+          <Rise step={3}>
             <View ref={cardRef} collapsable={false}>
               <ShareCard basket={basket} />
             </View>

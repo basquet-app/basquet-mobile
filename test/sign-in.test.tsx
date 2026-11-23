@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { act, render, screen, userEvent } from "@testing-library/react-native";
 import SignInScreen from "@/app/sign-in";
 import { signInErrorMessage } from "@/features/auth/sign-in-error";
 
@@ -44,5 +44,21 @@ describe("sign-in errors", () => {
     await user.press(screen.getByText("Use a different email"));
     expect(await screen.findByText("Sign in to Basquet")).toBeTruthy();
     expect(screen.queryByText(/code isn’t right/)).toBeNull();
+  });
+
+  it("lock Resend code for 30 seconds, then send the code again", async () => {
+    jest.useFakeTimers();
+    mockSendCode.mockReset().mockResolvedValue(undefined);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<SignInScreen />);
+    await user.type(screen.getByLabelText("you@email.com"), "alex@example.com");
+    await user.press(screen.getByText("Continue"));
+    expect(await screen.findByText("Resend code in 0:30")).toBeTruthy();
+
+    for (let i = 0; i < 30; i++) await act(() => jest.advanceTimersByTime(1000));
+    await user.press(await screen.findByText("Resend code"));
+    expect(mockSendCode).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText("Resend code in 0:30")).toBeTruthy();
+    jest.useRealTimers();
   });
 });

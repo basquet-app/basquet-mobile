@@ -14,7 +14,8 @@ import { formatUsd, formatUsdShort } from "@/lib/format";
 import { nextRun } from "@/lib/next-run";
 import { shortDay } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
-import { BalanceLine } from "./BalanceLine";
+import { BalanceLine } from "@/components/wallet/BalanceLine";
+import { OrderCosts } from "./OrderCosts";
 import { OrderSplit } from "./OrderSplit";
 import { StockSellRow } from "./StockSellRow";
 import type { Order } from "./useOrder";
@@ -68,6 +69,7 @@ export function OrderForm({ basket, order, side, balance, cash, ticker }: OrderF
           </>
         )}
         {ticker ? <StockSellRow ticker={ticker} basketName={basket.name} amount={order.value} /> : <OrderSplit basket={basket} amount={order.value} sell={sell} />}
+        <OrderCosts amount={order.value} sell={sell} />
       </View>
     </Screen>
   );
