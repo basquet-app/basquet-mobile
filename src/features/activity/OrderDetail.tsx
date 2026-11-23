@@ -15,6 +15,7 @@ import type { ActivityItem } from "@/types/portfolio";
 import { CopyValue } from "./CopyValue";
 import { DetailHero } from "./DetailHero";
 import { OrderLegs } from "./OrderLegs";
+import { formatFee } from "@/lib/creator-fee";
 
 // A buy, sell or rebalance: when it ran, what it cost, and every stock it traded.
 export function OrderDetail({ order, item, fallbackLine }: { order: OrderDto; item?: ActivityItem; fallbackLine: string }) {
@@ -34,7 +35,7 @@ export function OrderDetail({ order, item, fallbackLine }: { order: OrderDto; it
     ...(failed ? [{ label: "Reason", value: order.failureReason ?? "Unknown" }] : []),
     ...(cash ? [cash] : []),
     { label: "Network fee", value: NO_NETWORK_FEE },
-    ...(order.fee ? [{ label: "Creator fee", value: `${formatUsd(toMoney(order.fee.amount))} · to @${order.fee.recipient.handle ?? "the maker"}` }] : []),
+    ...(order.fee ? [{ label: "Creator fee", value: `${formatFee(toMoney(order.fee.amount))} · to @${order.fee.recipient.handle ?? "the maker"}` }] : []),
     { label: "Total", value: formatUsd(total) },
   ];
 

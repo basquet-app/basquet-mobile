@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { Glass } from "@/components/layout/Glass";
 import { StockIcon } from "@/components/market/StockIcon";
 import { Text } from "@/components/ui/Text";
-import { creatorFeeOf, feePercent } from "@/lib/creator-fee";
+import { creatorFeeOf, feePercent, formatFee } from "@/lib/creator-fee";
 import { formatUsd, formatUsdShort } from "@/lib/format";
 import { useStocks } from "@/services/catalog";
 import { useMe } from "@/services/session";
@@ -13,10 +13,11 @@ const estShares = (dollars: number, price?: number) => (price && dollars > 0 ? `
 
 // What the amount turns into: each stock, its weight and its dollars, so the order reads as this basket and not just a number.
 // A buy of someone else's basket ends with the maker's fee, which comes out of the same amount.
-export function OrderSplit({ basket, amount, sell }: { basket: Basket; amount: number; sell?: boolean }) {
+// payer: a gift's sender, who pays for this buy; no fee when they made the basket.
+export function OrderSplit({ basket, amount, sell, payer }: { basket: Basket; amount: number; sell?: boolean; payer?: string | null }) {
   const stocks = useStocks();
   const handle = useMe()?.handle;
-  const fee = sell ? null : creatorFeeOf(basket, handle, amount);
+  const fee = sell ? null : creatorFeeOf(basket, handle, amount, payer);
   const invested = amount - (fee?.amount ?? 0);
   return (
     <View className="gap-3">
@@ -46,7 +47,7 @@ export function OrderSplit({ basket, amount, sell }: { basket: Basket; amount: n
                 {feePercent(fee.bps)} to @{fee.handle}
               </Text>
             </View>
-            <Text className="text-control font-semibold tabular-nums">{formatUsd(fee.amount)}</Text>
+            <Text className="text-control font-semibold tabular-nums">{formatFee(fee.amount)}</Text>
           </View>
         ) : null}
       </Glass>

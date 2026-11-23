@@ -49,7 +49,7 @@ export function ClaimReady({ from, amount, basketName, basket, message, guest, b
       </View>
       {basket ? (
         <Rise step={2} className="gap-3 px-4">
-          <OrderSplit basket={basket} amount={amount} />
+          <OrderSplit basket={basket} amount={amount} payer={from?.handle} />
           <Text className="text-small text-ink-3">Real tokenized stocks, bought for you in your own wallet when you claim. No network fees, nothing to pay.</Text>
         </Rise>
       ) : null}
