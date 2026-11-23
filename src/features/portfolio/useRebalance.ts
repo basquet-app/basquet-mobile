@@ -7,7 +7,7 @@ import { useRebalanceAll } from "@/services/orders";
 export function useRebalance(basketIds: string[]) {
   const toast = useToast();
   const dialog = useDialog();
-  const allowed = useTradeGuard();
+  const allowed = useTradeGuard({ needsKey: false });
   const rebalanceAll = useRebalanceAll();
   const run = () =>
     rebalanceAll(basketIds)

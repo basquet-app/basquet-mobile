@@ -38,6 +38,7 @@ jest.mock("react-native-reanimated", () => {
 jest.mock("@privy-io/expo", () => ({
   usePrivy: () => ({ user: { id: "privy-1", linked_accounts: [] }, isReady: true, getAccessToken: async () => "test-token", logout: jest.fn() }),
   useEmbeddedEthereumWallet: () => ({ wallets: [], create: async () => undefined }),
+  usePrivyClient: () => ({ embeddedWallet: { signWithUserSigner: async () => ({ signature: "test-signature" }) } }),
 }));
 export const mockFundWallet = jest.fn(async (_config: unknown) => {});
 jest.mock("@privy-io/expo/ui", () => ({ useFundWallet: () => ({ fundWallet: mockFundWallet }), PrivyElements: () => null }));

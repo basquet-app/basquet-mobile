@@ -29,6 +29,9 @@ export const useEmbeddedEthereumWallet: typeof Privy.useEmbeddedEthereumWallet =
 // Card, Apple Pay and Google Pay funding through the onramps enabled in the Privy Dashboard; its sheet draws in PrivyElements.
 const noFund = { fundWallet: async () => {} } as ReturnType<typeof PrivyUI.useFundWallet>;
 export const useFundWallet: typeof PrivyUI.useFundWallet = PRIVY_ENABLED ? PrivyUI.useFundWallet : () => noFund;
+// Signing a trade on the phone (see services/sign-trade). Guest builds never get a trade to sign.
+const noClient = null as unknown as ReturnType<typeof Privy.usePrivyClient>;
+export const usePrivyClient: typeof Privy.usePrivyClient = PRIVY_ENABLED ? Privy.usePrivyClient : () => noClient;
 export const PrivyElements = PrivyUI.PrivyElements;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
 const noOAuth = { login: async () => undefined, state: { status: "initial" } } as unknown as ReturnType<typeof Privy.useLoginWithOAuth>;

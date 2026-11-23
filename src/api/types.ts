@@ -76,6 +76,8 @@ export type OrderDto = {
   updatedAt?: string;
   /** One per stock and side; shares and price are set once that stock's trade has filled. */
   legs?: { ticker: string; side?: "buy" | "sell"; amount?: string; shares?: string | null; price: string | null }[];
+  /** A trade the person signs in the app (no Basquet key on their wallet): the exact Privy request to sign, while it waits. */
+  toSign?: { executionId: string; url: string; body: Record<string, unknown>; expiry: string; idempotencyKey: string } | null;
 };
 
 export type RecurringDto = { id: string; basketId: string; amount: string; cadence: "weekly" | "monthly"; status: "active" | "paused"; nextRunAt: string; buys: number; lastError: string | null };

@@ -18,7 +18,7 @@ const kept = new Set<string>();
 export function HolderRebalance({ basketId, basketName }: { basketId: string; basketName: string }) {
   const position = useHeldPosition(basketId);
   const router = useRouter();
-  const allowed = useTradeGuard();
+  const allowed = useTradeGuard({ needsKey: false });
   const [open, setOpen] = useState(false);
   const [, redraw] = useState(0);
   if (!position) return null;

@@ -1,6 +1,7 @@
 import { useGoBack } from "@/hooks/useGoBack";
 import { guestGated } from "@/features/auth/guest";
 import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { StatusView } from "@/components/dialogs/StatusView";
 import { Button } from "@/components/ui/Button";
 import { NotEligible } from "@/features/eligibility/NotEligible";
@@ -32,10 +33,14 @@ function OrderScreen() {
   const order = useOrder({ basketId: id, side, balance, minAmount: basket?.minAmount ?? 1, initialAmount: amount, ticker, creatorFeeBps });
   const eligible = useEligible();
   const tradingOff = useTradingOff();
+  // One-off trades are signed on the phone. Only a recurring buy, which runs while the app is closed, needs Basquet's key:
+  // asked when Buy is tapped with a repeat chosen, then back to the form to tap Buy again.
+  const [asking, setAsking] = useState(false);
   if (!basket) return null;
   const close = goBack;
   if (!eligible) return <NotEligible onClose={close} />;
-  if (tradingOff) return <TurnOnTrading onClose={close} />;
+  if (asking && tradingOff) return <TurnOnTrading onClose={() => setAsking(false)} />;
+  const submit = async () => (tradingOff && order.repeats ? setAsking(true) : order.submit());
 
   if (order.step === "processing")
     return <OrderProcessing side={side} basketName={ticker ? `${ticker} from ${basket.name}` : basket.name} amount={order.value} tickers={ticker ? [ticker] : basket.allocation.map((a) => a.label)} order={order.live} onClose={close} onShown={order.showResult} />;
@@ -73,7 +78,7 @@ function OrderScreen() {
       />
     );
   if (order.step === "done") return <OrderDone side={side} basket={basket} ticker={ticker} amount={order.value} repeats={order.repeats} order={order.result} onClose={close} />;
-  return <OrderForm basket={basket} order={order} side={side} balance={balance} cash={cash} ticker={ticker} />;
+  return <OrderForm basket={basket} order={{ ...order, submit }} side={side} balance={balance} cash={cash} ticker={ticker} />;
 }
 
 export default guestGated(OrderScreen);

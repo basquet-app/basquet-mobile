@@ -4,6 +4,8 @@ import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
 import { intentKeys } from "@/lib/intent-keys";
 import { track } from "@/lib/observability/analytics";
+import { Sentry } from "@/lib/observability/sentry";
+import { useSignTrade } from "./sign-trade";
 import { useState } from "react";
 
 const POLL_MS = 1200;
@@ -18,10 +20,20 @@ type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; a
 export const isPending = (order: OrderDto) => order.status === "created" || order.status === "submitted";
 
 // Polls an order until it fills or fails (a failed status check isn't a failed order, so it waits for the next one); an order
-// still pending after about a minute is returned as pending.
-export async function waitForOrder(first: OrderDto, onProgress?: (order: OrderDto) => void): Promise<OrderDto> {
+// still pending after about a minute is returned as pending. With sign, each trade waiting for the person's signature (a
+// rebalance has two) is signed once as it appears; one that can't be signed is reported and expires on the server.
+export async function waitForOrder(first: OrderDto, onProgress?: (order: OrderDto) => void, sign?: (order: OrderDto) => Promise<void>): Promise<OrderDto> {
   let order = first;
+  const signed = new Set<string>();
   for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
+    const waiting = order.toSign?.executionId;
+    if (sign && waiting && !signed.has(waiting)) {
+      signed.add(waiting);
+      await sign(order).catch((error: unknown) => {
+        track("trade_sign_failed", { kind: order.kind });
+        Sentry.captureException(error, { tags: { where: "sign-trade" } });
+      });
+    }
     await wait(POLL_MS);
     order = (await api<{ order: OrderDto }>(`/orders/${encodeURIComponent(order.id)}`).catch(() => ({ order }))).order;
     onProgress?.(order);
@@ -37,12 +49,13 @@ export const ORDER_QUERIES = ["portfolio", "me", "portfolio-history", "notificat
 // still pending at the end is returned as pending.
 export function usePlaceOrder() {
   const client = useQueryClient();
+  const sign = useSignTrade();
   return async ({ kind, basketId, ticker, amount, targetVersion, creatorFeeBps }: PlaceOrder, idempotencyKey: string, onProgress?: (order: OrderDto) => void): Promise<OrderDto> => {
     const body = { kind, basketId, ticker, targetVersion, creatorFeeBps, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
     track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
     const placed = (await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey })).order;
     onProgress?.(placed);
-    const order = await waitForOrder(placed, onProgress);
+    const order = await waitForOrder(placed, onProgress, sign);
     track(`order_${order.status === "created" ? "submitted" : order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
     for (const key of ORDER_QUERIES) client.invalidateQueries({ queryKey: [key] });
     return order;
