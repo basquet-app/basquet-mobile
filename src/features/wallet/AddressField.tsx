@@ -6,12 +6,14 @@ import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
 import { tap } from "@/lib/haptics";
 import { shortAddress } from "@/lib/identity";
+import { useKeyboardBar } from "@/components/forms/useKeyboardBar";
 
 type AddressFieldProps = { value: string; onChange: (value: string) => void; valid: boolean; error?: string };
 
 // Where the money goes, in the same box as every other field. Empty, it offers Paste (nobody types 42 characters); with a
 // well-formed address it shows the short form and a tick, and the whole address comes back on the review step.
 export function AddressField({ value, onChange, valid, error }: AddressFieldProps) {
+  const keyboard = useKeyboardBar();
   async function paste() {
     tap();
     const text = (await Clipboard.getStringAsync()).trim();
@@ -42,8 +44,10 @@ export function AddressField({ value, onChange, valid, error }: AddressFieldProp
               autoCorrect={false}
               spellCheck={false}
               selectionColor={COLORS.lime}
+              inputAccessoryViewID={keyboard.inputAccessoryViewID}
               className="font-sans text-input font-normal text-ink"
             />
+            {keyboard.bar}
           </View>
         )}
         <Pressable

@@ -9,6 +9,7 @@ import { tap } from "@/lib/haptics";
 import { stockName, useStocks } from "@/services/catalog";
 import type { AllocationItem } from "@/types/stock";
 import { weightPct } from "./draft";
+import { useKeyboardBar } from "@/components/forms/useKeyboardBar";
 
 type WeightStepProps = { items: AllocationItem[]; onSet: (ticker: string, pct: number) => void };
 
@@ -47,7 +48,6 @@ export function WeightStep({ items, onSet }: WeightStepProps) {
   );
 }
 
-// The percent as a number field: what you type is applied when you finish (or tap away); an empty field puts the old value back.
 // The percent as one label, centred like the − and + beside it; tapping it swaps in a number field until you finish typing.
 // What you type is applied when you finish (or tap away); an empty field keeps the old value.
 function WeightInput({ label, value, onSet }: { label: string; value: number; onSet: (pct: number) => void }) {
@@ -57,8 +57,10 @@ function WeightInput({ label, value, onSet }: { label: string; value: number; on
     if (Number.isFinite(n)) onSet(n);
     setTyped(null);
   };
+  const keyboard = useKeyboardBar(done);
   return (
     <View className="h-7 w-12 items-center justify-center">
+      {keyboard.bar}
       {typed == null ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label} weight, ${value}%. Tap to type a weight.`} onPress={() => setTyped("")} hitSlop={6}>
           <Text className="text-control font-semibold tabular-nums">{`${value}%`}</Text>
@@ -74,6 +76,7 @@ function WeightInput({ label, value, onSet }: { label: string; value: number; on
           autoFocus
           keyboardType="number-pad"
           returnKeyType="done"
+          inputAccessoryViewID={keyboard.inputAccessoryViewID}
           className="h-7 w-12 p-0 text-center font-sans text-control leading-none font-semibold text-ink"
         />
       )}

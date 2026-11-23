@@ -4,6 +4,7 @@ import { Text } from "@/components/ui/Text";
 import { COLORS } from "@/constants/theme";
 import { amountHint, sanitizeAmount } from "@/lib/amount";
 import { cn } from "@/lib/cn";
+import { useKeyboardBar } from "@/components/forms/useKeyboardBar";
 
 type AmountInputProps = {
   value: string;
@@ -26,8 +27,10 @@ type AmountInputProps = {
 export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, min, note, showAvailable, neutral, side, max, quietOverBalance }: AmountInputProps) {
   const hint = amountHint({ value, balance, min, note, side, showAvailable, quietOverBalance });
   const n = parseFloat(value) || 0;
+  const keyboard = useKeyboardBar();
   return (
     <View className="w-full items-center gap-4 pt-2 pb-1">
+      {keyboard.bar}
       <Text className="text-small font-medium text-ink-2">Amount</Text>
       <View className="flex-row items-baseline justify-center">
         <Text className="text-amount font-semibold text-ink-2">$</Text>
@@ -38,6 +41,7 @@ export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, mi
             value={value}
             onChangeText={(t) => onChange(sanitizeAmount(t))}
             keyboardType="decimal-pad"
+            inputAccessoryViewID={keyboard.inputAccessoryViewID}
             placeholder="0"
             placeholderTextColor={COLORS.ink3}
             selectionColor={COLORS.lime}

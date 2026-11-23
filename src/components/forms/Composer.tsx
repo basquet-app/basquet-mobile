@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/Text";
 import { COLORS } from "@/constants/theme";
 import { cn } from "@/lib/cn";
 import { impact } from "@/lib/haptics";
+import { useKeyboardBar } from "@/components/forms/useKeyboardBar";
 
 type ComposerProps = {
   placeholder: string;
@@ -16,6 +17,7 @@ type ComposerProps = {
 export function Composer({ placeholder, onSubmit, busy }: ComposerProps) {
   const [text, setText] = useState("");
   const canSend = Boolean(text.trim()) && !busy;
+  const keyboard = useKeyboardBar();
   const submit = () => {
     if (!canSend) return;
     impact();
@@ -38,8 +40,10 @@ export function Composer({ placeholder, onSubmit, busy }: ComposerProps) {
           accessibilityLabel={placeholder}
           selectionColor={COLORS.lime}
           returnKeyType="send"
+          inputAccessoryViewID={keyboard.inputAccessoryViewID}
           className="font-sans text-input font-normal text-ink"
         />
+        {keyboard.bar}
       </View>
       <Pressable accessibilityLabel="Send" disabled={!canSend} onPress={submit} className={cn("size-10 items-center justify-center rounded-full bg-lime", !canSend && "opacity-45")}>
         <Icon name="arrow-up" size={20} className="text-on-lime" />

@@ -66,7 +66,7 @@ function EmailSignIn() {
         {sent ? (
           <View className="gap-4">
             {/* oneTimeCode lets iOS offer the code from Mail or Messages above the keyboard. */}
-            <TextField placeholder="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" autoFocus maxLength={6} error={error} />
+            <TextField placeholder="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" autoFocus maxLength={6} error={error} onSubmitEditing={() => code.trim().length >= 6 && void verify()} />
             <Button size="lg" loading={busy} disabled={code.trim().length < 6} onPress={verify}>
               Sign in
             </Button>
@@ -78,7 +78,7 @@ function EmailSignIn() {
         ) : (
           <View className="gap-4">
             <OAuthButtons />
-            <TextField placeholder="you@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus error={error} />
+            <TextField placeholder="you@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={error} returnKeyType="next" onSubmitEditing={() => email.includes("@") && void send()} />
             <Button size="lg" loading={busy} disabled={!email.includes("@")} onPress={send}>
               Continue
             </Button>
