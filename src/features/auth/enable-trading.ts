@@ -1,6 +1,6 @@
 import { api } from "@/api/client";
 import type { MeDto } from "@/api/types";
-import { PRIVY_POLICY_IDS, PRIVY_SIGNER_ID } from "@/constants/env";
+import { PRIVY_POLICY_ID, PRIVY_SIGNER_ID } from "@/constants/env";
 import { track } from "@/lib/observability/analytics";
 
 type AddSigners = (input: { address: string; signers: { signerId: string; policyIds: string[] }[] }) => Promise<unknown>;
@@ -19,10 +19,18 @@ export async function syncUntilDelegated(tries = 10): Promise<MeDto> {
   return me;
 }
 
+// Basquet's key as the signer to add, always with its trading policy: a build missing either id would add a key that can do
+// anything from the wallet, so it refuses before asking Privy.
+export function basquetSigner(signerId = PRIVY_SIGNER_ID, policyId = PRIVY_POLICY_ID) {
+  if (!signerId || !policyId) throw new Error("trading_policy_missing");
+  return { signerId, policyIds: [policyId] };
+}
+
 // Adds Basquet's key with its policy. A key that is already on the wallet (an earlier try that Privy hadn't shown yet) is fine:
 // the confirming sync decides, so a refused second add doesn't stop trading from switching on.
 export async function addBasquetKey(address: string, addSigners: AddSigners) {
-  const added = await addSigners({ address, signers: [{ signerId: PRIVY_SIGNER_ID, policyIds: PRIVY_POLICY_IDS }] }).then(
+  const signer = basquetSigner();
+  const added = await addSigners({ address, signers: [signer] }).then(
     () => true,
     (error: unknown) => error,
   );

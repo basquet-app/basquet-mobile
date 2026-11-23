@@ -5,7 +5,8 @@ export const PRIVY_CLIENT_ID = process.env.EXPO_PUBLIC_PRIVY_CLIENT_ID ?? "";
 // The key quorum people add to their wallet so Basquet can place their trades; empty while trades are simulated.
 export const PRIVY_SIGNER_ID = process.env.EXPO_PUBLIC_PRIVY_SIGNER_ID ?? "";
 // The Privy policy that limits that key to swaps on the Aerodrome routers and capped USDC sends (backend: npm run privy:policy).
-export const PRIVY_POLICY_IDS = process.env.EXPO_PUBLIC_PRIVY_POLICY_ID ? [process.env.EXPO_PUBLIC_PRIVY_POLICY_ID] : [];
+// Without it the key would be added unrestricted, so trading refuses to turn on (enable-trading.ts).
+export const PRIVY_POLICY_ID = process.env.EXPO_PUBLIC_PRIVY_POLICY_ID ?? "";
 // Development only: a seeded handle (e.g. niabuilds) to sign in as without Privy; needs ENABLE_DEV_AUTH on the backend.
 export const DEV_SIGN_IN_AS = process.env.EXPO_PUBLIC_DEV_SIGN_IN_AS ?? "";
 export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN ?? "";
