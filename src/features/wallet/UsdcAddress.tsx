@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/Button";
 import { QrCode } from "@/components/ui/QrCode";
 import { Text } from "@/components/ui/Text";
 import { tap } from "@/lib/haptics";
+import { shortAddress } from "@/lib/identity";
 import { useWalletAddress } from "@/services/session";
 
 const TAGS = ["USDC", "Base network"];
 
-// Your address to send USDC to: what to send and on which network, the QR, the full address on one line (so it can be checked
-// against what the exchange shows), and Copy as the one main action, with Share beside it.
+// Your address to send USDC to: what to send and on which network, the QR, the address's start and end, and Copy as the one
+// main action, with Share beside it.
 export function UsdcAddress() {
   const wallet = useWalletAddress();
   const toast = useToast();
@@ -31,8 +32,9 @@ export function UsdcAddress() {
       </View>
       <QrCode value={wallet} size={164} label="Your Basquet wallet address as a QR code" />
       <Pressable accessibilityRole="button" accessibilityLabel="Copy address" onPress={copy} className="w-full active:opacity-70">
-        <Text selectable numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} className="text-center text-lead font-semibold tracking-tight">
-          {wallet}
+        {/* Short on screen (0x1234…abcd); Copy and Share always give the full address. */}
+        <Text numberOfLines={1} className="text-center text-title font-semibold tracking-tight">
+          {shortAddress(wallet)}
         </Text>
       </Pressable>
       <View className="w-full flex-row gap-2.5">
