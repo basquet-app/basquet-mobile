@@ -32,6 +32,11 @@ describe("catalog helpers", () => {
     expect(trendingBaskets(BASKETS, 2, ["tech"]).map((b) => b.id)).toEqual(["grid", "chips"]);
   });
 
+  it("pins Basket of the week first in trending, however few hold it", () => {
+    const pinned = BASKETS.map((b) => (b.id === "chips" ? { ...b, featured: true } : b));
+    expect(trendingBaskets(pinned, 2).map((b) => b.id)[0]).toBe("chips");
+  });
+
   it("joins a basket's stocks with today's prices and skips ones without a price", () => {
     const stocks = { NVDA: { ticker: "NVDA", name: "NVIDIA", price: 182.4, change: 2.3, color: 1 as const } };
     expect(basketStocks(BASKETS[0]!, stocks)).toEqual([{ ...stocks.NVDA, color: 1 }]);

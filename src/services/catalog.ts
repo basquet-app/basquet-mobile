@@ -73,10 +73,11 @@ export const basketsBy = (baskets: Basket[], handle: string) => baskets.filter((
 export const basketsByIds = (baskets: Basket[], ids: string[]) => ids.flatMap((id) => baskets.find((b) => b.id === id) ?? []);
 
 // Most-held baskets first, skipping any the caller already owns.
+// Basket of the week first, then the most-held, skipping any you own.
 export const trendingBaskets = (baskets: Basket[], limit: number, exclude: string[] = []) =>
   baskets
     .filter((b) => !exclude.includes(b.id))
-    .sort((a, b) => b.holders - a.holders)
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.holders - a.holders)
     .slice(0, limit);
 
 // The basket's stocks with today's price and move, coloured by their place in the basket.
