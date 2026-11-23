@@ -16,6 +16,6 @@ export function claimState(gift: GiftDto | null | undefined, me: { handle: strin
 // Why a gift can no longer be claimed, in the words the web gift page uses.
 export const GONE: Record<string, string> = {
   expired: "It wasn’t claimed in 30 days, so the money went back to the sender.",
-  cancelled: "The sender cancelled it and has their money back.",
+  cancelled: "It couldn’t be delivered, so the money went back to the sender.",
   declined: "It was returned to the sender.",
 };
