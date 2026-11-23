@@ -32,7 +32,7 @@ export default function ClaimGiftScreen() {
   const me = useMe();
   const query = useGift(code);
   const claimGift = useClaimGift();
-  const allowed = useTradeGuard();
+  const allowed = useTradeGuard({ needsKey: false });
   const [busy, setBusy] = useState(false);
   // After claiming: whether the gift's buy has filled yet (null until claimed).
   const [done, setDone] = useState<{ pending: boolean } | null>(null);
