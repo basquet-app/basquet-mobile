@@ -28,7 +28,7 @@ export default function PersonScreen() {
   const loading = { posts: useUserPostsPending(handle), held: useHoldingsPending(handle) };
   const missing = useProfileMissing(handle);
   const goBack = useGoBack();
-  if (!profile && missing) return <StatusView kind="err" icon="users" title="We couldn’t find that person" description="They may have changed their handle or deleted their account." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
+  if (!profile && missing) return <StatusView kind="err" icon="users" title="We couldn’t find that person" description="They may have changed their username or deleted their account." actions={<Button size="lg" onPress={goBack}>Go back</Button>} />;
   if (!profile)
     return (
       <Screen backdrop bottom="none" header={<AppBar left={<BackButton />} right={<Skeleton className="size-11 rounded-full" />} />}>

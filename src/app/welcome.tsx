@@ -46,11 +46,11 @@ export default function WelcomeScreen() {
         <View className="gap-3">
           <LogoMark size={44} />
           <Text className="text-heading font-semibold">Welcome to Basquet</Text>
-          <Text className="text-ink-2">Pick the name and handle friends will see on your baskets and posts.</Text>
+          <Text className="text-ink-2">Pick the name and username friends will see on your baskets and posts.</Text>
         </View>
         <View className="gap-4">
           <TextField label="Name" placeholder="Your name" value={name} onChangeText={setName} autoFocus />
-          <TextField label="Handle" placeholder="@handle" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={error} hint="3 to 20 letters, numbers or underscores" />
+          <TextField label="Username" placeholder="@username" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={error} hint="3 to 20 letters, numbers or underscores" />
           <EligibilityFields country={country} onCountry={setCountry} notUsPerson={notUsPerson} onNotUsPerson={setNotUsPerson} />
           <Button size="lg" loading={saving} disabled={!name.trim() || !HANDLE.test(clean) || !country} onPress={save}>
             Continue

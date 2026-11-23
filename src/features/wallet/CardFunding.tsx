@@ -1,7 +1,6 @@
 import { base } from "@privy-io/chains";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { Button } from "@/components/ui/Button";
-import { Text } from "@/components/ui/Text";
 import { useFundWallet } from "@/lib/privy";
 import { useWalletAddress } from "@/services/session";
 
@@ -18,11 +17,8 @@ export function CardFunding() {
   // Closing the sheet rejects too, so there's nothing to report; the balance check on this screen picks up the deposit.
   const open = () => fundWallet({ address: wallet, chain: base, asset: "USDC", amount: START_AMOUNT, defaultPaymentMethod: "card" }).catch(() => undefined);
   return (
-    <View className="gap-2">
-      <Button size="lg" icon="card" onPress={open}>
-        {`Buy with card or ${WALLET_PAY}`}
-      </Button>
-      <Text className="text-center text-small text-ink-3">From about $20, paid through MoonPay or Stripe, who may ask to verify you. Not in every country yet.</Text>
-    </View>
+    <Button size="lg" icon="card" onPress={open}>
+      {`Buy with card or ${WALLET_PAY}`}
+    </Button>
   );
 }

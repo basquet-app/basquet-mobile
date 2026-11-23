@@ -3,7 +3,7 @@ import { GUEST_MODE_ONLY, PrivyElements, PrivyProvider, usePrivy } from "@/lib/p
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -93,8 +93,10 @@ function App() {
   // Signed in but your account didn't load (no network, or the backend is down): say so instead of showing an empty app.
   const offline = ready && signedIn && boot.failed;
   // Just signed in and the account is still loading: cover the screen, so a new account goes straight to Welcome instead of
-  // flashing Home first (the stack assumes a handle until the account arrives).
-  const loadingAccount = signedIn && !boot.me && !boot.failed;
+  // flashing Home first (the stack assumes a username until the account arrives). The cover stays until the move to Welcome
+  // has happened, since that runs a render after the account arrives.
+  const pathname = usePathname();
+  const loadingAccount = (signedIn && !boot.me && !boot.failed) || (signedIn && !named && pathname !== "/welcome");
 
   return (
     // Feeds safe-area insets to Uniwind so pt-safe / bottom-safe-or-4 work.
