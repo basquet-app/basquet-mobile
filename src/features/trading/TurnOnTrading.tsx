@@ -4,8 +4,10 @@ import { useToast } from "@/components/toasts/toast-context";
 import { Button } from "@/components/ui/Button";
 import { TRADING_OFF } from "@/constants/copy";
 import { useTurnOnTrading } from "@/services/trading-on";
+import { TradingScope } from "./TradingScope";
 
-// One-time approval before the first real trade: lets Basquet place the trades you ask for, and your recurring buys.
+// One-time approval before the first real trade, with exactly what it allows: lets Basquet place the trades you ask for,
+// your recurring buys and the gifts you send.
 export function TurnOnTrading({ onClose }: { onClose: () => void }) {
   const turnOn = useTurnOnTrading();
   const toast = useToast();
@@ -25,7 +27,7 @@ export function TurnOnTrading({ onClose }: { onClose: () => void }) {
     <StatusView
       kind="ok"
       icon="zap"
-      title={TRADING_OFF.action}
+      title={TRADING_OFF.title}
       description={TRADING_OFF.detail}
       actions={
         <>
@@ -37,6 +39,8 @@ export function TurnOnTrading({ onClose }: { onClose: () => void }) {
           </Button>
         </>
       }
-    />
+    >
+      <TradingScope />
+    </StatusView>
   );
 }

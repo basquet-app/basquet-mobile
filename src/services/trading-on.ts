@@ -14,8 +14,8 @@ export function useTradingOff() {
   return !!PRIVY_SIGNER_ID && !!me && !me.walletDelegated;
 }
 
-// The fallback when trading didn't switch on by itself: adds Basquet's key (or finds it already there) and waits for Privy to
-// confirm it, then refreshes the account.
+// What Allow trading does once the person approves: adds Basquet's key (or finds it already there) and waits for Privy to
+// confirm it, then refreshes the account. Nothing adds the key without this approval.
 export function useTurnOnTrading() {
   const { addSigners } = useSigners();
   const me = useMe();
