@@ -7,12 +7,13 @@ import { AppBar } from "@/components/navigation/AppBar";
 import { BackButton } from "@/components/navigation/BackButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
+import { EarningDetail } from "@/features/activity/EarningDetail";
 import { OrderDetail } from "@/features/activity/OrderDetail";
 import { DepositDetail, WithdrawalDetail } from "@/features/activity/TransferDetail";
 import { useActivityDetail } from "@/features/activity/useActivityDetail";
 import { useBasket } from "@/services/catalog";
 
-const TITLES: Record<string, string> = { order: "Order", withdrawal: "Withdrawal", deposit: "Deposit" };
+const TITLES: Record<string, string> = { order: "Order", withdrawal: "Withdrawal", deposit: "Deposit", fee: "Creator fee" };
 const VERBS = { buy: "Bought", sell: "Sold", sell_stock: "Sold", rebalance: "Rebalanced" } as const;
 
 // One line of Activity in full: an order's stocks and prices, or a transfer's address and transaction.
@@ -28,6 +29,8 @@ export default function ActivityDetailScreen() {
     <WithdrawalDetail withdrawal={d.withdrawal} />
   ) : d.type === "deposit" && d.item ? (
     <DepositDetail item={d.item} />
+  ) : d.type === "fee" && d.item ? (
+    <EarningDetail item={d.item} />
   ) : d.loading ? (
     <SkeletonGroup>
       <View className="items-center gap-3 pt-3">

@@ -12,7 +12,7 @@ const MAX_POLLS = 40;
 
 const poll = (pending: boolean, count: number) => (pending && count < MAX_POLLS ? POLL_MS : false);
 
-// What an Activity id points at: "order:<uuid>", "withdrawal:<uuid>" or "deposit:<ledger id>".
+// What an Activity id points at: "order:<uuid>", "withdrawal:<uuid>", "deposit:<ledger id>" or "fee:<order uuid>" (a maker's earning).
 export function parseActivityId(raw: string) {
   const id = decodeURIComponent(raw);
   const [type, ...rest] = id.split(":");

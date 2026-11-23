@@ -45,12 +45,19 @@ describe("activity detail", () => {
     expect(screen.getByText("Completed")).toBeTruthy();
     expect(screen.getByText("Nov 21, 2:15 PM")).toBeTruthy();
     expect(screen.getByText("$0.00 · paid by Basquet")).toBeTruthy();
+    expect(screen.queryByText("Creator fee")).toBeNull();
     expect(screen.getByText("What you got")).toBeTruthy();
     expect(screen.getByText("0.0824 shares · avg $182.10")).toBeTruthy();
     // A stock that hasn't filled yet says so instead of showing zeros.
     expect(screen.getByText("AAPL · Waiting to fill")).toBeTruthy();
     fireEvent.press(screen.getByText("Buy again"));
     expect(mockPush).toHaveBeenCalledWith("/buy/everyday-tech");
+  });
+
+  it("shows the maker's fee on a buy of someone else's basket", async () => {
+    await renderWithData(<OrderDetail order={{ ...ORDER, fee: { amount: "0.13", bps: 50, recipient: { handle: "leo" } } }} fallbackLine="Bought Everyday Tech" />);
+    expect(screen.getByText("Creator fee")).toBeTruthy();
+    expect(screen.getByText("$0.13 · to @leo")).toBeTruthy();
   });
 
   it("shows a processing order without Filled or Buy again", async () => {

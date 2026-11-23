@@ -12,7 +12,8 @@ const MAX_POLLS = 50;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; amount?: number | "all"; targetVersion?: number };
+// creatorFeeBps: the fee the buy screen showed (0 for none); the backend refuses the buy if it would charge more.
+type PlaceOrder = { kind: OrderDto["kind"]; basketId: string; ticker?: string; amount?: number | "all"; targetVersion?: number; creatorFeeBps?: number };
 
 export const isPending = (order: OrderDto) => order.status === "created" || order.status === "submitted";
 
@@ -36,8 +37,8 @@ export const ORDER_QUERIES = ["portfolio", "me", "portfolio-history", "notificat
 // still pending at the end is returned as pending.
 export function usePlaceOrder() {
   const client = useQueryClient();
-  return async ({ kind, basketId, ticker, amount, targetVersion }: PlaceOrder, idempotencyKey: string, onProgress?: (order: OrderDto) => void): Promise<OrderDto> => {
-    const body = { kind, basketId, ticker, targetVersion, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
+  return async ({ kind, basketId, ticker, amount, targetVersion, creatorFeeBps }: PlaceOrder, idempotencyKey: string, onProgress?: (order: OrderDto) => void): Promise<OrderDto> => {
+    const body = { kind, basketId, ticker, targetVersion, creatorFeeBps, ...(amount !== undefined ? { amount: amount === "all" ? "all" : amount.toFixed(2) } : {}) };
     track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
     const placed = (await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey })).order;
     onProgress?.(placed);

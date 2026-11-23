@@ -7,10 +7,10 @@ import { CADENCE } from "@/constants/frequencies";
 import { intentKeys } from "@/lib/intent-keys";
 import { isPending, usePlaceOrder, useStartRecurring } from "@/services/orders";
 
-type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string };
+type OrderOptions = { basketId: string; side: "Buy" | "Sell"; balance: number; minAmount: number; initialAmount?: string; ticker?: string; creatorFeeBps?: number };
 
 // One buy or sell (of the basket, or one stock in it): the amount, how often, and the form → processing → done, still processing, or failed steps, against the backend.
-export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker }: OrderOptions) {
+export function useOrder({ basketId, side, balance, minAmount, initialAmount = "5", ticker, creatorFeeBps = 0 }: OrderOptions) {
   const [step, setStep] = useState<"form" | "processing" | "done" | "pending" | "failed">("form");
   const [keys] = useState(intentKeys);
   const toast = useToast();
@@ -39,7 +39,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
       const all = side === "Sell" && Math.abs(value - balance) < 0.01;
       // A ticker sells just that stock's units in this basket.
       const kind = side === "Buy" ? "buy" : ticker ? "sell_stock" : "sell";
-      const request: Parameters<typeof place>[0] = { kind, basketId, ticker, amount: all ? "all" : value };
+      const request: Parameters<typeof place>[0] = { kind, basketId, ticker, amount: all ? "all" : value, ...(kind === "buy" ? { creatorFeeBps } : {}) };
       const order = await place(request, keys.for(JSON.stringify(request)), setLive);
       keys.settled();
       setResult(order);

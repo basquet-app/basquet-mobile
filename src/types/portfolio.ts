@@ -18,7 +18,7 @@ export type PortfolioPosition = {
   driftBps?: number | null;
 };
 
-export type ActivityKind = "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed";
+export type ActivityKind = "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed" | "creator_fee";
 
 export type ActivityItem = {
   id: string;

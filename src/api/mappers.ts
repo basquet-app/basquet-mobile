@@ -48,10 +48,11 @@ const ACTIVITY_ICONS: Record<ActivityDto["kind"], IconName> = {
   gift_received: "gift",
   gift_claimed: "gift",
   withdrawal: "withdraw",
+  creator_fee: "sparkle",
 };
 
 // A gift sent to you only becomes yours when you claim it, so the claim row carries the +, not the "sent you" row.
-const INCOMING = new Set<ActivityDto["kind"]>(["sell", "deposit", "gift_claimed"]);
+const INCOMING = new Set<ActivityDto["kind"]>(["sell", "deposit", "gift_claimed", "creator_fee"]);
 // Said by the row's icon and title already, so the second line keeps only what's worth noticing.
 const QUIET = new Set(["Completed", "Sent", "USDC"]);
 const SOURCE = { card: "Card", wallet: "Wallet" } as const;

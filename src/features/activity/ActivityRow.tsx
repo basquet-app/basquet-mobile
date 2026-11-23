@@ -8,7 +8,7 @@ import { formatUsd } from "@/lib/format";
 import type { ActivityItem } from "@/types/portfolio";
 
 // Orders, withdrawals and deposits open their own detail; gifts open Gifts, as before.
-const HAS_DETAIL = /^(order|withdrawal|deposit):/;
+const HAS_DETAIL = /^(order|withdrawal|deposit|fee):/;
 
 export const activityHref = (item: ActivityItem): Href | undefined =>
   HAS_DETAIL.test(item.id) ? (`/activity/${encodeURIComponent(item.id)}` as Href) : (item.href as Href | undefined);

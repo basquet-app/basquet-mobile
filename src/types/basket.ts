@@ -26,6 +26,8 @@ export type Basket = {
   spark: number[];
   holders: number;
   minAmount: number;
+  /** The maker's share of each buy by someone else; absent or null when there's none. */
+  creatorFee?: { bps: number } | null;
   featured?: boolean;
   /** When the maker last changed the weights; absent if they never have. */
   weightsUpdatedAt?: string | null;

@@ -69,6 +69,8 @@ export type OrderDto = {
   status: "created" | "submitted" | "filled" | "failed";
   failureReason: string | null;
   txHash: string | null;
+  /** The maker's cut of a buy, sent to them with the swaps. */
+  fee?: { amount: string; bps: number; recipient: { handle: string | null } } | null;
   createdAt: string;
   /** Last status change; for a filled order, when it filled. */
   updatedAt?: string;
@@ -83,7 +85,7 @@ export type SearchDto = { baskets: SearchHitDto[]; stocks: SearchHitDto[]; peopl
 
 export type ActivityDto = {
   id: string;
-  kind: "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed";
+  kind: "buy" | "sell" | "rebalance" | "deposit" | "withdrawal" | "gift_sent" | "gift_received" | "gift_claimed" | "creator_fee";
   txHash?: string | null;
   title: string;
   detail: string;

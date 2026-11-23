@@ -36,6 +36,7 @@ export function OrderDetail({ order, item, fallbackLine }: { order: OrderDto; it
     ...(failed ? [{ label: "Reason", value: order.failureReason ?? "Unknown" }] : []),
     ...(cash ? [cash] : []),
     { label: "Network fee", value: NO_FEE },
+    ...(order.fee ? [{ label: "Creator fee", value: `${formatUsd(toMoney(order.fee.amount))} · to @${order.fee.recipient.handle ?? "the maker"}` }] : []),
     { label: "Total", value: formatUsd(total) },
   ];
 

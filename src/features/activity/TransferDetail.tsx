@@ -14,7 +14,7 @@ import type { StatusTone } from "./StatusPill";
 
 const WITHDRAWAL_STATUS: Record<PastWithdrawal["status"], [StatusTone, string]> = { created: ["pending", "Sending"], sent: ["done", "Sent"], failed: ["failed", "Failed"] };
 
-function Explorer({ hash }: { hash?: string | null }) {
+export function Explorer({ hash }: { hash?: string | null }) {
   if (!hash) return null;
   return (
     <Button variant="tertiary" icon="external" onPress={() => void WebBrowser.openBrowserAsync(txUrl(hash))}>
