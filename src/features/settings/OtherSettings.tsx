@@ -5,7 +5,8 @@ import { APP_VERSION } from "@/constants/app-version";
 import { SUPPORT_EMAIL } from "@/constants/copy";
 import { PRIVACY_URL, TERMS_URL } from "@/constants/legal";
 import { formatUsd } from "@/lib/format";
-import { useCash } from "@/services/session";
+import { SIGN_IN_DETAIL } from "@/features/auth/sign-in-method-copy";
+import { useCash, useSignInMethod } from "@/services/session";
 import { useContactSupport } from "@/hooks/useContactSupport";
 import { SettingsRow } from "./SettingsRow";
 import { SettingsSection } from "./SettingsSection";
@@ -23,9 +24,10 @@ export function PaymentsSettings() {
 
 export function SecuritySettings() {
   const router = useRouter();
+  const method = useSignInMethod();
   return (
     <SettingsSection title="Security" hideHead>
-      <SettingsRow icon="shield" title="This device" detail="Signed in with an email code" />
+      <SettingsRow icon="shield" title="This device" detail={SIGN_IN_DETAIL[method]} />
       <SettingsRow icon="alert" danger title="Delete account" detail="Remove your profile, posts and follows" onPress={() => router.push("/delete-account")} />
     </SettingsSection>
   );

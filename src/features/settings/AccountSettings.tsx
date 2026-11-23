@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { errorCode } from "@/api/optional";
 import { atHandle, shortAddress } from "@/lib/identity";
-import { updateProfile, useAccountEmail, useCurrentUser, useWalletAddress } from "@/services/session";
+import { EMAIL_HINT } from "@/features/auth/sign-in-method-copy";
+import { updateProfile, useAccountEmail, useCurrentUser, useSignInMethod, useWalletAddress } from "@/services/session";
 import { useQueryClient } from "@tanstack/react-query";
 import { useChangePhoto } from "@/services/photo";
 import { SettingsRow } from "./SettingsRow";
@@ -38,6 +39,7 @@ export function AccountSettings() {
   const wallet = useWalletAddress() ?? "";
   const client = useQueryClient();
   const email = useAccountEmail();
+  const method = useSignInMethod();
   const [saved, setSaved] = useState({ name: me.name, handle: me.handle });
   const [name, setName] = useState(saved.name);
   const [handle, setHandle] = useState(saved.handle);
@@ -74,7 +76,7 @@ export function AccountSettings() {
           </View>
           <TextField label="Display name" value={name} onChangeText={setName} />
           <TextField label="Username" value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} error={handleError} hint={HANDLE_HINT} />
-          <TextField label="Email" value={email} readOnly hint="We send sign-in codes here. It’s the email you sign in with." />
+          <TextField label="Email" value={email} readOnly hint={EMAIL_HINT[method]} />
           <View className="flex-row items-center justify-end gap-2">
             {dirty ? (
               <Button variant="ghost" size="sm" onPress={() => (setName(saved.name), setHandle(saved.handle), setHandleError(undefined))}>

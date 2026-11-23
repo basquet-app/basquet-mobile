@@ -31,4 +31,6 @@ const noFund = { fundWallet: async () => {} } as ReturnType<typeof PrivyUI.useFu
 export const useFundWallet: typeof PrivyUI.useFundWallet = PRIVY_ENABLED ? PrivyUI.useFundWallet : () => noFund;
 export const PrivyElements = PrivyUI.PrivyElements;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
+const noOAuth = { login: async () => undefined, state: { status: "initial" } } as unknown as ReturnType<typeof Privy.useLoginWithOAuth>;
+export const useLoginWithOAuth: typeof Privy.useLoginWithOAuth = PRIVY_ENABLED ? Privy.useLoginWithOAuth : () => noOAuth;
 export const PrivyProvider = Privy.PrivyProvider;

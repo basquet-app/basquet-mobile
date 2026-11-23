@@ -8,6 +8,7 @@ export const COLORS = {
   ink3: "#7c7f75",
   lime: "#d4f36b",
   onLime: "#0b0c09",
+  onPaper: "#0b0c09",
   down: "#ff7a6b",
   chartMuted: "#3f413a",
   line: "rgba(255, 255, 255, 0.07)",

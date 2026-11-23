@@ -9,11 +9,12 @@ import { TextField } from "@/components/forms/TextField";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LegalNote } from "@/features/auth/LegalNote";
+import { OAuthButtons } from "@/features/auth/OAuthButtons";
 import { ResendCode } from "@/features/auth/ResendCode";
 import { signInErrorMessage } from "@/features/auth/sign-in-error";
 import { track } from "@/lib/observability/analytics";
 
-// Sign in with an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
+// Sign in with Apple, Google or an email code through Privy (or keep browsing as a guest); a wallet on Base is created for new people behind the scenes.
 export default function SignInScreen() {
   return GUEST_MODE_ONLY ? <MissingConfig onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> : <EmailSignIn />;
 }
@@ -60,7 +61,7 @@ function EmailSignIn() {
         <View className="gap-3">
           <LogoMark size={44} />
           <Text className="text-heading font-semibold">{sent ? "Check your email" : "Sign in to Basquet"}</Text>
-          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of tokenized stocks on Base. We’ll email you a code. No password needed."}</Text>
+          <Text className="text-ink-2">{sent ? `We sent a 6-digit code to ${email.trim()}.` : "Baskets of tokenized stocks on Base. Use Apple, Google or your email. No password needed."}</Text>
         </View>
         {sent ? (
           <View className="gap-4">
@@ -76,12 +77,13 @@ function EmailSignIn() {
           </View>
         ) : (
           <View className="gap-4">
+            <OAuthButtons />
             <TextField placeholder="you@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus error={error} />
             <Button size="lg" loading={busy} disabled={!email.includes("@")} onPress={send}>
               Continue
             </Button>
             <Button variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
-              Keep browsing
+              Continue without sign in
             </Button>
             <LegalNote />
           </View>

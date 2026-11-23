@@ -28,11 +28,23 @@ export function useWalletAddress() {
   return useMe()?.walletAddress ?? null;
 }
 
-// The email you signed in with, from Privy.
+export type SignInMethod = "email" | "google" | "apple";
+
+// How you sign in, from Privy: an email code first, then Google, then Apple.
+export function useSignInMethod(): SignInMethod {
+  const types = usePrivy().user?.linked_accounts.map((a) => a.type) ?? [];
+  if (types.includes("email")) return "email";
+  if (types.includes("google_oauth")) return "google";
+  return types.includes("apple_oauth") ? "apple" : "email";
+}
+
+// The email you signed in with: the email-code address, else Google's or Apple's (Apple's may be a private relay, or none).
 export function useAccountEmail() {
-  const { user } = usePrivy();
-  const email = user?.linked_accounts.find((a) => a.type === "email");
-  return email && "address" in email ? email.address : "";
+  const accounts = usePrivy().user?.linked_accounts ?? [];
+  const email = accounts.find((a) => a.type === "email");
+  if (email && "address" in email) return email.address;
+  const social = accounts.find((a) => a.type === "google_oauth" || a.type === "apple_oauth");
+  return (social && "email" in social && social.email) || "";
 }
 
 export async function updateProfile(changes: { handle?: string; name?: string; alerts?: boolean; notifications?: Partial<Record<NotificationPrefKey, boolean>> }) {
