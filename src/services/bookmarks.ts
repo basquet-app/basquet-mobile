@@ -19,7 +19,7 @@ export function useToggleBookmark() {
     const saved = before.includes(basketId);
     client.setQueryData(bookmarksQuery.queryKey, saved ? before.filter((id) => id !== basketId) : [basketId, ...before]);
     try {
-      await api(`/baskets/${basketId}/bookmark`, { method: saved ? "DELETE" : "PUT" });
+      await api(`/baskets/${encodeURIComponent(basketId)}/bookmark`, { method: saved ? "DELETE" : "PUT" });
     } catch (error) {
       client.setQueryData(bookmarksQuery.queryKey, before);
       throw error;

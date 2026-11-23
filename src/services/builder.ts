@@ -37,7 +37,7 @@ export function useCreateBasket() {
 export function useCopyBasket() {
   const save = useSaveBasket();
   return async (basketId: string) => {
-    const basket = await save(`/baskets/${basketId}/copy`, {});
+    const basket = await save(`/baskets/${encodeURIComponent(basketId)}/copy`, {});
     track("basket_copied", { from_basket_id: basketId });
     return basket;
   };

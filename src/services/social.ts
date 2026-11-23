@@ -10,8 +10,8 @@ const NO_POSTS: Post[] = [];
 const posts = (path: string) => async () => (await api<PageDto<PostDto>>(path)).posts.map(toPost);
 
 const feedQuery = (scope: "everyone" | "following") => ({ queryKey: ["feed", scope], queryFn: posts(`/feed?scope=${scope}`) });
-const basketPostsQuery = (basketId: string) => ({ queryKey: ["posts", "basket", basketId], queryFn: posts(`/baskets/${basketId}/posts`) });
-const userPostsQuery = (handle: string) => ({ queryKey: ["posts", "user", handle], queryFn: posts(`/users/${handle}/posts`), enabled: !!handle });
+const basketPostsQuery = (basketId: string) => ({ queryKey: ["posts", "basket", basketId], queryFn: posts(`/baskets/${encodeURIComponent(basketId)}/posts`) });
+const userPostsQuery = (handle: string) => ({ queryKey: ["posts", "user", handle], queryFn: posts(`/users/${encodeURIComponent(handle)}/posts`), enabled: !!handle });
 
 export function useFeed(scope: "everyone" | "following" = "everyone"): Post[] {
   return useQuery(feedQuery(scope)).data ?? NO_POSTS;
@@ -38,7 +38,7 @@ export function useUserPostsPending(handle: string) {
   return useQuery(userPostsQuery(handle)).isPending;
 }
 
-const profileQuery = (handle: string) => ({ queryKey: ["profile", handle], queryFn: () => api<ProfileDto>(`/users/${handle}`), enabled: !!handle });
+const profileQuery = (handle: string) => ({ queryKey: ["profile", handle], queryFn: () => api<ProfileDto>(`/users/${encodeURIComponent(handle)}`), enabled: !!handle });
 
 export function useProfile(handle: string) {
   return useQuery(profileQuery(handle)).data;

@@ -84,7 +84,7 @@ export function useSendGift() {
 export function useClaimGift() {
   const client = useQueryClient();
   return async (code: string) => {
-    const { order: placed } = await api<{ order: OrderDto }>(`/gifts/${code}/claim`, { method: "POST" });
+    const { order: placed } = await api<{ order: OrderDto }>(`/gifts/${encodeURIComponent(code)}/claim`, { method: "POST" });
     track("gift_claimed");
     // The claim is a buy that fills a few seconds later; refresh only once it has, so Portfolio shows the basket.
     const order = await waitForOrder(placed);
@@ -97,7 +97,7 @@ export function useClaimGift() {
 export function useCancelGift() {
   const client = useQueryClient();
   return async (id: string) => {
-    await api<{ gift: GiftDto }>(`/gifts/${id}`, { method: "DELETE" });
+    await api<{ gift: GiftDto }>(`/gifts/${encodeURIComponent(id)}`, { method: "DELETE" });
     track("gift_cancelled");
     client.invalidateQueries({ queryKey: ["gifts"] });
     client.invalidateQueries({ queryKey: ["me"] });
@@ -107,5 +107,5 @@ export function useCancelGift() {
 
 // One gift by its code, as the link shows it: who sent it, what's in it, and whether it can still be claimed.
 export function useGift(code: string) {
-  return useQuery({ queryKey: ["gifts", "code", code], queryFn: async () => (await api<{ gift: GiftDto }>(`/gifts/${code}`)).gift, retry: false });
+  return useQuery({ queryKey: ["gifts", "code", code], queryFn: async () => (await api<{ gift: GiftDto }>(`/gifts/${encodeURIComponent(code)}`)).gift, retry: false });
 }

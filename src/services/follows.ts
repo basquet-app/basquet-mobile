@@ -23,7 +23,7 @@ export function useToggleFollow() {
     const following = before.some((p) => p.handle === person.handle);
     client.setQueryData(followingQuery.queryKey, following ? before.filter((p) => p.handle !== person.handle) : [...before, person]);
     try {
-      await api(`/users/${person.handle}/follow`, { method: following ? "DELETE" : "PUT" });
+      await api(`/users/${encodeURIComponent(person.handle)}/follow`, { method: following ? "DELETE" : "PUT" });
     } catch (error) {
       client.setQueryData(followingQuery.queryKey, before);
       throw error;

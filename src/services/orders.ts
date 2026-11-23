@@ -23,7 +23,7 @@ export async function waitForOrder(first: OrderDto, onProgress?: (order: OrderDt
   let order = first;
   for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
     await wait(POLL_MS);
-    order = (await api<{ order: OrderDto }>(`/orders/${order.id}`).catch(() => ({ order }))).order;
+    order = (await api<{ order: OrderDto }>(`/orders/${encodeURIComponent(order.id)}`).catch(() => ({ order }))).order;
     onProgress?.(order);
   }
   return order;
@@ -65,7 +65,7 @@ export function useSetRecurringPaused() {
   return async (id: string, paused: boolean) => {
     client.setQueryData<{ id: string; paused?: boolean }[]>(["recurring"], (list) => list?.map((plan) => (plan.id === id ? { ...plan, paused } : plan)));
     try {
-      await api(`/recurring/${id}`, { method: "PATCH", body: { status: paused ? "paused" : "active" } });
+      await api(`/recurring/${encodeURIComponent(id)}`, { method: "PATCH", body: { status: paused ? "paused" : "active" } });
     } finally {
       await client.invalidateQueries({ queryKey: ["recurring"] });
     }

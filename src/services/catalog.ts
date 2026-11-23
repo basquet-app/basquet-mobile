@@ -30,7 +30,7 @@ export function useBaskets(): Basket[] {
 // Baskets missing from the boot catalog (e.g. unlisted) load one by one.
 const basketQuery = (id: string, enabled: boolean) => ({
   queryKey: ["basket", id],
-  queryFn: async () => toBasket((await api<{ basket: BasketDto }>(`/baskets/${id}`)).basket),
+  queryFn: async () => toBasket((await api<{ basket: BasketDto }>(`/baskets/${encodeURIComponent(id)}`)).basket),
   enabled: enabled && !!id,
 });
 
@@ -55,7 +55,7 @@ export function useBasketSeries(id: string): Record<string, number[] | undefined
   const results = useQueries({
     queries: SERIES_PERIODS.map((period) => ({
       queryKey: ["basket-history", id, period],
-      queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`),
+      queryFn: () => api<HistoryDto>(`/baskets/${encodeURIComponent(id)}/history?period=${period}`),
       ...rangeQuery(period),
     })),
   });
@@ -64,7 +64,7 @@ export function useBasketSeries(id: string): Record<string, number[] | undefined
 
 // The day (or time, on 1H and 1D) of each point in useBasketSeries (same queries, so no extra requests), to place the B and S marks.
 export function useBasketSeriesDays(id: string): Record<string, string[] | undefined> {
-  const results = useQueries({ queries: SERIES_PERIODS.map((period) => ({ queryKey: ["basket-history", id, period], queryFn: () => api<HistoryDto>(`/baskets/${id}/history?period=${period}`), ...rangeQuery(period) })) });
+  const results = useQueries({ queries: SERIES_PERIODS.map((period) => ({ queryKey: ["basket-history", id, period], queryFn: () => api<HistoryDto>(`/baskets/${encodeURIComponent(id)}/history?period=${period}`), ...rangeQuery(period) })) });
   return Object.fromEntries(SERIES_PERIODS.map((period, i) => [period, pointTimes(results[i].data?.points)]));
 }
 

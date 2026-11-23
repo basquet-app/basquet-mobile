@@ -29,13 +29,13 @@ export function useActivityDetail(raw: string) {
   const order = useQuery({
     queryKey: ["order", ref],
     enabled: type === "order",
-    queryFn: async () => (await api<{ order: OrderDto }>(`/orders/${ref}`)).order,
+    queryFn: async () => (await api<{ order: OrderDto }>(`/orders/${encodeURIComponent(ref)}`)).order,
     refetchInterval: (q) => poll(!!q.state.data && isPending(q.state.data), q.state.dataUpdateCount),
   });
   const withdrawal = useQuery({
     queryKey: ["withdrawal", ref],
     enabled: type === "withdrawal",
-    queryFn: async () => (await api<{ withdrawal: PastWithdrawal }>(`/withdrawals/${ref}`)).withdrawal,
+    queryFn: async () => (await api<{ withdrawal: PastWithdrawal }>(`/withdrawals/${encodeURIComponent(ref)}`)).withdrawal,
     refetchInterval: (q) => poll(q.state.data?.status === "created", q.state.dataUpdateCount),
   });
 

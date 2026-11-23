@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { APP_VERSION } from "@/constants/app-version";
 import { API_URL } from "@/constants/env";
+import { scrubText } from "@/lib/observability/scrub";
 
 // A failed request, with the backend's message so screens can show it.
 export class ApiError extends Error {
@@ -41,8 +42,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   try {
     return await send<T>(path, options);
   } catch (error) {
-    // Gift codes are secrets anyone can claim with: keep them out of reports.
-    onError(error, `${options.method ?? "GET"} ${path.replace(/^\/gifts\/[^/]+/, "/gifts/[code]").split("?")[0]}`);
+    // Gift codes are secrets anyone can claim with: scrubbed out of reports.
+    onError(error, `${options.method ?? "GET"} ${scrubText(path).split("?")[0]}`);
     throw error;
   }
 }

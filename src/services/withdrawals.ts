@@ -25,7 +25,7 @@ export function useWithdraw() {
     let { withdrawal } = await api<{ withdrawal: Withdrawal }>("/withdrawals", { method: "POST", body, idempotencyKey });
     for (let i = 0; i < MAX_POLLS && withdrawal.status === "created"; i++) {
       await wait(POLL_MS);
-      withdrawal = (await api<{ withdrawal: Withdrawal }>(`/withdrawals/${withdrawal.id}`).catch(() => ({ withdrawal }))).withdrawal;
+      withdrawal = (await api<{ withdrawal: Withdrawal }>(`/withdrawals/${encodeURIComponent(withdrawal.id)}`).catch(() => ({ withdrawal }))).withdrawal;
     }
     for (const key of ["portfolio", "me", "notifications", "withdrawals", "activity"]) client.invalidateQueries({ queryKey: [key] });
     return withdrawal;

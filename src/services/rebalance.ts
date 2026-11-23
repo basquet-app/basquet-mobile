@@ -11,7 +11,7 @@ function useHeldPositionQuery(basketId: string) {
     enabled: !guest,
     queryFn: async () => {
       try {
-        return (await api<{ position: HeldPosition }>(`/baskets/${basketId}/position`)).position;
+        return (await api<{ position: HeldPosition }>(`/baskets/${encodeURIComponent(basketId)}/position`)).position;
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;
@@ -34,7 +34,7 @@ export function useHeldPositionPending(basketId: string) {
 export function useUpdateWeights() {
   const client = useQueryClient();
   return async (basketId: string, weights: { ticker: string; weight: number }[], note?: string) => {
-    const res = await api<{ version: number }>(`/baskets/${basketId}/weights`, { method: "PUT", body: { weights, ...(note ? { note } : {}) } });
+    const res = await api<{ version: number }>(`/baskets/${encodeURIComponent(basketId)}/weights`, { method: "PUT", body: { weights, ...(note ? { note } : {}) } });
     for (const key of ["baskets", "basket", "position"]) client.invalidateQueries({ queryKey: [key] });
     return res;
   };

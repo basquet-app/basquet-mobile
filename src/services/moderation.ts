@@ -17,19 +17,19 @@ export function useBlocked(): string[] {
 
 // Flags a post for review; reporting the same post twice is harmless.
 export function useReportPost() {
-  return (postId: string) => api(`/posts/${postId}/report`, { method: "POST", body: {} });
+  return (postId: string) => api(`/posts/${encodeURIComponent(postId)}/report`, { method: "POST", body: {} });
 }
 
 // Flags someone's profile (name, photo or behaviour) for review; reporting twice is harmless.
 export function useReportPerson() {
-  return (handle: string) => api(`/users/${handle}/report`, { method: "POST", body: {} });
+  return (handle: string) => api(`/users/${encodeURIComponent(handle)}/report`, { method: "POST", body: {} });
 }
 
 // Blocking hides each other's posts and unfollows both ways, so every list that shows people or posts reloads.
 export function useSetBlocked() {
   const client = useQueryClient();
   return async (handle: string, blocked: boolean) => {
-    await api(`/users/${handle}/block`, { method: blocked ? "PUT" : "DELETE" });
+    await api(`/users/${encodeURIComponent(handle)}/block`, { method: blocked ? "PUT" : "DELETE" });
     for (const key of ["blocked", "feed", "posts", "following", "profile"]) client.invalidateQueries({ queryKey: [key] });
   };
 }
