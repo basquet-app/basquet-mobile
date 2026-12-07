@@ -3,7 +3,6 @@ import { api } from "@/api/client";
 import { toPost } from "@/api/mappers";
 import type { PageDto, PostDto, ProfileDto } from "@/api/types";
 import type { Post } from "@/types/social";
-import { useCurrentUser } from "./session";
 
 const NO_POSTS: Post[] = [];
 
@@ -49,11 +48,10 @@ export function useProfileMissing(handle: string) {
   return useQuery(profileQuery(handle)).isError;
 }
 
-// The latest basket buys and copies by other people, newest first, for Live on Home (each can be copied).
+// The latest basket buys and copies by anyone, yours included, newest first, for Live on Home (each can be copied).
 export function useLiveTrades(limit = 4): Post[] {
-  const me = useCurrentUser().handle;
   return useFeed("everyone")
-    .filter((p) => p.author.handle !== me && p.subject.type === "basket" && p.action !== "Sold")
+    .filter((p) => p.subject.type === "basket" && p.action !== "Sold")
     .slice(0, limit);
 }
 
