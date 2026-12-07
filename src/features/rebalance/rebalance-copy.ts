@@ -26,9 +26,9 @@ export function driftCopy(basketName: string, driftBps: number, rows: WeightPair
 
 export function updateCopy(basketName: string, update: Update, rows: WeightPair[]) {
   const top = furthest(rows);
-  const why = update.note ? `The maker says: “${update.note}”` : "The maker changed the weights.";
+  const why = update.note ? `The maker says: “${update.note.trim().replace(/[.!?]+$/, "")}”.` : "The maker changed the weights.";
   return {
     title: `${basketName} has new weights`,
-    body: `${why} ${top.ticker} is now ${pct(top.targetBps)} of the basket; yours is ${pct(top.actualBps)}. Your basket keeps its mix until you rebalance.`,
+    body: `${why} ${top.ticker} is now ${pct(top.targetBps)} of the basket. Yours is ${pct(top.actualBps)}. Your basket keeps its mix until you rebalance.`,
   };
 }

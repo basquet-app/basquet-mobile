@@ -28,7 +28,7 @@ export function RecurringBuys({ items }: { items: RecurringBuy[] }) {
             const toggle = () => {
               setRecurringPaused(plan.id, !off)
                 .then(() => toast({ kind: "ok", title: off ? "Recurring buy resumed" : "Recurring buy paused", description: `${formatUsdShort(plan.amount)} ${plan.cadence} · ${name}` }))
-                .catch(() => toast({ kind: "err", title: "Couldn’t update the recurring buy" }));
+                .catch(() => toast({ kind: "err", title: "Couldn’t change this recurring buy" }));
             };
             return (
               <GlassRow

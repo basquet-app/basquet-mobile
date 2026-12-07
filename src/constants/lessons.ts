@@ -41,7 +41,7 @@ export const LESSONS: Lesson[] = [
     id: "fees",
     icon: "zap",
     title: "Fees",
-    summary: "No network fees; makers earn 0.5%",
+    summary: "No network fees. Makers earn 0.5%",
     paragraphs: [
       "Every transaction on Base has a small network fee, called gas. We pay it for you, so buys, sells, gifts and rebalances have no network fees.",
       "Baskets made by other people carry a 0.5% creator fee on buys, paid to the person who made the basket. It comes out of the amount you buy, and you see it before you confirm. Basquet’s own baskets and your own have none, and selling or rebalancing never has one.",
