@@ -55,8 +55,8 @@ export function AmountInput({ value, onChange, quick = [5, 25, 100], balance, mi
             {`$${q}`}
           </Chip>
         ))}
-        {max ? (
-          <Chip selected={n === max} neutral={neutral} onPress={() => onChange(max.toFixed(2))}>
+        {max != null ? (
+          <Chip disabled={max <= 0} selected={max > 0 && n === max} neutral={neutral} onPress={() => onChange(max.toFixed(2))}>
             Max
           </Chip>
         ) : null}

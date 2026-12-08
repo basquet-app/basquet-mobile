@@ -1,5 +1,11 @@
 import { formatUsd } from "./format";
 
+// USDC balances have six decimals. Orders accept cents and are capped at $10,000.
+export function maxBuyAmount(cash: number) {
+  const micros = Math.round(Math.max(0, Math.min(cash, 10_000)) * 1_000_000);
+  return Math.floor(micros / 10_000) / 100;
+}
+
 export function sanitizeAmount(raw: string) {
   return raw
     .replace(/[^0-9.]/g, "")

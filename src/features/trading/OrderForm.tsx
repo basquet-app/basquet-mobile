@@ -11,6 +11,7 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { CADENCE, FREQUENCIES, frequencyCta } from "@/constants/frequencies";
 import { formatUsd, formatUsdShort } from "@/lib/format";
+import { maxBuyAmount } from "@/lib/amount";
 import { nextRun } from "@/lib/next-run";
 import { shortDay } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
@@ -55,7 +56,7 @@ export function OrderForm({ basket, order, side, balance, cash, ticker }: OrderF
           neutral={sell}
           // Selling: only picks you can afford to sell, plus Max for the whole position, like Withdraw.
           quick={sell ? [5, 25, 100].filter((q) => q < balance) : [5, 25, 100, 250]}
-          max={sell && balance > 0 ? balance : undefined}
+          max={sell ? (balance > 0 ? balance : undefined) : maxBuyAmount(cash)}
           balance={balance}
           showAvailable={false}
           quietOverBalance={!sell}

@@ -1,4 +1,4 @@
-import { amountHint, sanitizeAmount } from "@/lib/amount";
+import { maxBuyAmount, amountHint, sanitizeAmount } from "@/lib/amount";
 
 describe("amount input", () => {
   it("keeps digits and one decimal point, with at most two decimals", () => {
@@ -24,4 +24,11 @@ describe("amount input", () => {
     expect(amountHint({ value: "25", balance: 140.5, note: "Gas-free" })).toEqual({ text: "Gas-free", error: false });
     expect(amountHint({ value: "25", balance: 140.5 })).toEqual({ text: "$140.50 available", error: false });
   });
+});
+
+it("uses spendable cents for Max and respects the order limit", () => {
+  expect(maxBuyAmount(3.189388)).toBe(3.18);
+  expect(maxBuyAmount(4.10)).toBe(4.10);
+  expect(maxBuyAmount(0.009999)).toBe(0);
+  expect(maxBuyAmount(12_345)).toBe(10_000);
 });
