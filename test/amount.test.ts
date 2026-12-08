@@ -1,4 +1,4 @@
-import { maxBuyAmount, amountHint, sanitizeAmount } from "@/lib/amount";
+import { buyShortfall, spendableCash, maxBuyAmount, amountHint, sanitizeAmount } from "@/lib/amount";
 
 describe("amount input", () => {
   it("keeps digits and one decimal point, with at most two decimals", () => {
@@ -31,4 +31,14 @@ it("uses spendable cents for Max and respects the order limit", () => {
   expect(maxBuyAmount(4.10)).toBe(4.10);
   expect(maxBuyAmount(0.009999)).toBe(0);
   expect(maxBuyAmount(12_345)).toBe(10_000);
+});
+
+it("keeps total cash apart from the per-order limit, and measures a shortfall from spendable cents", () => {
+  expect(spendableCash(12_345.678)).toBe(12_345.67);
+  expect(maxBuyAmount(12_345.678)).toBe(10_000);
+  expect(buyShortfall(3.18, 5, 3.189388)).toBe(1.82);
+  expect(buyShortfall(3.19, 1, 3.189388)).toBe(0.01);
+  expect(buyShortfall(5, 5, 5)).toBe(0);
+  expect(buyShortfall(0, 5, 0)).toBe(5);
+  expect(amountHint({ value: "10001" })).toEqual({ text: "The most per order is $10,000.00.", error: true });
 });

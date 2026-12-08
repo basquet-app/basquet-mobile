@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { ORDER_LIMIT } from "@/lib/amount";
 import { useState } from "react";
 import { errorCode } from "@/api/optional";
 import type { OrderDto } from "@/api/types";
@@ -73,7 +74,7 @@ export function useOrder({ basketId, side, balance, minAmount, initialAmount = "
     live,
     error,
     // The basket's minimum applies to buys; any sell up to what you hold is fine.
-    invalid: value <= 0 || value > balance + 0.005 || (side === "Buy" && value < minAmount),
+    invalid: value <= 0 || value > balance + 0.005 || (side === "Buy" && (value < minAmount || value > ORDER_LIMIT)),
     repeats: frequency === "once" ? undefined : frequency,
     submit,
     showResult: () => filled && setStep("done"),

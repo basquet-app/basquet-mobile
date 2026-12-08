@@ -11,7 +11,7 @@ import { SwipeButton } from "@/components/ui/SwipeButton";
 import { Text } from "@/components/ui/Text";
 import { CADENCE, FREQUENCIES, frequencyCta } from "@/constants/frequencies";
 import { formatUsd, formatUsdShort } from "@/lib/format";
-import { maxBuyAmount } from "@/lib/amount";
+import { buyShortfall, maxBuyAmount } from "@/lib/amount";
 import { nextRun } from "@/lib/next-run";
 import { shortDay } from "@/lib/time-ago";
 import type { Basket } from "@/types/basket";
@@ -27,7 +27,9 @@ type OrderFormProps = { basket: Basket; order: Order; side: "Buy" | "Sell"; bala
 export function OrderForm({ basket, order, side, balance, cash, ticker }: OrderFormProps) {
   const stocks = basket.allocation.length;
   const sell = side === "Sell";
-  const short = !sell && order.value > balance;
+  // Not enough for this amount, or for the basket's minimum: Deposit becomes the next step.
+  const shortfall = sell ? 0 : buyShortfall(order.value, basket.minAmount, cash);
+  const short = shortfall > 0;
   const router = useRouter();
   const cta = sell ? `Sell ${formatUsdShort(order.value)}` : `Buy ${formatUsdShort(order.value)} ${frequencyCta(order.frequency)}`.trim();
   return (
@@ -36,7 +38,7 @@ export function OrderForm({ basket, order, side, balance, cash, ticker }: OrderF
       footer={
         <Dock>
           {/* What pays sits right above the swipe, so the last thing you read before buying is the balance it comes from. */}
-          <BalanceLine balance={cash} amount={order.value} adds={sell} />
+          <BalanceLine balance={cash} amount={order.value} adds={sell} shortfall={shortfall} />
           {/* Not enough to buy: the next step is adding money, so Deposit takes the swipe's place. */}
           {short ? (
             <Button size="lg" icon="deposit" onPress={() => router.push("/deposit")}>
