@@ -27,6 +27,7 @@ export async function waitForOrder(first: OrderDto, onProgress?: (order: OrderDt
   const signed = new Set<string>();
   for (let i = 0; i < MAX_POLLS && isPending(order); i++) {
     const waiting = order.toSign?.executionId;
+    if (order.id !== first.id) throw new Error("Unexpected order while waiting for confirmation");
     if (sign && waiting && !signed.has(waiting)) {
       signed.add(waiting);
       await sign(order).catch((error: unknown) => {
@@ -55,7 +56,7 @@ export function usePlaceOrder() {
     track("order_started", { kind, basket_id: basketId, ticker: ticker ?? null });
     const placed = (await api<{ order: OrderDto }>("/orders", { method: "POST", body, idempotencyKey })).order;
     onProgress?.(placed);
-    const order = await waitForOrder(placed, onProgress, sign);
+    const order = await waitForOrder(placed, onProgress, current => sign(current, body));
     track(`order_${order.status === "created" ? "submitted" : order.status}`, { kind, basket_id: basketId, ticker: ticker ?? null });
     for (const key of ORDER_QUERIES) client.invalidateQueries({ queryKey: [key] });
     return order;

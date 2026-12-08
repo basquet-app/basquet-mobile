@@ -35,9 +35,15 @@ export async function expoPushToken(): Promise<string | null> {
   }
 }
 
-// Where a tapped push wants to go: the backend sends the notification's in-app href.
+// Clear notifications delivered by an older app version when leaving this account.
+export async function clearDeliveredPush() {
+  Notifications.clearLastNotificationResponse();
+  await Notifications.dismissAllNotificationsAsync();
+}
+
+// A notification may have been queued for a previous account. Open the current user's inbox.
 export function pushHref(response: Notifications.NotificationResponse | null): string | null {
   const data = response?.notification.request.content.data;
   const href = data?.href ?? data?.url;
-  return typeof href === "string" && href.startsWith("/") ? href : null;
+  return typeof href === "string" && /^\/(?!\/)/.test(href) ? "/notifications" : null;
 }

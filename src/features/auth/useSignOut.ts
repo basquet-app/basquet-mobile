@@ -1,3 +1,4 @@
+import { clearDeliveredPush } from "@/lib/push";
 import { usePrivy } from "@/lib/privy";
 import { unregisterPush } from "@/services/devices";
 
@@ -5,7 +6,13 @@ import { unregisterPush } from "@/services/devices";
 export function useSignOut() {
   const { logout } = usePrivy();
   return async () => {
-    await unregisterPush().catch(() => undefined);
+    try {
+      await unregisterPush();
+    } catch {
+      // An offline registration expires on the server. Its payload contains only a generic inbox reminder.
+      console.info("Push registration could not be revoked before sign-out.");
+    }
+    await clearDeliveredPush().catch(() => console.info("Could not clear delivered notifications."));
     await logout();
   };
 }

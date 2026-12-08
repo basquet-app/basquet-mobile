@@ -32,6 +32,7 @@ export const useFundWallet: typeof PrivyUI.useFundWallet = PRIVY_ENABLED ? Privy
 // Signing a trade on the phone (see services/sign-trade). Guest builds never get a trade to sign.
 const noClient = null as unknown as ReturnType<typeof Privy.usePrivyClient>;
 export const usePrivyClient: typeof Privy.usePrivyClient = PRIVY_ENABLED ? Privy.usePrivyClient : () => noClient;
+export const useSignMessage: typeof PrivyUI.useSignMessage = PRIVY_ENABLED ? PrivyUI.useSignMessage : () => ({ signMessage: async () => { throw new Error("Sign in to withdraw."); } });
 export const PrivyElements = PrivyUI.PrivyElements;
 export const useLoginWithEmail = Privy.useLoginWithEmail;
 const noOAuth = { login: async () => undefined, state: { status: "initial" } } as unknown as ReturnType<typeof Privy.useLoginWithOAuth>;
