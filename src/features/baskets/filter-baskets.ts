@@ -4,7 +4,7 @@ import { isCurated } from "@/lib/curated";
 export const BASKET_TABS = ["All", "Curated", "Trending", "Community", "Yours"] as const;
 export type BasketTab = (typeof BASKET_TABS)[number];
 
-export const BASKET_SORTS = { best: "Best 1Y", holders: "Most holders", name: "A to Z" } as const;
+export const BASKET_SORTS = { best: "Best return", holders: "Most holders", name: "A to Z" } as const;
 export type BasketSort = keyof typeof BASKET_SORTS;
 
 
